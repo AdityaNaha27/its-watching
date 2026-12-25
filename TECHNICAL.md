@@ -48,6 +48,9 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/LobbyCameraController` | Holds the lobby shot, adds the drift, widens the view on narrow screens | Tested in Studio on PC and phone shapes |
 | `Client/Theme` | Interface colours, font and scale limits | Tested in Studio |
 | `Client/Interface` | Shared paper panels, buttons, scaling and controller highlight | Tested in Studio |
+| `Client/Poses` | The pose for each lobby position, and the idle movement settings | Host pose tested in Studio |
+| `Client/PosePlayer` | Poses one figure through its joints, adds breathing, sway and glances | Tested in Studio on three body types |
+| `Client/Controllers/PoseController` | Matches figures to poses by their `SlotIndex` attribute | Tested in Studio |
 | `Client/Controllers/LobbyInterfaceController` | Sign-in sheet, Ready, Start and entry setting | Tested in Studio, 1 to 3 simulated players |
 | `Client/Controllers/ShiftScreenController` | TEMPORARY "The shift begins" screen. Remove in Milestone 2 | Tested in Studio |
 | `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio |
@@ -87,6 +90,8 @@ Simulated players have no real avatar. In Studio only, `AvatarService` uses a pl
 
 - `BillboardGui.StudsOffsetWorldSpace` followed the direction the slot faces, not the room, so name tags hang on an Attachment.
 - Name tags with `AlwaysOnTop` did not appear in Studio captures of this lobby, so they are drawn in the scene.
+- Poses are driven in code through `AnimationConstraint.Transform`, not uploaded animations. Roblox avatars no longer use Motor6D joints.
+- Idle movement runs separately on each client, so players do not see identical glances.
 - Roblox's own player list is hidden, because the sign-in sheet replaces it.
 - On phones the lobby camera turns slightly so the sheet does not cover anyone. Tablets use a wider view.
 - Studio's simulated input cannot prove controller navigation, so test it with a real controller.

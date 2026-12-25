@@ -28,6 +28,8 @@ local function placeFigure(figure: Figure)
 	local slot = slots:FindFirstChild(`Slot{figure.slotIndex}`)
 	if figure.model and slot and slot:IsA("BasePart") then
 		AvatarBuilder.place(figure.model, slot)
+		-- Clients read this to choose the pose for the position.
+		figure.model:SetAttribute("SlotIndex", figure.slotIndex)
 	end
 end
 

@@ -382,12 +382,12 @@ Requirements:
 - The host occupies the first position.
 - Subsequent players fill the next available positions.
 - If someone leaves, rearrange the formation.
-- Support several selectable cosmetic poses, including:
-  - Standing.
-  - Arms crossed.
-  - Looking at a document.
-  - Leaning against a wall.
-  - Looking down the corridor.
+- Each lobby position has its own fixed pose. Players do not choose one:
+  - Position 1, host, front: arms crossed.
+  - Position 2, middle left: reading a document.
+  - Position 3, middle right: standing at ease.
+  - Position 4, back left: turned, looking down the corridor.
+  - Position 5, back right: leaning on the pillar.
 
 ### Lobby interface
 
