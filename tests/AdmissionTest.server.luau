@@ -6,7 +6,6 @@ if StudioTestService:GetTestArgs() ~= "AdmissionTest" then
 end
 
 local Players = game:GetService("Players")
-local HttpService = game:GetService("HttpService")
 local Services = script.Parent.Services
 local Admission = require(Services.AdmissionService)
 local Session = require(Services.SessionService)
@@ -71,8 +70,6 @@ local ok, err = pcall(function()
 	send(host, "List")
 	local list = got(host, "List")
 	check("list shows people in other lobbies", list and #list.a.people == 2 and list.a.available)
-	local ticket = list and HttpService:JSONDecode(list.a.launchData)
-	check("Roblox invite text fits 200 characters", list and #list.a.launchData <= 200 and ticket.i == Gateway.getCurrent().id, list and #list.a.launchData)
 	send(host, "Invite", -100)
 	check("invite is sent to the right server", got(host, "Sent") and #sentMessages == 1 and sentMessages[1].to == -100 and sentMessages[1].from == host.UserId and sentMessages[1].id == Gateway.getCurrent().id)
 	send(friend, "Invite", -100)

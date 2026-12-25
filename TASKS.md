@@ -26,7 +26,7 @@ None.
 
 ## Known gaps
 
-- Teleports, messages between servers, saved block lists and Roblox invites cannot run in Studio. They need the live game.
+- Teleports, messages between servers, and saved block lists cannot run in Studio. They need the live game.
 - Someone who drops out of a run is let back in only if Roblox returns them to the same server.
 
 

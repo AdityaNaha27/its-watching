@@ -1,10 +1,9 @@
 --!strict
--- Runs the invite window: who is playing, which friends are elsewhere on
--- Roblox, sending invites, and answering the ones that arrive.
+-- Runs the invite window: who is playing, sending invites, and answering the
+-- ones that arrive. Only people already in the game can be invited.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SocialService = game:GetService("SocialService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
@@ -45,8 +44,8 @@ local people: { Person } = {}
 local isAvailable = true
 local hasList = false
 local isMuted = false
-local launchData = ""
-local friendsOnline: { [number]: string } = {}
+-- Used to list friends first.
+local friendsOnline: { [number]: boolean } = {}
 local friendsReadAt = -math.huge
 local blockedOnRoblox: { [number]: boolean } = {}
 -- What the button shows for each person after pressing it.
@@ -70,7 +69,7 @@ local function readFriends()
 	if read then
 		table.clear(friendsOnline)
 		for _, friend in friends do
-			friendsOnline[friend.VisitorId] = friend.DisplayName or friend.UserName
+			friendsOnline[friend.VisitorId] = true
 		end
 	end
 	local gotBlocked, blocked = pcall(function()
@@ -104,7 +103,7 @@ local function buildRows(): { InviteWindow.Row }
 	for _, person in people do
 		if not listed[person.userId] and not inLobby[person.userId] and not isBlocked(person.userId) then
 			listed[person.userId] = true
-			local isFriend = friendsOnline[person.userId] ~= nil
+			local isFriend = friendsOnline[person.userId] == true
 			local place = if person.busy then "on a shift" else "in another lobby"
 			local text, enabled = buttonFor(person.userId, if person.busy then "BUSY" else "INVITE", not person.busy)
 			table.insert(ranked, {
@@ -119,22 +118,6 @@ local function buildRows(): { InviteWindow.Row }
 			})
 		end
 	end
-	for userId, name in friendsOnline do
-		if not listed[userId] and not inLobby[userId] and not isBlocked(userId) then
-			local text, enabled = buttonFor(userId, "INVITE", true)
-			table.insert(ranked, {
-				rank = 4,
-				row = {
-					key = tostring(userId),
-					name = name,
-					detail = "Friend, outside the building",
-					buttonText = text,
-					enabled = enabled,
-				},
-			})
-		end
-	end
-
 	table.sort(ranked, function(a, b)
 		if a.rank ~= b.rank then
 			return a.rank < b.rank
@@ -217,41 +200,12 @@ local function setOutcome(userId: number, text: string, seconds: number)
 	end)
 end
 
--- Someone who is not in the game can only be reached through Roblox, which
--- asks the player to confirm in its own window.
-local function inviteThroughRoblox(userId: number)
-	local checked, canSend = pcall(function()
-		return SocialService:CanSendGameInviteAsync(localPlayer, userId)
-	end)
-	if not checked or not canSend then
-		setOutcome(userId, "CAN'T REACH", 5)
-		return
-	end
-	local options = Instance.new("ExperienceInviteOptions")
-	options.InviteUser = userId
-	options.PromptMessage = "Call them in for the night shift?"
-	options.LaunchData = launchData
-	local prompted = pcall(function()
-		SocialService:PromptGameInvite(localPlayer, options)
-	end)
-	if not prompted then
-		setOutcome(userId, "CAN'T REACH", 5)
-	end
-end
-
 local function onInvite(key: string)
 	local userId = tonumber(key)
-	if not userId then
-		return
+	if userId then
+		setOutcome(userId, "CALLING...", 5)
+		inviteEvent:FireServer("Invite", userId)
 	end
-	for _, person in people do
-		if person.userId == userId then
-			setOutcome(userId, "CALLING...", 5)
-			inviteEvent:FireServer("Invite", userId)
-			return
-		end
-	end
-	inviteThroughRoblox(userId)
 end
 
 local function onCloseLobby()
@@ -316,7 +270,6 @@ local listeners: { [string]: (...any) -> () } = {
 		people = list.people
 		isAvailable = list.available
 		isMuted = list.muted
-		launchData = list.launchData
 		draw()
 	end,
 	Sent = function(userId)
@@ -370,11 +323,6 @@ function InviteController.Start()
 		local listener = listeners[action]
 		if listener then
 			listener(...)
-		end
-	end)
-	SocialService.GameInvitePromptClosed:Connect(function(_, recipientIds)
-		for _, userId in recipientIds do
-			setOutcome(userId, "CALLED", LobbyConfig.Invite.RepeatSeconds)
 		end
 	end)
 	UserInputService.InputBegan:Connect(function(input)

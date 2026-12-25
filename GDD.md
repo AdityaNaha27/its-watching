@@ -415,7 +415,7 @@ Other players can leave freely.
 
 **Who can join:** lobbies are friends-only by default, and the host can open them to anyone. A player who is not allowed in goes to their own lobby. If they had tried to join someone, they also see, in unsettling white text: "The host has rejected your invite request". A player Roblox placed there by itself moves without any message.
 
-**Invites:** any player in the lobby can open the invite window, styled as a paper register. It lists everyone playing the game in other lobbies, friends first, and then friends who are elsewhere on Roblox. Someone already in the game gets an on-theme slip with Join, Ignore and Block. Someone outside the game is invited through Roblox's own prompt. Each player can block people or turn invites off. An invited player may enter a friends-only lobby.
+**Invites:** any player in the lobby can open the invite window, styled as a paper register. It lists only people already playing the game in other lobbies, friends first. Whoever is invited gets an on-theme slip with Join, Ignore and Block. Each player can block people or turn invites off. An invited player may enter a friends-only lobby.
 
 **Closing a lobby:** the host can close it, which sends everyone else to a lobby of their own.
 

@@ -95,7 +95,6 @@ local function sendList(player: Player)
 		people = people,
 		available = lobbies ~= nil,
 		muted = InvitePreferences.isMuted(player),
-		launchData = AdmissionService.getLaunchData(),
 	})
 end
 

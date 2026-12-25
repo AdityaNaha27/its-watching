@@ -2,7 +2,6 @@
 -- Decides who may stay in this lobby. Everyone else is told why, if they were
 -- trying to join someone, and moved to a lobby of their own.
 
-local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,14 +13,8 @@ local InvitePreferences = require(script.Parent:WaitForChild("InvitePreferences"
 local SessionService = require(script.Parent:WaitForChild("SessionService"))
 
 local Messages = LobbyConfig.Messages
--- Roblox can take a few seconds to say which invite a player arrived from.
-local LAUNCH_DATA_SECONDS = 10
-local REJECT_GRACE_SECONDS = 4
-
-type LaunchTicket = {
-	destination: TeleportGateway.Destination,
-	key: string,
-}
+-- Friend and party details can lag behind a player who has just arrived.
+local REJECT_GRACE_SECONDS = 2
 
 -- Simulated players have no friends and follow nobody, so tests supply both.
 type TestChecks = {
@@ -31,32 +24,8 @@ type TestChecks = {
 
 local AdmissionService = {}
 
--- Carried by Roblox invites, so whoever arrives with it was invited.
-local sessionKey = HttpService:GenerateGUID(false)
 local invitedUntil: { [number]: number } = {}
 local testChecks: TestChecks? = nil
-
-local function readTicket(player: Player): LaunchTicket?
-	local read, joinData = pcall(function()
-		return player:GetJoinData()
-	end)
-	if not read or type(joinData.LaunchData) ~= "string" or joinData.LaunchData == "" then
-		return nil
-	end
-	local decoded, ticket = pcall(function()
-		return HttpService:JSONDecode(joinData.LaunchData)
-	end)
-	if
-		not decoded
-		or type(ticket) ~= "table"
-		or type(ticket.i) ~= "string"
-		or type(ticket.t) ~= "string"
-		or (ticket.k ~= "Server" and ticket.k ~= "Reserved")
-	then
-		return nil
-	end
-	return { destination = { kind = ticket.k, id = ticket.i }, key = ticket.t }
-end
 
 local function getTeleportData(player: Player): { [string]: any }
 	local read, joinData = pcall(function()
@@ -69,7 +38,7 @@ local function wasTryingToJoin(player: Player): boolean
 	if testChecks then
 		return testChecks.isFollowing(player)
 	end
-	return player.FollowUserId ~= 0 or readTicket(player) ~= nil or getTeleportData(player).joining == true
+	return player.FollowUserId ~= 0 or getTeleportData(player).joining == true
 end
 
 local function isFriend(host: Player, player: Player): boolean
@@ -99,11 +68,7 @@ end
 
 local function isInvited(player: Player): boolean
 	local expires = invitedUntil[player.UserId]
-	if expires and os.clock() < expires then
-		return true
-	end
-	local ticket = readTicket(player)
-	return ticket ~= nil and ticket.key == sessionKey
+	return expires ~= nil and os.clock() < expires
 end
 
 -- Yields. Returns whether the player was let in, and the reason if not.
@@ -163,29 +128,7 @@ local function turnAway(player: Player, message: string?)
 	end
 end
 
--- An invited player can land in the wrong server. Sends them to the right one.
-local function followTicket(player: Player)
-	if getTeleportData(player).joining == true then
-		return
-	end
-	local current = TeleportGateway.getCurrent()
-	local deadline = os.clock() + LAUNCH_DATA_SECONDS
-	while player.Parent == Players and os.clock() < deadline do
-		local ticket = readTicket(player)
-		if ticket then
-			if ticket.destination.id ~= current.id then
-				TeleportGateway.send(player, ticket.destination, { joining = true }, function()
-					-- That lobby has closed. They keep the one they are in.
-				end)
-			end
-			return
-		end
-		task.wait(1)
-	end
-end
-
 local function onPlayerAdded(player: Player)
-	task.spawn(followTicket, player)
 	local admitted, reason = decide(player)
 	if admitted or player.Parent ~= Players then
 		return
@@ -197,12 +140,6 @@ end
 -- Lets someone into a friends-only lobby for a few minutes.
 function AdmissionService.invite(userId: number)
 	invitedUntil[userId] = os.clock() + LobbyConfig.Invite.ValidSeconds
-end
-
--- The text a Roblox invite carries. Roblox allows 200 characters.
-function AdmissionService.getLaunchData(): string
-	local current = TeleportGateway.getCurrent()
-	return HttpService:JSONEncode({ k = current.kind, i = current.id, t = sessionKey })
 end
 
 -- Sends everyone but the host to a lobby of their own.
