@@ -77,7 +77,8 @@ A module that fails is reported in the output and skipped.
 | `Room`, `Corridor` | Walls, floor and ceiling |
 | `Dressing` | Wallpaper, torn patches, panelling, carpet, dust, damp and ceiling beams. Decoration only, safe to move |
 | `Lights` | `CeilingTube` flickers and `ElevatorGlow` pulses, by script. `MonitorGlow`, `FaceFill` and `BackFill` are steady, so a blackout leaves the figures faintly visible |
-| `Props`, `Monitors` | Grey placeholder geometry |
+| `Props` | Furniture and story props: key rack, register, lamp, phone, suitcases, armchair, papers. The newspaper is made in code, by `PosePlayer` |
+| `Monitors` | Plain dark screens until stage 3 of 1.8 |
 
 Flicker rule: never more than three flashes a second, for players with photosensitive epilepsy. In `LobbyAmbienceController` every sudden fall in brightness must go through `drop()`, which enforces `LobbyConfig.Flicker.MinSecondsBetweenDrops`. Keep that at 0.34 or more.
 

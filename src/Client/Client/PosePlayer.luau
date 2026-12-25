@@ -4,6 +4,7 @@
 -- only, so it needs no uploaded animations and no network traffic.
 
 local Poses = require(script.Parent:WaitForChild("Poses"))
+local Theme = require(script.Parent:WaitForChild("Theme"))
 
 local Idle = Poses.Idle
 local FOLLOW_SPEED = 10
@@ -91,6 +92,80 @@ local function solveLean(wallDistance: number, tilt: number, joints: { [string]:
 	return wallDistance - (torsoDepth / 2 * math.cos(tilt) + height * math.sin(tilt))
 end
 
+-- One block of newspaper print. Positions and sizes are fractions of the page.
+local function addPrint(
+	parent: Instance,
+	text: string,
+	position: UDim2,
+	size: UDim2,
+	textSize: number,
+	alignment: Enum.TextXAlignment?
+)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = Theme.Font
+	label.Text = text
+	label.TextColor3 = Theme.Ink
+	label.TextSize = textSize
+	label.TextWrapped = true
+	label.TextXAlignment = alignment or Enum.TextXAlignment.Center
+	label.TextYAlignment = Enum.TextYAlignment.Top
+	label.Position = position
+	label.Size = size
+	label.Parent = parent
+end
+
+local function addRule(parent: Instance, y: number)
+	local rule = Instance.new("Frame")
+	rule.BorderSizePixel = 0
+	rule.BackgroundColor3 = Theme.Ink
+	rule.Position = UDim2.fromScale(0.06, y)
+	rule.Size = UDim2.new(0.88, 0, 0, 2)
+	rule.Parent = parent
+end
+
+-- The front page faces the camera while the figure reads the inside.
+local function printFrontPage(paper: BasePart)
+	local page = Instance.new("SurfaceGui")
+	page.Name = "FrontPage"
+	page.Face = Enum.NormalId.Front
+	page.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	page.PixelsPerStud = 200
+	page.LightInfluence = 1
+	page.Parent = paper
+
+	addPrint(page, "THE EVENING LEDGER", UDim2.fromScale(0.04, 0.05), UDim2.fromScale(0.92, 0.08), 18)
+	addRule(page, 0.125)
+	addPrint(page, "MERIDIAN APARTMENTS TO BECOME HOTEL", UDim2.fromScale(0.05, 0.155), UDim2.fromScale(0.9, 0.34), 25)
+
+	local picture = Instance.new("Frame")
+	picture.BorderSizePixel = 0
+	picture.BackgroundColor3 = Theme.InkFaded
+	picture.Position = UDim2.fromScale(0.07, 0.5)
+	picture.Size = UDim2.fromScale(0.42, 0.43)
+	picture.Parent = page
+	-- The building: twelve rows of windows.
+	for row = 0, 11 do
+		for column = 0, 3 do
+			local window = Instance.new("Frame")
+			window.BorderSizePixel = 0
+			window.BackgroundColor3 = if (row * 3 + column) % 5 == 0 then Theme.Paper else Theme.Ink
+			window.Position = UDim2.fromScale(0.27 + column * 0.13, 0.12 + row * 0.07)
+			window.Size = UDim2.fromScale(0.07, 0.04)
+			window.Parent = picture
+		end
+	end
+
+	addPrint(
+		page,
+		"Last tenants to leave by winter. All twelve floors will be refurbished.",
+		UDim2.fromScale(0.53, 0.5),
+		UDim2.fromScale(0.41, 0.45),
+		12,
+		Enum.TextXAlignment.Left
+	)
+end
+
 local function createPaper(torso: BasePart): (Part, Weld)
 	local paper = Instance.new("Part")
 	paper.Name = "Paper"
@@ -101,6 +176,7 @@ local function createPaper(torso: BasePart): (Part, Weld)
 	paper.CanCollide = false
 	paper.CanTouch = false
 	paper.CanQuery = false
+	printFrontPage(paper)
 	local weld = Instance.new("Weld")
 	weld.Part0 = torso
 	weld.Part1 = paper

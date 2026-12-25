@@ -381,6 +381,15 @@ Include:
 
 At certain moments, security monitors may briefly display impossible corridors or locations.
 
+### Clues in the lobby
+
+- **Key rack:** twelve numbered floor keys, and a thirteenth hook with no number and no key. A pale mark shows where one hung.
+- **Guest register:** guests in rooms 1207 to 1211 checked in on the same day. None has a check-out date.
+- **Suitcases:** left behind by guests who never checked out.
+- **Telephone:** the receiver hangs off the hook.
+- **Newspaper** (held by the reader): "Meridian Apartments to become hotel". It says there are twelve floors.
+- **Papers:** a maintenance note about footsteps above floor 12, where there is only roof, and a night log of the lift moving empty.
+
 ### Player avatars
 
 Display actual Roblox player avatars in an orderly formation.
