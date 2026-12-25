@@ -131,7 +131,7 @@ function LobbyAmbienceController.Start()
 	local lights = Workspace:WaitForChild("Lobby"):WaitForChild("Lights")
 	local tube = lights:WaitForChild("CeilingTube") :: BasePart
 	local main = tube:WaitForChild("Light") :: SurfaceLight
-	local spill = tube:WaitForChild("Spill") :: PointLight
+	local spill = tube:WaitForChild("SpillPoint"):WaitForChild("Spill") :: PointLight
 	local elevator = lights:WaitForChild("ElevatorGlow"):WaitForChild("Light") :: Light
 
 	local tubeColor = tube.Color

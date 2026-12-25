@@ -390,6 +390,10 @@ At certain moments, security monitors may briefly display impossible corridors o
 - **Newspaper** (held by the reader): "Meridian Apartments to become hotel". It says there are twelve floors.
 - **Papers:** a maintenance note about footsteps above floor 12, where there is only roof, and a night log of the lift moving empty.
 
+### Security monitors
+
+Six screens show empty corridors on floors 2, 5, 7, 9, 11 and 12, with grain, static and lost signals. Every few minutes one of them shows, for a second or two, a corridor with no end, no floor number, and doors in its floor and ceiling. Each player's screens run separately, so two people can disagree about what they saw.
+
 ### Player avatars
 
 Display actual Roblox player avatars in an orderly formation.

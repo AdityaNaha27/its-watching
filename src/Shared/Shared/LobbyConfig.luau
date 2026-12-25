@@ -84,6 +84,21 @@ local LobbyConfig = {
 		ElevatorPulseAmount = 0.35,
 	},
 
+	Monitors = {
+		-- How often the grain on a screen changes.
+		GrainPerSecond = 9,
+		-- Seconds between disturbances on each screen.
+		StaticEvery = NumberRange.new(7, 38),
+		StaticSeconds = NumberRange.new(0.12, 0.7),
+		-- Some disturbances lose the picture altogether for a while.
+		LossChance = 0.14,
+		LossSeconds = NumberRange.new(1.5, 5),
+		-- The corridor that should not exist. Keep this rare: it only works
+		-- if players doubt what they saw.
+		WrongEvery = NumberRange.new(100, 280),
+		WrongSeconds = NumberRange.new(1.2, 2.2),
+	},
+
 	Avatar = {
 		-- Avatars larger than this, in studs, are scaled down so they do not
 		-- hide the elevator or their neighbours. Hats and wings do not count.

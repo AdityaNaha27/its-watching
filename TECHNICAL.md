@@ -63,6 +63,8 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/LobbyInterfaceController` | Sign-in sheet, Ready, Start and entry setting | Tested in Studio, 1 to 3 simulated players |
 | `Client/Controllers/ShiftScreenController` | TEMPORARY "The shift begins" screen. Remove in Milestone 2 | Tested in Studio |
 | `Client/Controllers/LobbyAmbienceController` | Random light faults (tick, stutter, sag, fail) and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio, timing measured over four minutes |
+| `Client/SecurityFeed` | Draws one monitor: a small model corridor, grain and floor label. No uploaded images | Tested in Studio |
+| `Client/Controllers/LobbyMonitorController` | Static, lost signals and the rare wrong corridor. Settings in `LobbyConfig.Monitors` | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio |
 
 ## Lobby room
@@ -78,7 +80,7 @@ A module that fails is reported in the output and skipped.
 | `Dressing` | Wallpaper, torn patches, panelling, carpet, dust, damp and ceiling beams. Decoration only, safe to move |
 | `Lights` | `CeilingTube` flickers and `ElevatorGlow` pulses, by script. `MonitorGlow`, `FaceFill` and `BackFill` are steady, so a blackout leaves the figures faintly visible |
 | `Props` | Furniture and story props: key rack, register, lamp, phone, suitcases, armchair, papers. The newspaper is made in code, by `PosePlayer` |
-| `Monitors` | Plain dark screens until stage 3 of 1.8 |
+| `Monitors` | Six cases, numbered bottom row then top. The pictures are added by `LobbyMonitorController` |
 
 Flicker rule: never more than three flashes a second, for players with photosensitive epilepsy. In `LobbyAmbienceController` every sudden fall in brightness must go through `drop()`, which enforces `LobbyConfig.Flicker.MinSecondsBetweenDrops`. Keep that at 0.34 or more.
 
@@ -119,6 +121,9 @@ Simulated players have no real avatar. In Studio only, `AvatarService` uses a pl
 - Studio's simulated taps miss on phones, because they ignore the safe-area margin. Add 62 to x and 20 to y on an iPhone 17 Pro.
 - The place's server size must be 5. Anyone past 5 is turned away, but that costs them a teleport.
 - Phones are locked to landscape with `StarterGui.ScreenOrientation`, which is stored in the place.
+
+- A `ViewportFrame` on a `SurfaceGui` is only drawn if the gui sits in `PlayerGui` with an `Adornee`.
+- Weaker devices may draw no shadows, which makes the lobby brighter and flatter. Do not rely on shadows to keep light off a surface.
 
 ## Decisions
 
