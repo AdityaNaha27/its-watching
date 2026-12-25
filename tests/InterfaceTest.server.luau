@@ -6,6 +6,8 @@ if StudioTestService:GetTestArgs() ~= "InterfaceTest" then
 end
 
 local Players = game:GetService("Players")
+-- The full lift ride would only slow the test down.
+require(game:GetService("ReplicatedStorage").Shared.LobbyConfig).Travel.RideSeconds = 0.5
 local Session = require(script.Parent.TestTeam)
 local remote = Instance.new("RemoteEvent")
 remote.Name = "SessionTestRemote"

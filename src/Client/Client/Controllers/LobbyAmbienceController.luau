@@ -16,6 +16,8 @@ local LobbyAmbienceController = {}
 local random = Random.new()
 -- How bright the ceiling light should be, from 0 to 1.
 local level = 1
+-- Replaces the level while something else is in charge of the light.
+local override: number? = nil
 local lastDrop = -math.huge
 
 local function between(low: number, high: number): number
@@ -129,7 +131,12 @@ end
 
 -- How bright the ceiling light is meant to be right now, from 0 to 1.
 function LobbyAmbienceController.GetLightLevel(): number
-	return level
+	return override or level
+end
+
+-- Holds the light at a level, or hands it back with nil.
+function LobbyAmbienceController.SetOverride(value: number?)
+	override = value
 end
 
 function LobbyAmbienceController.Start()
@@ -146,7 +153,7 @@ function LobbyAmbienceController.Start()
 	RunService.PreRender:Connect(function()
 		local now = os.clock()
 		local noise = math.noise(now * 9, 0.5) * 0.6 + math.noise(now * 1.7, 7.5) * 0.4
-		local shown = level * (1 - Config.Tremble * math.clamp(0.5 + noise, 0, 1))
+		local shown = (override or level) * (1 - Config.Tremble * math.clamp(0.5 + noise, 0, 1))
 		main.Brightness = mainBrightness * shown
 		spill.Brightness = spillBrightness * shown
 		tube.Color = DEAD_TUBE:Lerp(tubeColor, shown)

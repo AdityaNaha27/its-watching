@@ -65,16 +65,21 @@ function TravelService.startRun(player: Player): string?
 	if reason or not team then
 		return reason or "NotInSession"
 	end
+	SessionService.setPhase(team, "Leaving")
 	if not canTravel() then
-		SessionService.setPhase(team, "InRun")
+		task.delay(LobbyConfig.Travel.RideSeconds, function()
+			if team.phase == "Leaving" then
+				SessionService.setPhase(team, "InRun")
+			end
+		end)
 		return nil
 	end
 
-	SessionService.setPhase(team, "Leaving")
 	task.spawn(function()
+		local startedAt = os.clock()
 		local rosterId = saveRoster(team)
-		-- Lets the screen go dark before anyone disappears.
-		task.wait(LobbyConfig.Travel.FadeSeconds)
+		-- Everyone finishes the lift ride first, and is in the dark by then.
+		task.wait(math.max(LobbyConfig.Travel.RideSeconds - (os.clock() - startedAt), 0))
 		if not rosterId then
 			SessionService.setPhase(team, "Lobby")
 			return

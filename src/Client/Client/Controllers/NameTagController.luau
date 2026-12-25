@@ -53,7 +53,7 @@ end
 
 local function show(snapshot: SessionTypes.Snapshot)
 	for index, label in labels do
-		local member = snapshot.members[index]
+		local member = if snapshot.phase == "Lobby" then snapshot.members[index] else nil
 		label.Text = if member then member.displayName else ""
 	end
 end

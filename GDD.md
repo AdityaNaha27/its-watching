@@ -453,7 +453,9 @@ Other players can leave freely.
 
 **Leaving a lobby:** any other member can leave for a lobby of their own.
 
-**Starting a run:** the screen goes dark as the lift doors close, and the team moves together to a private server. Anyone left behind by a failed move can follow with one press.
+**Starting a run:** the light fails and every player steps into their own eyes. They are drawn down the corridor into the lift, turn to see the lobby far behind them, and the doors close on it. The bulb dies, and the team moves together to a private server in the dark. The run should open in the same lift.
+
+If the move fails, the bulb comes back and the doors open again. Anyone left behind by the others can follow with one press. The camera stays level throughout, with no shaking or spinning, for players who get motion sick.
 
 **After a run:** the team comes back to a lobby together.
 

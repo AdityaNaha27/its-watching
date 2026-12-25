@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LobbyConfig = require(Shared:WaitForChild("LobbyConfig"))
@@ -19,6 +20,7 @@ local ROW_HEIGHT = 58
 local HEADER_HEIGHT = 92
 local FOOTER_HEIGHT = 46
 local MARGIN = 22
+local SLIDE_SECONDS = 0.5
 
 type Row = {
 	name: TextLabel,
@@ -29,6 +31,8 @@ local LobbyInterfaceController = {}
 
 local screen: ScreenGui
 local rows: { Row } = {}
+-- The sheet and the button corners, with where they belong and where they hide.
+local panels: { { object: GuiObject, home: UDim2, away: UDim2 } } = {}
 local accessLabel: TextLabel
 local startButton: Interface.PaperButton
 local readyButton: Interface.PaperButton
@@ -36,7 +40,13 @@ local accessButton: Interface.PaperButton
 local inviteButton: Interface.PaperButton
 
 local isReady = false
+-- True while the lift ride has the screen.
+local isHidden = false
 local isFriendsOnly = true
+
+local function addPanel(object: GuiObject, offset: UDim2)
+	table.insert(panels, { object = object, home = object.Position, away = object.Position + offset })
+end
 
 local function createRule(y: number, thickness: number, parent: Instance)
 	local rule = Instance.new("Frame")
@@ -58,6 +68,7 @@ local function createSheet()
 	Interface.applyPaper(sheet, 70)
 	Interface.scaleWithScreen(sheet)
 	sheet.Parent = screen
+	addPanel(sheet, UDim2.fromScale(-0.6, 0))
 
 	local building = Interface.createText("Building", 18, Theme.InkFaded, sheet)
 	building.Position = UDim2.fromOffset(16, 14)
@@ -105,6 +116,7 @@ local function createCorner(name: string, side: number, size: Vector2): Frame
 	corner.Size = UDim2.fromOffset(size.X, size.Y)
 	Interface.scaleWithScreen(corner)
 	corner.Parent = screen
+	addPanel(corner, UDim2.fromScale(0, 0.4))
 	return corner
 end
 
@@ -131,6 +143,18 @@ local function createButtons()
 	accessButton.button.NextSelectionLeft = inviteButton.button
 	inviteButton.button.NextSelectionRight = accessButton.button
 	readyButton.button.NextSelectionLeft = inviteButton.button
+end
+
+-- The team is on its way, so the paperwork slides off the screen.
+local function slideAway()
+	for _, panel in panels do
+		local info = TweenInfo.new(SLIDE_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(panel.object, info, { Position = panel.away }):Play()
+	end
+	task.delay(SLIDE_SECONDS, function()
+		local snapshot = LobbyController.getSnapshot()
+		screen.Enabled = snapshot ~= nil and snapshot.phase == "Lobby"
+	end)
 end
 
 local function describeWaiting(count: number): string
@@ -166,7 +190,14 @@ local function drawRows(snapshot: SessionTypes.Snapshot)
 end
 
 local function draw(snapshot: SessionTypes.Snapshot)
-	screen.Enabled = snapshot.phase == "Lobby"
+	if snapshot.phase == "Leaving" and screen.Enabled then
+		slideAway()
+		return
+	end
+	screen.Enabled = snapshot.phase == "Lobby" and not isHidden
+	for _, panel in panels do
+		panel.object.Position = panel.home
+	end
 	isFriendsOnly = snapshot.friendsOnly
 	drawRows(snapshot)
 	accessLabel.Text = if isFriendsOnly then "Entry: friends only" else "Entry: open to anyone"
@@ -201,6 +232,15 @@ local function draw(snapshot: SessionTypes.Snapshot)
 	end
 
 	refreshFocus()
+end
+
+-- Keeps the lobby screen away even if the team is back in the lobby.
+function LobbyInterfaceController.setHidden(hidden: boolean)
+	isHidden = hidden
+	local snapshot = LobbyController.getSnapshot()
+	if snapshot and not hidden then
+		draw(snapshot)
+	end
 end
 
 -- Roblox's own player list repeats the sheet and breaks the mood.

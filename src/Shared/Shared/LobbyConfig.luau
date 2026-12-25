@@ -21,12 +21,35 @@ local LobbyConfig = {
 	MessageSeconds = 4.5,
 
 	Travel = {
-		-- How long the screen has to go dark before the team moves.
+		-- How long the server waits before moving a team. The first is the lift
+		-- ride, so keep it a little longer than the LiftRide steps add up to.
+		RideSeconds = 8,
 		FadeSeconds = 2.5,
 		-- How long to wait before deciding who was left behind.
 		RegroupSeconds = 3,
 		-- How long a move may take before it counts as failed.
 		GiveUpSeconds = 60,
+	},
+
+	-- What each player sees when the host starts the shift, in seconds.
+	LiftRide = {
+		-- From the lobby view into the player's own eyes.
+		StepIn = 1.5,
+		-- Where on the way in the light fails and the figures vanish.
+		LightFailsAt = 0.55,
+		Pause = 0.35,
+		-- Down the corridor. The doors start to open this long before arriving.
+		Rush = 2.9,
+		DoorsLead = 1.35,
+		DoorsOpen = 1.1,
+		-- Turning to face the way they came, then the doors closing on it.
+		Turn = 1.15,
+		DoorsClose = 1,
+		BulbDies = 0.3,
+		FieldOfView = 68,
+		RushFieldOfView = 78,
+		EyeHeight = 5.1,
+		LanternBrightness = 0.7,
 	},
 
 	Invite = {
@@ -124,6 +147,13 @@ local LobbyConfig = {
 				{ Id = "rbxassetid://9126282474", Gain = 0.45 },
 			},
 			Lift = { "rbxassetid://9114533605", "rbxassetid://9114533171" },
+			-- Start skips the silence at the beginning of the recording.
+			Ride = {
+				Motor = { Id = "rbxassetid://9114533605", Start = 0.95, Volume = 0.9 },
+				Doors = { Id = "rbxassetid://9116638438", Start = 0.5, Volume = 0.45 },
+				Clunk = { Id = "rbxassetid://9114544104", Start = 0.08, Volume = 0.28 },
+				Rush = { Id = "rbxassetid://9119415100", Start = 0.7, Volume = 0.5 },
+			},
 			Static = "rbxassetid://9119583974",
 			-- Start skips the silence at the beginning of the recording.
 			Sparks = {

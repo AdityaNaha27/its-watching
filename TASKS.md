@@ -15,6 +15,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 1.7 | Invites, friends-only setting, redirects and rejection message | Rules tested in Studio. Not yet verified in the live game with real players |
 | 1.8 | Final lighting, props, monitors and sound | Done. Light, props, monitors and sound approved. Sounds are placeholders |
 | 1.9 | Several teams on one server, with a private server for each run | Tested with up to 7 simulated players. Not yet verified with real players |
+| 1.9b | Lift ride into the run | Tested in Studio, awaiting approval |
 | 1.10 | Full multiplayer test, two to five real players | Next. Needs approval to publish to invited testers |
 
 ## Needs the overseer
@@ -29,7 +30,7 @@ None.
 
 - Teleports, messages between servers, and saved block lists cannot run in Studio. They need the live game.
 - Someone who drops out of a run and rejoins the game lands in a new lobby. A way back into the run belongs in Milestone 2.
-- Voice chat has not been looked at. It must be limited to the team before it is ever switched on.
+- Voice chat is switched off in the place until it can be limited to the team.
 
 
 ## Known bugs

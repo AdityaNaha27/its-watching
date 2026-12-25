@@ -6,6 +6,8 @@ if StudioTestService:GetTestArgs() ~= "AdmissionTest" then
 end
 
 local Players = game:GetService("Players")
+-- The full lift ride would only slow the test down.
+require(game:GetService("ReplicatedStorage").Shared.LobbyConfig).Travel.RideSeconds = 0.5
 local Services = script.Parent.Services
 local Admission = require(Services.AdmissionService)
 local Session = require(Services.SessionService)

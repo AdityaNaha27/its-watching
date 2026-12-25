@@ -68,6 +68,7 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/LobbyAmbienceController` | Random light faults (tick, stutter, sag, fail) and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio, timing measured over four minutes |
 | `Client/SecurityFeed` | Draws one monitor: a small model corridor, grain and floor label. No uploaded images | Tested in Studio |
 | `Client/Controllers/LobbyMonitorController` | Static, lost signals and the rare wrong corridor. Settings in `LobbyConfig.Monitors` | Tested in Studio on PC and phone shapes |
+| `Client/Controllers/LiftRideController` | The camera ride into the lift when a run starts, and the doors opening again if the move fails. Timings in `LobbyConfig.LiftRide` | Tested in Studio on PC and phone shapes. The loading screen needs the live game |
 | `Client/LobbySounds` | Creates and plays every lobby sound. Volumes in `LobbyConfig.Sound` | Tested in Studio |
 | `Client/Controllers/LobbySoundController` | Decides when sounds happen. The hum follows the ceiling light | Tested in Studio. Levels measured from a recording, not yet judged by ear |
 | `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio |
@@ -81,7 +82,8 @@ A module that fails is reported in the output and skipped.
 | `Slots/Slot1` to `Slot5` | Where each player stands, facing the camera. Slot 1 is the host |
 | `CameraPoint`, `CameraFocus` | Where the camera sits and what it looks at. Move these to change the shot |
 | `Avatars` | Created on each player's own screen. Holds the figures of their team |
-| `Room`, `Corridor` | Walls, floor and ceiling |
+| `Room`, `Corridor` | Walls, floor and ceiling. The lift doors in `Corridor` move by script, on each screen separately |
+| `Lift` | The inside of the lift, behind the doors. `Bulb` is off until the ride |
 | `Dressing` | Wallpaper, torn patches, panelling, carpet, dust, damp and ceiling beams. Decoration only, safe to move |
 | `Lights` | `CeilingTube` flickers and `ElevatorGlow` pulses, by script. `MonitorGlow`, `FaceFill` and `BackFill` are steady, so a blackout leaves the figures faintly visible |
 | `Props` | Furniture and story props: key rack, register, lamp, phone, suitcases, armchair, papers. The newspaper is made in code, by `PosePlayer` |
@@ -119,7 +121,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `AdmissionTest` | 3 | Several teams on one server: joining, invites, blocking, chat, closing |
 | `TravelTest` | 4 | Going to a run and back, and what happens when a move fails |
 
-To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Remove all the copies afterwards. The last two take three to five minutes. Studio now and then fails to launch an added player; run the test again before looking for a bug.
+To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Remove all the copies afterwards. The last two take three to five minutes.
 
 Simulated players have no real avatar. In Studio only, `LobbyAvatarController` uses a player's `TestAvatarUserId` attribute instead of their own id.
 
@@ -143,6 +145,9 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 
 - All sounds are placeholders from Roblox's free Pro Sound Effects library. Avoid player uploads from the Creator Store, as many are taken from other games. Swap sounds by changing the IDs in `LobbyConfig.Sound`.
 - Recordings differ hugely in loudness. Measure a new sound with `PlaybackLoudness` before setting its volume.
+
+- `LobbyConfig.Travel.RideSeconds` is how long the server waits before moving a team. Keep it longer than the `LiftRide` steps together, or players leave before the doors close.
+- Default voice chat is off in the place (`VoiceChatService.EnableDefaultVoice`), because it is not limited to the team yet.
 
 ## Decisions
 

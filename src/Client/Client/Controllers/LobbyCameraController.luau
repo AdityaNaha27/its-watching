@@ -11,6 +11,7 @@ local CameraConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChi
 local LobbyCameraController = {}
 
 local connection: RBXScriptConnection? = nil
+local takeover: ((lobbyView: CFrame, lobbyFieldOfView: number, deltaTime: number) -> (CFrame, number))? = nil
 
 local function fieldOfViewFor(viewport: Vector2): number
 	local halfHeight = math.tan(math.rad(CameraConfig.FieldOfView / 2))
@@ -47,7 +48,18 @@ function LobbyCameraController.enable()
 		camera.FieldOfView = fieldOfViewFor(camera.ViewportSize)
 		local turn = if camera.ViewportSize.Y <= CameraConfig.PhoneMaxHeight then CameraConfig.PhoneTurnDegrees else 0
 		camera.CFrame = CFrame.lookAt(position, focus) * CFrame.Angles(0, math.rad(turn), 0)
+		if takeover then
+			camera.CFrame, camera.FieldOfView = takeover(camera.CFrame, camera.FieldOfView, deltaTime)
+		end
 	end)
+end
+
+-- Lets another system steer the camera, starting from the lobby shot. Pass nil
+-- to go back to it.
+function LobbyCameraController.setTakeover(
+	steer: ((lobbyView: CFrame, lobbyFieldOfView: number, deltaTime: number) -> (CFrame, number))?
+)
+	takeover = steer
 end
 
 function LobbyCameraController.disable()

@@ -72,6 +72,9 @@ function LobbySounds.Preload()
 	for _, creak in Config.Ids.Creaks do
 		table.insert(sounds, create(creak.Id, 0, group))
 	end
+	for _, recording in Config.Ids.Ride do
+		table.insert(sounds, create(recording.Id, 0, group))
+	end
 	for _, spark in Config.Ids.Sparks do
 		table.insert(sounds, create(spark.Id, 0, group))
 	end
@@ -162,6 +165,25 @@ function LobbySounds.PlayLift(position: Vector3)
 	fade(sound, 0, 2)
 	task.wait(5)
 	source:Destroy()
+end
+
+-- One sound of the lift ride. Returns it, so the caller can fade it out.
+function LobbySounds.PlayRide(name: "Motor" | "Doors" | "Clunk" | "Rush", parent: Instance): Sound
+	local recording = Config.Ids.Ride[name]
+	local sound = create(recording.Id, recording.Volume, parent)
+	sound.TimePosition = recording.Start
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	sound:Play()
+	return sound
+end
+
+function LobbySounds.FadeOut(sound: Sound, seconds: number)
+	fade(sound, 0, seconds)
+	task.delay(seconds + 0.1, function()
+		sound:Destroy()
+	end)
 end
 
 return LobbySounds

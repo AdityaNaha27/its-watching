@@ -1,7 +1,6 @@
 --!strict
--- The dark screen while a team moves between servers. It also stands in for
--- the real game after the host presses Start: that part is TEMPORARY and goes
--- in Milestone 2.
+-- TEMPORARY. Stands in for the real game after the lift ride, so the lobby can
+-- be tested from end to end. Also covers the way back. Replace in Milestone 2.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -69,14 +68,15 @@ local function draw(snapshot: SessionTypes.Snapshot)
 	local isLeaving = snapshot.phase == "Leaving"
 	backButton.setVisible(isHost and not isLeaving)
 	if isLeaving then
-		title.Text = "The lift doors close"
-		note.Text = "Stay together"
+		title.Text = "The shift is over"
+		note.Text = "Going back down"
 	else
 		title.Text = "The shift begins"
 		note.Text = if isHost then "The building is not built yet" else "Waiting for the host to go back to the lobby"
 	end
 
-	local isAway = snapshot.phase ~= "Lobby"
+	-- On the way to a run, LiftRideController has the screen instead.
+	local isAway = snapshot.phase == "InRun" or (isLeaving and screen.Enabled)
 	if isAway and not screen.Enabled then
 		cover.GroupTransparency = 1
 		screen.Enabled = true

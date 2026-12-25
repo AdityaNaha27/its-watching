@@ -7,6 +7,8 @@ if StudioTestService:GetTestArgs() ~= "TravelTest" then
 end
 
 local Players = game:GetService("Players")
+-- The full lift ride would only slow the test down.
+require(game:GetService("ReplicatedStorage").Shared.LobbyConfig).Travel.RideSeconds = 0.5
 local Services = script.Parent.Services
 local Admission = require(Services.AdmissionService)
 local Session = require(Services.SessionService)
@@ -47,7 +49,7 @@ local ok, err = pcall(function()
 	check("a member cannot start", Travel.startRun(p[2]) == "NotHost")
 	Session.setReady(p[2], true) Session.setReady(p[3], true)
 	check("host starts", Travel.startRun(p[1]) == nil and team.phase == "Leaving")
-	check("screens go dark for the team only", shows(p[2], "lobby=false shift=true") and shows(p[4], "lobby=true shift=false"), seen[p[2]])
+	check("the paperwork leaves the screen, for that team only", shows(p[2], "lobby=false") and shows(p[4], "lobby=true shift=false"), seen[p[2]])
 	check("nobody can press Start twice", Travel.startRun(p[1]) == "NotInLobby")
 	check("the whole team is sent together", waitFor(function() return #moves == 3 end), #moves)
 	check("...to one private server", moves[1].destination.kind == "Reserved" and moves[1].destination.id == moves[3].destination.id)

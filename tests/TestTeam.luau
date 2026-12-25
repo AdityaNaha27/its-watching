@@ -5,13 +5,16 @@ local Real = require(script.Parent.Services.SessionService)
 
 local Test = { team = nil }
 local order = Players:GetPlayers()
-Players.PlayerAdded:Connect(function(p) table.insert(order, p) end)
+-- A new player can have a lobby before any other script hears they arrived.
+local function note() for _, p in Players:GetPlayers() do if not table.find(order, p) then table.insert(order, p) end end end
+Players.PlayerAdded:Connect(note)
 
 local pulling = false
 local function pull()
 	-- Each move reports a change, which would start this again halfway through.
 	if pulling then return end
 	pulling = true
+	note()
 	for _, p in order do
 		local own = Real.getTeam(p)
 		if Test.team and own and own ~= Test.team then Real.admit(p, Test.team) end
