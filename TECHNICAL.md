@@ -12,11 +12,13 @@
 
 | On disk | In Studio |
 |---|---|
-| `src/Shared` | `ReplicatedStorage.Shared` |
-| `src/Server` | `ServerScriptService.Server` |
-| `src/Client` | `StarterPlayer.StarterPlayerScripts.Client` |
+| `src/Shared/Shared` | `ReplicatedStorage.Shared` |
+| `src/Server/Server` | `ServerScriptService.Server` |
+| `src/Client/Client` | `StarterPlayer.StarterPlayerScripts.Client` |
 
 File names decide the script type: `Name.luau` is a ModuleScript, `Name.server.luau` a server Script and `Name.local.luau` a LocalScript.
+
+Script Sync created the repeated folder name. Only the inner folders are synced, so files placed one level up never reach the game.
 
 Keep only scripts and folders inside these three folders. Script Sync ignores other objects, and ignores attributes and tags on scripts.
 
@@ -36,11 +38,27 @@ A module that fails is reported in the output and skipped.
 | Module | Purpose | Status |
 |---|---|---|
 | `Shared/ModuleLoader` | Starts services and controllers | Tested in Studio, solo |
-| `Shared/LobbyConfig` | Lobby settings | Loads; not used yet |
+| `Shared/LobbyConfig` | Lobby settings | Tested in Studio |
+| `Shared/SessionTypes` | Shape of the session data sent to clients | Tested in Studio |
+| `Server/Services/SessionService` | Members, host, ready states, settings, lobby or run | Tested in Studio, 1 to 5 simulated players |
+| `Server/Services/LobbyService` | Checks client requests and sends out session state | Tested in Studio, 1 to 5 simulated players |
+| `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio, prints only |
 
 ## RemoteEvents
 
-None yet. `LobbyEvent` and `SessionEvent` arrive with the features that need them.
+`LobbyService` creates both in `ReplicatedStorage.Remotes` when the server starts.
+
+| Event | Direction | Data |
+|---|---|---|
+| `LobbyEvent` | Client to server | `action, value`: `GetState`, `SetReady` (boolean), `SetFriendsOnly` (boolean), `StartRun`, `CancelRun` |
+| `LobbyEvent` | Server to client | `action, reason`, only when a request is refused |
+| `SessionEvent` | Server to client | The full session snapshot, on every change and after `GetState` |
+
+Each client sends `GetState` once it is listening, because a snapshot sent while it is still loading can be missed.
+
+## Multiplayer test
+
+`tests/` holds a scripted test for the session rules. To run it, copy `SessionTest.server.luau` into `src/Server/Server` and `SessionTestClient.local.luau` into `src/Client/Client`, then call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` in Edit mode. Remove both copies afterwards.
 
 ## Decisions
 
@@ -50,4 +68,5 @@ None yet. `LobbyEvent` and `SessionEvent` arrive with the features that need the
 4. **`PartyService` is merged into `SessionService`**, because one server is one team.
 5. **Fresh servers use `TeleportOptions.ReservedServerId`** with `TeleportAsync`. The older `ReserveServerAsync` is deprecated.
 6. **Script Sync, not Rojo.** It suits one developer on one place, and can be changed later.
-7. **The server decides all game state.** Clients send requests and the server checks them.
+7. **Members are stored in arrival order and the first is the host**, so handing over host needs no separate step.
+8. **The server decides all game state.** Clients send requests and the server checks them.

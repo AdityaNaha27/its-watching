@@ -8,8 +8,12 @@ local LobbyConfig = {
 	-- true: only friends and invited players may stay in the lobby.
 	FriendsOnlyByDefault = true,
 
-	-- Shown to a player who was turned away from someone else's lobby.
+	-- Shown to a player who tried to join someone and was turned away.
+	-- Never shown to a player Roblox placed here by itself.
 	RejectedMessage = "The host has rejected your invite request",
+
+	-- Requests one player may send per second before the rest are refused.
+	RequestsPerSecond = 10,
 }
 
 return table.freeze(LobbyConfig)

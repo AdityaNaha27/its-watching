@@ -412,7 +412,7 @@ Other players can leave freely.
 
 **When the host leaves or disconnects:** the player who has been in that session the longest becomes the new host. The lobby stays open. During a run, the same rule applies and the run continues. A former host who returns joins as an ordinary member.
 
-**Who can join:** lobbies are friends-only by default, and the host can open them to anyone. A player who is not allowed in goes to their own lobby and sees, in unsettling white text: "The host has rejected your invite request".
+**Who can join:** lobbies are friends-only by default, and the host can open them to anyone. A player who is not allowed in goes to their own lobby. If they had tried to join someone, they also see, in unsettling white text: "The host has rejected your invite request". A player Roblox placed there by itself moves without any message.
 
 **After a run:** the team moves together to a fresh server so everything resets.
 
