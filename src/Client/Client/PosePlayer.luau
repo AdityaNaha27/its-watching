@@ -7,6 +7,8 @@ local Poses = require(script.Parent:WaitForChild("Poses"))
 
 local Idle = Poses.Idle
 local FOLLOW_SPEED = 10
+local PAPER_SIZE = Vector3.new(1.05, 1.4, 0.03)
+local PAPER_COLOR = Color3.fromRGB(196, 187, 164)
 
 type Joint = {
 	constraint: AnimationConstraint,
@@ -17,6 +19,7 @@ type Joint = {
 export type PosePlayer = {
 	step: (deltaTime: number) -> (),
 	setPose: (pose: Poses.Pose) -> (),
+	destroy: () -> (),
 }
 
 local PosePlayer = {}
@@ -39,7 +42,8 @@ local function findJoints(model: Model): { [string]: Joint }
 	return joints
 end
 
--- Turns the forearm so that it points from the elbow at a spot near the chest.
+-- Turns the forearm so that it points from the elbow at a spot near the torso.
+-- Also returns where the wrist ends up, measured from the upper torso.
 local function solveReach(
 	reach: Poses.Reach,
 	shoulder: Joint,
@@ -48,11 +52,11 @@ local function solveReach(
 	shoulderTransform: CFrame,
 	torsoSize: Vector3,
 	forearmSize: Vector3
-): CFrame
+): (CFrame, Vector3)
 	local target = Vector3.new(
 		reach.target.X * torsoSize.X / 2,
 		reach.target.Y * torsoSize.Y / 2,
-		-torsoSize.Z / 2 - reach.target.Z * forearmSize.Z
+		-math.sign(reach.target.Z) * torsoSize.Z / 2 - reach.target.Z * forearmSize.Z
 	)
 
 	-- Everything below is measured from the upper torso.
@@ -60,7 +64,7 @@ local function solveReach(
 	local wanted = target - elbowFrame.Position
 	local upperArm = elbowFrame.Position - shoulder.from.Position
 	if wanted.Magnitude < 0.01 or upperArm.Magnitude < 0.01 then
-		return CFrame.identity
+		return CFrame.identity, elbowFrame.Position
 	end
 	wanted = wanted.Unit
 
@@ -73,7 +77,37 @@ local function solveReach(
 	local rest = CFrame.fromMatrix(Vector3.zero, restRight, -restAim)
 
 	local forearmRotation = goal * rest:Inverse()
-	return elbowFrame.Rotation:Inverse() * forearmRotation * elbow.to.Rotation
+	local wristPosition = elbowFrame.Position + forearmRotation * (wrist.from.Position - elbow.to.Position)
+	return elbowFrame.Rotation:Inverse() * forearmRotation * elbow.to.Rotation, wristPosition
+end
+
+-- How far the body must slide to its left for the shoulder to rest on a wall.
+local function solveLean(wallDistance: number, tilt: number, joints: { [string]: Joint }, armWidth: number): number
+	local shoulder, waist, root = joints.LeftShoulder, joints.Waist, joints.Root
+	if not shoulder or not waist or not root then
+		return 0
+	end
+	local outward = math.abs(shoulder.from.X) + armWidth / 2 + math.abs(shoulder.to.X)
+	local height = (waist.from.Y - root.to.Y) + (shoulder.from.Y - waist.to.Y)
+	return wallDistance - (outward * math.cos(tilt) + height * math.sin(tilt))
+end
+
+local function createPaper(torso: BasePart): (Part, Weld)
+	local paper = Instance.new("Part")
+	paper.Name = "Paper"
+	paper.Size = PAPER_SIZE
+	paper.Color = PAPER_COLOR
+	paper.Material = Enum.Material.SmoothPlastic
+	paper.Massless = true
+	paper.CanCollide = false
+	paper.CanTouch = false
+	paper.CanQuery = false
+	local weld = Instance.new("Weld")
+	weld.Part0 = torso
+	weld.Part1 = paper
+	weld.Parent = paper
+	paper.Parent = torso
+	return paper, weld
 end
 
 function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
@@ -93,8 +127,11 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 	local head = Vector2.zero
 	local headGoal = Vector2.zero
 	local glancing = false
+	local lift = 0
 	local nextGlanceAt = clock + random:NextNumber(Idle.GlanceEvery.Min, Idle.GlanceEvery.Max)
 	local current: { [string]: CFrame } = {}
+	local paper: Part? = nil
+	local paperWeld: Weld? = nil
 
 	local function updateGlance(deltaTime: number)
 		if clock >= nextGlanceAt then
@@ -108,7 +145,9 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 				)
 				else Vector2.zero
 		end
-		head = head:Lerp(headGoal, 1 - math.exp(-Idle.GlanceSpeed * deltaTime))
+		local ease = 1 - math.exp(-Idle.GlanceSpeed * deltaTime)
+		head = head:Lerp(headGoal, ease)
+		lift += ((if glancing then 1 else 0) - lift) * ease
 	end
 
 	local function buildGoals(): { [string]: CFrame }
@@ -122,7 +161,7 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 			LeftHip = Vector3.new(0, 0, -sway),
 			RightHip = Vector3.new(0, 0, -sway),
 			Waist = Vector3.new(-breath, 0, -sway * 0.6),
-			Neck = Vector3.new(breath * 0.7 + head.Y, head.X, 0),
+			Neck = Vector3.new(breath * 0.7 + head.Y + lift * (pose.glanceLift or 0), head.X, 0),
 			LeftShoulder = Vector3.new(0, 0, -breath * 0.7),
 			RightShoulder = Vector3.new(0, 0, breath * 0.7),
 		}
@@ -132,11 +171,19 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 			goals[name] = rotation((pose.joints[name] or Vector3.zero) + (idle[name] or Vector3.zero))
 		end
 
+		if pose.wallOnLeft then
+			local arm = model:FindFirstChild("LeftUpperArm")
+			local tilt = math.rad(math.abs((pose.joints.Root or Vector3.zero).Z))
+			local slide = solveLean(pose.wallOnLeft, tilt, joints, if arm and arm:IsA("BasePart") then arm.Size.X else 1)
+			goals.Root = CFrame.new(-slide, 0, 0) * goals.Root
+		end
+
+		local wrists: { Vector3 } = {}
 		for side, reach in { Left = pose.leftForearm, Right = pose.rightForearm } do
 			local shoulder, elbow, wrist = joints[side .. "Shoulder"], joints[side .. "Elbow"], joints[side .. "Wrist"]
 			local forearm = model:FindFirstChild(side .. "LowerArm")
 			if reach and shoulder and elbow and wrist and forearm and forearm:IsA("BasePart") then
-				goals[side .. "Elbow"] = solveReach(
+				local transform, wristPosition = solveReach(
 					reach,
 					shoulder,
 					elbow,
@@ -145,13 +192,30 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 					upperTorso.Size,
 					forearm.Size
 				)
+				goals[side .. "Elbow"] = transform
+				table.insert(wrists, wristPosition)
 				if reach.wrist then
 					goals[side .. "Wrist"] = rotation(reach.wrist)
 				end
 			end
 		end
+
+		if paperWeld and #wrists == 2 then
+			local middle = (wrists[1] + wrists[2]) / 2
+			paperWeld.C0 = CFrame.new(middle + Vector3.new(0, 0.45, -0.3)) * CFrame.Angles(math.rad(-28), 0, 0)
+		end
 		return goals
 	end
+
+	local function updateProps()
+		if pose.holdsPaper and not paper then
+			paper, paperWeld = createPaper(upperTorso)
+		elseif not pose.holdsPaper and paper then
+			paper:Destroy()
+			paper, paperWeld = nil, nil
+		end
+	end
+	updateProps()
 
 	return {
 		step = function(deltaTime: number)
@@ -167,6 +231,12 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 		end,
 		setPose = function(newPose: Poses.Pose)
 			pose = newPose
+			updateProps()
+		end,
+		destroy = function()
+			if paper then
+				paper:Destroy()
+			end
 		end,
 	}
 end

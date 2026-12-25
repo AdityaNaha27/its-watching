@@ -42,7 +42,11 @@ function PoseController.Start()
 	local avatars = Workspace:WaitForChild("Lobby"):WaitForChild("Avatars")
 	avatars.ChildAdded:Connect(addFigure)
 	avatars.ChildRemoved:Connect(function(model)
-		players[model :: Model] = nil
+		local player = players[model :: Model]
+		if player then
+			player.destroy()
+			players[model :: Model] = nil
+		end
 	end)
 	for _, model in avatars:GetChildren() do
 		task.spawn(addFigure, model)
