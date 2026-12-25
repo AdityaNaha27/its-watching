@@ -42,6 +42,9 @@ A module that fails is reported in the output and skipped.
 | `Shared/SessionTypes` | Shape of the session data sent to clients | Tested in Studio |
 | `Server/Services/SessionService` | Members, host, ready states, settings, lobby or run | Tested in Studio, 1 to 5 simulated players |
 | `Server/Services/LobbyService` | Checks client requests and sends out session state | Tested in Studio, 1 to 5 simulated players |
+| `Server/AvatarBuilder` | Loads an avatar, limits its size, places it on a slot | Tested in Studio |
+| `Server/Services/AvatarService` | Keeps one figure per member in the right slot, retries failed loads | Tested in Studio, 1 to 5 simulated players |
+| `Client/Controllers/NameTagController` | Shows names in the game's font in front of each player's feet | Tested in Studio |
 | `Client/Controllers/LobbyCameraController` | Holds the lobby shot, adds the drift, widens the view on narrow screens | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio, prints only |
 
@@ -53,7 +56,7 @@ A module that fails is reported in the output and skipped.
 |---|---|
 | `Slots/Slot1` to `Slot5` | Where each player stands, facing the camera. Slot 1 is the host |
 | `CameraPoint`, `CameraFocus` | Where the camera sits and what it looks at. Move these to change the shot |
-| `Dummies` | Grey stand-ins, to be removed in task 1.4 |
+| `Avatars` | Created when the server starts. Holds one figure per player |
 | `Room`, `Corridor`, `Props`, `Monitors`, `Lights` | Grey placeholder geometry |
 
 `Players.CharacterAutoLoads` is off in the place, because nobody walks around in the lobby. The run must spawn characters itself (Milestone 2).
@@ -70,9 +73,17 @@ A module that fails is reported in the output and skipped.
 
 Each client sends `GetState` once it is listening, because a snapshot sent while it is still loading can be missed.
 
-## Multiplayer test
+## Multiplayer tests
 
-`tests/` holds a scripted test for the session rules. To run it, copy `SessionTest.server.luau` into `src/Server/Server` and `SessionTestClient.local.luau` into `src/Client/Client`, then call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` in Edit mode. Remove both copies afterwards.
+`tests/` holds scripted tests: `SessionTest` for the session rules and `AvatarTest` for avatars and formation. To run one, copy it (for example `SessionTest.server.luau`) into `src/Server/Server` and `SessionTestClient.local.luau` into `src/Client/Client`, then call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` in Edit mode. Use the test's name as the argument. Remove both copies afterwards.
+
+Simulated players have no real avatar. In Studio only, `AvatarService` uses a player's `TestAvatarUserId` attribute instead of their own id.
+
+## Things to know
+
+- `BillboardGui.StudsOffsetWorldSpace` followed the direction the slot faces, not the room, so name tags hang on an Attachment.
+- Name tags with `AlwaysOnTop` did not appear in Studio captures of this lobby, so they are drawn in the scene.
+- Phones are locked to landscape with `StarterGui.ScreenOrientation`, which is stored in the place.
 
 ## Decisions
 

@@ -377,7 +377,8 @@ Support 1–5 players.
 Requirements:
 
 - Each player's real Roblox avatar should appear.
-- Display their Roblox display name.
+- Display their Roblox display name in the game's own unsettling font, never in Roblox's default name tag.
+- Every pose is a gentle loop with breathing, small weight shifts and the odd glance. Players are never in sync.
 - The host occupies the first position.
 - Subsequent players fill the next available positions.
 - If someone leaves, rearrange the formation.

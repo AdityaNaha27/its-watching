@@ -26,6 +26,31 @@ local LobbyConfig = {
 		DriftDistance = 0.35,
 		DriftSeconds = 24,
 	},
+
+	Avatar = {
+		-- Avatars larger than this, in studs, are scaled down so they do not
+		-- hide the elevator or their neighbours. Hats and wings do not count.
+		MaxHeight = 6.3,
+		MaxWidth = 4.8,
+		-- Avatars shorter than this are scaled up a little.
+		MinHeight = 3.6,
+		-- A grey guard stands in if loading fails or takes longer than this.
+		GuardAfterSeconds = 4,
+		-- Waits between attempts. The last value repeats until it works.
+		RetrySeconds = { 1, 2, 5, 10, 30 },
+	},
+
+	NameTag = {
+		Font = Enum.Font.SpecialElite,
+		Color = Color3.fromRGB(214, 208, 196),
+		OutlineColor = Color3.fromRGB(12, 10, 10),
+		-- Size in studs. Long names shrink to fit the width.
+		Width = 4.4,
+		Height = 0.55,
+		-- Where the middle of the name sits, from the player's feet.
+		ForwardOffset = 1.7,
+		HeightOffset = 0.4,
+	},
 }
 
 return table.freeze(LobbyConfig)
