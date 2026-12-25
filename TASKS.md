@@ -22,7 +22,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 
 ## Open questions
 
-- Name font: Special Elite (typewriter, current) or Creepster?
+None.
 
 ## Known gaps
 

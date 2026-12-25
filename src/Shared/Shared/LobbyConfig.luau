@@ -48,8 +48,8 @@ local LobbyConfig = {
 		Width = 4.4,
 		Height = 0.55,
 		-- Where the middle of the name sits, from the player's feet.
-		ForwardOffset = 1.7,
-		HeightOffset = 0.4,
+		ForwardOffset = 2.5,
+		HeightOffset = 0.35,
 	},
 }
 
