@@ -45,7 +45,8 @@ function LobbyCameraController.enable()
 
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.FieldOfView = fieldOfViewFor(camera.ViewportSize)
-		camera.CFrame = CFrame.lookAt(position, focus)
+		local turn = if camera.ViewportSize.Y <= CameraConfig.PhoneMaxHeight then CameraConfig.PhoneTurnDegrees else 0
+		camera.CFrame = CFrame.lookAt(position, focus) * CFrame.Angles(0, math.rad(turn), 0)
 	end)
 end
 

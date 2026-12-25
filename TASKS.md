@@ -10,8 +10,8 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 1.2 | Session and host logic, no visuals | Tested with 1 to 5 simulated players. Not yet verified with real players |
 | 1.3 | Rough grey room, camera and five slots | Done. Framing approved |
 | 1.4 | Avatars, names and formation | Tested with 1 to 5 simulated players. Not yet verified with real players |
-| 1.5 | Interface: team, ready, host, settings, start | Next |
-| 1.6 | Five poses, each a gentle looping idle | Not started |
+| 1.5 | Interface: team, ready, host, settings, start | Tested with 1 to 3 simulated players on PC, phone and tablet shapes. Real controller and real players still to test |
+| 1.6 | Five poses, each a gentle looping idle | Next |
 | 1.7 | Invites, friends-only setting, redirects and rejection message | Not started |
 | 1.8 | Final lighting, props, monitors and sound | Not started |
 | 1.9 | Full multiplayer test, two to five real players | Not started |
@@ -26,6 +26,7 @@ None.
 
 ## Known gaps
 
+- The friends-only setting shows and syncs but does not keep anyone out until 1.7.
 - Cancel works only during a run. Closing a lobby needs the redirects from 1.7.
 - Late arrivals during a run are added to the session. Redirecting strangers also comes in 1.7.
 

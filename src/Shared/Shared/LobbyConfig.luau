@@ -18,10 +18,14 @@ local LobbyConfig = {
 	Camera = {
 		-- Vertical field of view in degrees on a wide screen.
 		FieldOfView = 50,
-		-- Narrow screens widen the view until this much width is visible, so the
-		-- whole team stays in frame. It is half the width at one stud away.
-		MinHalfWidth = 0.6,
+		-- Tablets widen the view until they show as much width as a PC does, so
+		-- the interface fits beside the team. It is half the width at one stud.
+		MinHalfWidth = 0.83,
 		MaxFieldOfView = 100,
+		-- On phones the sign-in sheet takes up more of the screen, so the camera
+		-- turns left a little, which moves the team right and clear of it.
+		PhoneMaxHeight = 500,
+		PhoneTurnDegrees = 7,
 		-- The slow drift: how far in studs, and how long one sway takes.
 		DriftDistance = 0.35,
 		DriftSeconds = 24,

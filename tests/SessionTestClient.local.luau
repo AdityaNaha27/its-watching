@@ -23,6 +23,19 @@ lobbyEvent.OnClientEvent:Connect(function(action, reason) remote:FireServer("ref
 remote.OnClientEvent:Connect(function(kind, ...)
 	if kind == "send" then lobbyEvent:FireServer(...)
 	elseif kind == "flood" then for _ = 1, (...) do lobbyEvent:FireServer("StartRun") end
+	elseif kind == "ui" then
+		local gui = game:GetService("Players").LocalPlayer.PlayerGui
+		local sheet, main = gui.LobbyScreen.SignInSheet, gui.LobbyScreen.MainCorner
+		local t = { `lobby={gui.LobbyScreen.Enabled} shift={gui.ShiftScreen.Enabled}` }
+		for i = 1, 5 do table.insert(t, `{sheet["Name" .. i].Text}:{sheet["Status" .. i].Text}`) end
+		for _, n in { "StartButton", "ReadyButton", "AccessButton" } do
+			local b = if n == "AccessButton" then gui.LobbyScreen.AccessCorner[n] else main[n]
+			if b.Visible then table.insert(t, `{n}[{b.Label.Text}{if b.BackgroundTransparency > 0.1 then ",dim" else ""}]`) end
+		end
+		table.insert(t, `hint={if main.StartButton.Visible then main.StartButton.Note.Text else main.ReadyButton.Note.Text}`)
+		table.insert(t, sheet.Access.Text)
+		table.insert(t, `back={gui.ShiftScreen.Cover.Middle.BackButton.Visible}`)
+		remote:FireServer("ui", table.concat(t, "|"))
 	elseif kind == "leave" then game:GetService("StudioTestService"):LeaveTest() end
 end)
 report()
