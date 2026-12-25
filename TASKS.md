@@ -11,9 +11,9 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 1.3 | Rough grey room, camera and five slots | Done. Framing approved |
 | 1.4 | Avatars, names and formation | Tested with 1 to 5 simulated players. Not yet verified with real players |
 | 1.5 | Interface: team, ready, host, settings, start | Tested with 1 to 3 simulated players on PC, phone and tablet shapes. Real controller and real players still to test |
-| 1.6 | One fixed pose per lobby position, each a gentle looping idle | Tested in Studio. Waiting for the overseer to approve the look |
-| 1.7 | Invites, friends-only setting, redirects and rejection message | Not started |
-| 1.8 | Final lighting, props, monitors and sound | Not started |
+| 1.6 | One fixed pose per lobby position, each a gentle looping idle | Done. Poses approved |
+| 1.7 | Invites, friends-only setting, redirects and rejection message | Rules tested in Studio. Not yet verified in the live game with real players |
+| 1.8 | Final lighting, props, monitors and sound | Next |
 | 1.9 | Full multiplayer test, two to five real players | Not started |
 
 ## Needs the overseer
@@ -26,9 +26,8 @@ None.
 
 ## Known gaps
 
-- The friends-only setting shows and syncs but does not keep anyone out until 1.7.
-- Cancel works only during a run. Closing a lobby needs the redirects from 1.7.
-- Late arrivals during a run are added to the session. Redirecting strangers also comes in 1.7.
+- Teleports, messages between servers, saved block lists and Roblox invites cannot run in Studio. They need the live game.
+- Someone who drops out of a run is let back in only if Roblox returns them to the same server.
 
 
 ## Known bugs

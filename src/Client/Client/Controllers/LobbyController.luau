@@ -50,6 +50,10 @@ function LobbyController.cancelRun()
 	lobbyEvent:FireServer("CancelRun")
 end
 
+function LobbyController.closeLobby()
+	lobbyEvent:FireServer("CloseLobby")
+end
+
 function LobbyController.Start()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	lobbyEvent = remotes:WaitForChild("LobbyEvent") :: RemoteEvent

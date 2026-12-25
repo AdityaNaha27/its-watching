@@ -24,6 +24,7 @@ local members: { Member } = {}
 local phase: SessionTypes.Phase = "Lobby"
 local friendsOnly: boolean = LobbyConfig.FriendsOnlyByDefault
 local listeners: { () -> () } = {}
+local knownUserIds: { [number]: boolean } = {}
 
 local function notifyChanged()
 	for _, listener in listeners do
@@ -40,21 +41,23 @@ local function findIndex(player: Player): number?
 	return nil
 end
 
-local function addPlayer(player: Player)
-	if player.Parent ~= Players or findIndex(player) then
-		return
+-- Adds a player AdmissionService has cleared. Returns false if there is no room.
+function SessionService.admit(player: Player): boolean
+	if findIndex(player) then
+		return true
 	end
-	if #members >= LobbyConfig.MaxPlayers then
-		warn(`[Session] {player.Name} cannot join: the session is full`)
-		return
+	if player.Parent ~= Players or #members >= LobbyConfig.MaxPlayers then
+		return false
 	end
 
 	table.insert(members, { player = player, ready = false })
+	knownUserIds[player.UserId] = true
 	print(`[Session] {player.Name} joined ({#members}/{LobbyConfig.MaxPlayers})`)
 	if #members == 1 then
 		print(`[Session] {player.Name} is the host`)
 	end
 	notifyChanged()
+	return true
 end
 
 local function removePlayer(player: Player)
@@ -68,14 +71,39 @@ local function removePlayer(player: Player)
 	if index == 1 and members[1] then
 		print(`[Session] {members[1].player.Name} is the new host`)
 	end
-	notifyChanged()
-
-	-- Only matters if the place's server size is larger than MaxPlayers.
-	for _, waiting in Players:GetPlayers() do
-		if waiting ~= player and #members < LobbyConfig.MaxPlayers then
-			addPlayer(waiting)
-		end
+	if #members == 0 then
+		phase = "Lobby"
+		friendsOnly = LobbyConfig.FriendsOnlyByDefault
+		table.clear(knownUserIds)
 	end
+	notifyChanged()
+end
+
+-- Takes a player out for good, so they are not let back in as a former member.
+function SessionService.release(player: Player)
+	knownUserIds[player.UserId] = nil
+	removePlayer(player)
+end
+
+-- True for someone who was in this session and dropped out.
+function SessionService.wasMember(userId: number): boolean
+	return knownUserIds[userId] == true
+end
+
+function SessionService.getHost(): Player?
+	return if members[1] then members[1].player else nil
+end
+
+function SessionService.isFull(): boolean
+	return #members >= LobbyConfig.MaxPlayers
+end
+
+function SessionService.getPhase(): SessionTypes.Phase
+	return phase
+end
+
+function SessionService.isFriendsOnly(): boolean
+	return friendsOnly
 end
 
 function SessionService.isMember(player: Player): boolean
@@ -179,11 +207,7 @@ function SessionService.cancelRun(player: Player): string?
 end
 
 function SessionService.Start()
-	Players.PlayerAdded:Connect(addPlayer)
 	Players.PlayerRemoving:Connect(removePlayer)
-	for _, player in Players:GetPlayers() do
-		addPlayer(player)
-	end
 end
 
 return SessionService

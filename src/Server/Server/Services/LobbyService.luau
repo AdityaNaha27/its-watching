@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local LobbyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig"))
+local AdmissionService = require(script.Parent:WaitForChild("AdmissionService"))
 local SessionService = require(script.Parent:WaitForChild("SessionService"))
 
 type RateWindow = {
@@ -50,6 +51,9 @@ local handlers: { [string]: (Player, unknown) -> string? } = {
 	end,
 	CancelRun = function(player)
 		return SessionService.cancelRun(player)
+	end,
+	CloseLobby = function(player)
+		return AdmissionService.closeLobby(player)
 	end,
 }
 

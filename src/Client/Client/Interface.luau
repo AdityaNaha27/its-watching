@@ -10,6 +10,10 @@ local Theme = require(script.Parent:WaitForChild("Theme"))
 
 local Interface = {}
 
+-- The window that currently owns the controller highlight, if any.
+local activeWindow: string? = nil
+local windowListeners: { () -> () } = {}
+
 export type PaperButton = {
 	button: TextButton,
 	setText: (string) -> (),
@@ -29,7 +33,8 @@ function Interface.createScreen(name: string, displayOrder: number): ScreenGui
 end
 
 -- Keeps the object a sensible size on every screen, from phones to televisions.
-function Interface.scaleWithScreen(object: GuiObject)
+-- Windows full of buttons pass a larger minimum, so fingers can hit them.
+function Interface.scaleWithScreen(object: GuiObject, minScale: number?): UIScale
 	local scale = Instance.new("UIScale")
 	scale.Parent = object
 
@@ -37,7 +42,7 @@ function Interface.scaleWithScreen(object: GuiObject)
 		local camera = Workspace.CurrentCamera
 		if camera then
 			local ratio = camera.ViewportSize / Theme.DesignSize
-			scale.Scale = math.clamp(math.min(ratio.X, ratio.Y), Theme.MinScale, Theme.MaxScale)
+			scale.Scale = math.clamp(math.min(ratio.X, ratio.Y), minScale or Theme.MinScale, Theme.MaxScale)
 		end
 	end
 	update()
@@ -45,6 +50,7 @@ function Interface.scaleWithScreen(object: GuiObject)
 	if camera then
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
 	end
+	return scale
 end
 
 function Interface.createText(name: string, size: number, color: Color3, parent: Instance): TextLabel
@@ -153,6 +159,18 @@ function Interface.createButton(name: string, size: UDim2, textSize: number, par
 	}
 end
 
+function Interface.setActiveWindow(window: string?)
+	activeWindow = window
+	GuiService.SelectedObject = nil
+	for _, listener in windowListeners do
+		listener()
+	end
+end
+
+function Interface.onActiveWindowChanged(listener: () -> ())
+	table.insert(windowListeners, listener)
+end
+
 function Interface.isUsingGamepad(): boolean
 	return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 end
@@ -163,7 +181,11 @@ end
 
 -- Controllers need one highlighted button. Keeps the current one if it is
 -- still usable, otherwise moves to the first visible choice.
-function Interface.focusForGamepad(choices: { PaperButton })
+-- Screens behind an open window leave the highlight alone.
+function Interface.focusForGamepad(choices: { PaperButton }, window: string?)
+	if window ~= activeWindow then
+		return
+	end
 	local selected = GuiService.SelectedObject
 	if not Interface.isUsingGamepad() then
 		-- The player put the controller down, so take the highlight away.

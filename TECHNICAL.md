@@ -46,6 +46,15 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/AvatarService` | Keeps one figure per member in the right slot, retries failed loads | Tested in Studio, 1 to 5 simulated players |
 | `Client/Controllers/NameTagController` | Shows names in the game's font in front of each player's feet | Tested in Studio |
 | `Client/Controllers/LobbyCameraController` | Holds the lobby shot, adds the drift, widens the view on narrow screens | Tested in Studio on PC and phone shapes |
+| `Server/TeleportGateway` | The only code that moves players between servers. Retries failures | Rules tested in Studio. Real moves need the live game |
+| `Server/CrossServer` | Messages between lobbies. Loops back in Studio | Needs the live game |
+| `Server/LobbyDirectory` | Shared list of lobbies and players, in a MemoryStore sorted map | Reads and writes in Studio. Needs the live game with several servers |
+| `Server/Services/AdmissionService` | Decides who gets in, shows why not, closes lobbies | Tested in Studio, 1 to 6 simulated players |
+| `Server/Services/InviteService` | Sends, receives and checks invites | Tested in Studio with a simulated second lobby |
+| `Server/Services/InvitePreferences` | Blocked players and the invites on or off switch, saved in a data store | Tested in Studio. Saving needs the live game |
+| `Client/InviteWindow` | Draws the invite window and slip | Tested in Studio on PC and phone shapes |
+| `Client/Controllers/InviteController` | Runs the window, friends list and slips | Tested in Studio |
+| `Client/Controllers/NoticeController` | Dark arrival screen and rejection message | Tested in Studio |
 | `Client/Theme` | Interface colours, font and scale limits | Tested in Studio |
 | `Client/Interface` | Shared paper panels, buttons, scaling and controller highlight | Tested in Studio |
 | `Client/Poses` | The pose for each lobby position, and the idle movement settings | All five tested in Studio |
@@ -74,15 +83,19 @@ A module that fails is reported in the output and skipped.
 
 | Event | Direction | Data |
 |---|---|---|
-| `LobbyEvent` | Client to server | `action, value`: `GetState`, `SetReady` (boolean), `SetFriendsOnly` (boolean), `StartRun`, `CancelRun` |
+| `LobbyEvent` | Client to server | `action, value`: `GetState`, `SetReady` (boolean), `SetFriendsOnly` (boolean), `StartRun`, `CancelRun`, `CloseLobby` |
 | `LobbyEvent` | Server to client | `action, reason`, only when a request is refused |
 | `SessionEvent` | Server to client | The full session snapshot, on every change and after `GetState` |
+
+`InviteEvent` sits directly in `ReplicatedStorage`. `InviteService` lists its actions at the top of the file.
+
+A turned-away player is marked with the `TurnedAway` attribute: the message to show, or empty for none.
 
 Each client sends `GetState` once it is listening, because a snapshot sent while it is still loading can be missed.
 
 ## Multiplayer tests
 
-`tests/` holds scripted tests: `SessionTest` for the session rules (4 players), `AvatarTest` for avatars and formation (4 players) and `InterfaceTest` for what each player sees (3 players). To run one, copy it (for example `SessionTest.server.luau`) into `src/Server/Server` and `SessionTestClient.local.luau` into `src/Client/Client`, then call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` in Edit mode. Use the test's name as the argument. Remove both copies afterwards.
+`tests/` holds scripted tests: `SessionTest` for the session rules (4 players), `AvatarTest` for avatars and formation (4 players) `InterfaceTest` for what each player sees (3 players) and `AdmissionTest` for joining, invites, blocking and closing (2 players, adds more itself, takes about 4 minutes). To run one, copy it (for example `SessionTest.server.luau`) into `src/Server/Server` and `SessionTestClient.local.luau` into `src/Client/Client`, then call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` in Edit mode. Use the test's name as the argument. Remove both copies afterwards.
 
 Simulated players have no real avatar. In Studio only, `AvatarService` uses a player's `TestAvatarUserId` attribute instead of their own id.
 
@@ -96,6 +109,8 @@ Simulated players have no real avatar. In Studio only, `AvatarService` uses a pl
 - Roblox's own player list is hidden, because the sign-in sheet replaces it.
 - On phones the lobby camera turns slightly so the sheet does not cover anyone. Tablets use a wider view.
 - Studio's simulated input cannot prove controller navigation, so test it with a real controller.
+- Studio's simulated taps miss on phones, because they ignore the safe-area margin. Add 62 to x and 20 to y on an iPhone 17 Pro.
+- The place's server size must be 5. Anyone past 5 is turned away, but that costs them a teleport.
 - Phones are locked to landscape with `StarterGui.ScreenOrientation`, which is stored in the place.
 
 ## Decisions

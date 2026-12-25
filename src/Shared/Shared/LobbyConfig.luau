@@ -8,9 +8,34 @@ local LobbyConfig = {
 	-- true: only friends and invited players may stay in the lobby.
 	FriendsOnlyByDefault = true,
 
-	-- Shown to a player who tried to join someone and was turned away.
-	-- Never shown to a player Roblox placed here by itself.
-	RejectedMessage = "The host has rejected your invite request",
+	-- Shown to a player who tried to join someone and was turned away. A player
+	-- Roblox placed here by itself never sees the first three.
+	Messages = {
+		Rejected = "The host has rejected your invite request",
+		Full = "There is no room left on that shift",
+		Started = "That shift has already begun",
+		Closed = "The host has closed the lobby",
+	},
+	-- How long a message stays up before the player is moved.
+	MessageSeconds = 4.5,
+
+	Invite = {
+		-- How long an invite can be accepted, and still opens a friends-only lobby.
+		PopupSeconds = 30,
+		ValidSeconds = 300,
+		-- Seconds before the same person can be invited again.
+		RepeatSeconds = 30,
+		-- Most invites one player can send per minute.
+		PerMinute = 12,
+		-- Most invites waiting on one player's screen.
+		MaxWaiting = 3,
+	},
+	Directory = {
+		RefreshSeconds = 25,
+		ExpireSeconds = 75,
+		CacheSeconds = 6,
+		MaxLobbies = 100,
+	},
 
 	-- Requests one player may send per second before the rest are refused.
 	RequestsPerSecond = 10,

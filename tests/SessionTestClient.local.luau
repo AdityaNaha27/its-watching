@@ -36,7 +36,13 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		table.insert(t, sheet.Access.Text)
 		table.insert(t, `back={gui.ShiftScreen.Cover.Middle.BackButton.Visible}`)
 		remote:FireServer("ui", table.concat(t, "|"))
+	elseif kind == "inviteSend" then
+		ReplicatedStorage.InviteEvent:FireServer(...)
+	elseif kind == "notice" then
+		local notice = game:GetService("Players").LocalPlayer.PlayerGui.NoticeScreen
+		remote:FireServer("notice", `{notice.Enabled}|{notice.Cover.Message.Text}`)
 	elseif kind == "leave" then game:GetService("StudioTestService"):LeaveTest() end
 end)
+ReplicatedStorage:WaitForChild("InviteEvent").OnClientEvent:Connect(function(action, a, b) remote:FireServer("invite", action, a, b) end)
 report()
 remote:FireServer("hello")

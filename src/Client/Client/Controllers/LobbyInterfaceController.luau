@@ -11,6 +11,7 @@ local LobbyConfig = require(Shared:WaitForChild("LobbyConfig"))
 local SessionTypes = require(Shared:WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
+local InviteController = require(script.Parent:WaitForChild("InviteController"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
 
 local SHEET_WIDTH = 330
@@ -32,6 +33,7 @@ local accessLabel: TextLabel
 local startButton: Interface.PaperButton
 local readyButton: Interface.PaperButton
 local accessButton: Interface.PaperButton
+local inviteButton: Interface.PaperButton
 
 local isReady = false
 local isFriendsOnly = true
@@ -109,10 +111,13 @@ end
 local function createButtons()
 	local fill = UDim2.fromScale(1, 1)
 
-	local accessCorner = createCorner("AccessCorner", 0, Vector2.new(290, 66))
-	accessButton = Interface.createButton("AccessButton", fill, 23, accessCorner, function()
+	local accessCorner = createCorner("AccessCorner", 0, Vector2.new(500, 80))
+	inviteButton = Interface.createButton("InviteButton", UDim2.new(0, 220, 1, 0), 23, accessCorner, InviteController.open)
+	inviteButton.setText("Invite players")
+	accessButton = Interface.createButton("AccessButton", UDim2.new(0, 236, 1, 0), 23, accessCorner, function()
 		LobbyController.setFriendsOnly(not isFriendsOnly)
 	end)
+	accessButton.button.Position = UDim2.fromOffset(232, 0)
 
 	local mainCorner = createCorner("MainCorner", 1, Vector2.new(290, 92))
 	startButton = Interface.createButton("StartButton", fill, 32, mainCorner, LobbyController.startRun)
@@ -123,6 +128,9 @@ local function createButtons()
 
 	startButton.button.NextSelectionLeft = accessButton.button
 	accessButton.button.NextSelectionRight = startButton.button
+	accessButton.button.NextSelectionLeft = inviteButton.button
+	inviteButton.button.NextSelectionRight = accessButton.button
+	readyButton.button.NextSelectionLeft = inviteButton.button
 end
 
 local function describeWaiting(count: number): string
@@ -131,7 +139,7 @@ end
 
 local function refreshFocus()
 	if screen.Enabled then
-		Interface.focusForGamepad({ startButton, readyButton, accessButton })
+		Interface.focusForGamepad({ startButton, readyButton, accessButton, inviteButton })
 	end
 end
 
@@ -179,6 +187,7 @@ local function draw(snapshot: SessionTypes.Snapshot)
 	startButton.setVisible(isHost)
 	accessButton.setVisible(isHost)
 	readyButton.setVisible(not isHost)
+	inviteButton.button.NextSelectionRight = if isHost then accessButton.button else readyButton.button
 
 	if isHost then
 		startButton.setEnabled(waitingFor == 0)
@@ -215,6 +224,7 @@ function LobbyInterfaceController.Start()
 
 	LobbyController.onChanged(draw)
 	Interface.onPreferredInputChanged(refreshFocus)
+	Interface.onActiveWindowChanged(refreshFocus)
 	hideRobloxPlayerList()
 end
 
