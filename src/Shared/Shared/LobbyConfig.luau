@@ -2,22 +2,32 @@
 -- Every tunable lobby value lives here so it can be changed in one place.
 
 local LobbyConfig = {
-	-- Must match the server size set for the place on Roblox.
+	-- Players in one team. Several teams share a server and never see each other.
+	-- The size of the server itself (30) is set on Roblox, not here.
 	MaxPlayers = 5,
 
 	-- true: only friends and invited players may stay in the lobby.
 	FriendsOnlyByDefault = true,
 
-	-- Shown to a player who tried to join someone and was turned away. A player
-	-- Roblox placed here by itself never sees the first three.
+	-- Shown to a player who tried to join someone and was turned away. Nobody
+	-- who only pressed Play ever sees these.
 	Messages = {
 		Rejected = "The host has rejected your invite request",
 		Full = "There is no room left on that shift",
 		Started = "That shift has already begun",
 		Closed = "The host has closed the lobby",
 	},
-	-- How long a message stays up before the player is moved.
+	-- How long a message stays up before the player gets their own lobby.
 	MessageSeconds = 4.5,
+
+	Travel = {
+		-- How long the screen has to go dark before the team moves.
+		FadeSeconds = 2.5,
+		-- How long to wait before deciding who was left behind.
+		RegroupSeconds = 3,
+		-- How long a move may take before it counts as failed.
+		GiveUpSeconds = 60,
+	},
 
 	Invite = {
 		-- How long an invite can be accepted, and still opens a friends-only lobby.

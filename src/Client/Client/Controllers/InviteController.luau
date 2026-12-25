@@ -30,6 +30,8 @@ type Incoming = {
 	fromUserId: number,
 	name: string,
 	count: number,
+	-- A way back to a team that left without this player.
+	isReturn: boolean?,
 	receivedAt: number,
 }
 
@@ -131,6 +133,12 @@ local function buildRows(): { InviteWindow.Row }
 	return rows
 end
 
+local function isHost(): boolean
+	local snapshot = LobbyController.getSnapshot()
+	local host = if snapshot then snapshot.members[1] else nil
+	return host ~= nil and host.userId == localPlayer.UserId
+end
+
 local function draw()
 	local rows = buildRows()
 	local emptyText = if not hasList
@@ -142,12 +150,17 @@ local function draw()
 	window.muteButton.setText(if isMuted then "Invites to me: OFF" else "Invites to me: ON")
 
 	local snapshot = LobbyController.getSnapshot()
-	local host = if snapshot then snapshot.members[1] else nil
-	local canClose = snapshot ~= nil and #snapshot.members > 1 and host ~= nil and host.userId == localPlayer.UserId
-	window.closeLobbyButton.setVisible(canClose)
-	window.closeLobbyButton.setText(
-		if os.clock() < confirmCloseUntil then "Sure? Sends all away" else "Close this lobby"
-	)
+	-- The host can send everyone away. Anyone else can only leave.
+	window.closeLobbyButton.setVisible(snapshot ~= nil and #snapshot.members > 1)
+	if isHost() then
+		window.closeLobbyButton.setText(
+			if os.clock() < confirmCloseUntil then "Sure? Sends all away" else "Close this lobby"
+		)
+	else
+		window.closeLobbyButton.setText(
+			if os.clock() < confirmCloseUntil then "Sure? Press again" else "Leave this lobby"
+		)
+	end
 end
 
 local function refreshFocus()
@@ -210,8 +223,13 @@ end
 
 local function onCloseLobby()
 	if os.clock() < confirmCloseUntil then
+		local closing = isHost()
 		InviteController.close()
-		LobbyController.closeLobby()
+		if closing then
+			LobbyController.closeLobby()
+		else
+			LobbyController.leaveLobby()
+		end
 		return
 	end
 	confirmCloseUntil = os.clock() + CONFIRM_SECONDS
@@ -232,7 +250,11 @@ local function showNextInvite()
 		return
 	end
 	local others = if item.count == 1 then "1 person is" else `{item.count} people are`
-	window:showSlip(item.name, `wants you on their shift. {others} signed in`)
+	if item.isReturn then
+		window:showSlip(item.name, "went up without you. Accept to follow them")
+	else
+		window:showSlip(item.name, `wants you on their shift. {others} signed in`)
+	end
 
 	local remaining = LobbyConfig.Invite.PopupSeconds - (os.clock() - item.receivedAt)
 	task.delay(math.max(remaining, 0), function()
@@ -257,7 +279,7 @@ local function answer(action: string)
 		return
 	end
 	inviteEvent:FireServer("Ignore", item.id)
-	if action == "Block" then
+	if action == "Block" and not item.isReturn then
 		inviteEvent:FireServer("Block", item.fromUserId)
 	end
 	table.remove(incoming, 1)
@@ -288,6 +310,11 @@ local listeners: { [string]: (...any) -> () } = {
 		if #incoming == 1 then
 			showNextInvite()
 		end
+	end,
+	Arrived = function()
+		table.remove(incoming, 1)
+		InviteController.close()
+		showNextInvite()
 	end,
 	Failed = function(text)
 		window:showSlip("No answer", text)

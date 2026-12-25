@@ -14,11 +14,12 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 1.6 | One fixed pose per lobby position, each a gentle looping idle | Done. Poses approved |
 | 1.7 | Invites, friends-only setting, redirects and rejection message | Rules tested in Studio. Not yet verified in the live game with real players |
 | 1.8 | Final lighting, props, monitors and sound | Done. Light, props, monitors and sound approved. Sounds are placeholders |
-| 1.9 | Full multiplayer test, two to five real players | Next. Needs approval to publish privately |
+| 1.9 | Several teams on one server, with a private server for each run | Tested with up to 7 simulated players. Not yet verified with real players |
+| 1.10 | Full multiplayer test, two to five real players | Next. Needs approval to publish to invited testers |
 
 ## Needs the overseer
 
-- Set the place's server size to 5 before the first real-player test. Studio currently reports 60.
+- Set the place's server size to 30 before the first real-player test. Studio currently reports 60.
 
 ## Open questions
 
@@ -27,7 +28,8 @@ None.
 ## Known gaps
 
 - Teleports, messages between servers, and saved block lists cannot run in Studio. They need the live game.
-- Someone who drops out of a run is let back in only if Roblox returns them to the same server.
+- Someone who drops out of a run and rejoins the game lands in a new lobby. A way back into the run belongs in Milestone 2.
+- Voice chat has not been looked at. It must be limited to the team before it is ever switched on.
 
 
 ## Known bugs

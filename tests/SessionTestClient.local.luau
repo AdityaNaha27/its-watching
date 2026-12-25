@@ -41,6 +41,31 @@ remote.OnClientEvent:Connect(function(kind, ...)
 	elseif kind == "notice" then
 		local notice = game:GetService("Players").LocalPlayer.PlayerGui.NoticeScreen
 		remote:FireServer("notice", `{notice.Enabled}|{notice.Cover.Message.Text}`)
+	elseif kind == "avatars" then
+		local list = {}
+		for _, m in workspace.Lobby.Avatars:GetChildren() do
+			local at = m:GetPivot().Position
+			table.insert(list, {
+				userId = tonumber(m.Name), x = at.X, z = at.Z, slot = m:GetAttribute("SlotIndex"),
+				real = m:FindFirstChildWhichIsA("Accoutrement") ~= nil or m:FindFirstChildWhichIsA("Clothing") ~= nil,
+				hidden = m.Humanoid.DisplayDistanceType == Enum.HumanoidDisplayDistanceType.None,
+			})
+		end
+		remote:FireServer("avatars", list)
+	elseif kind == "slowAvatars" then
+		-- Holds every avatar that loads from now on until told to let go.
+		local Builder = require(script.Parent.AvatarBuilder)
+		local original = Builder.loadAvatar
+		_G.heldAvatars, _G.releaseAvatars = 0, false
+		Builder.loadAvatar = function()
+			local m = original(1)
+			_G.heldAvatars += 1
+			while not _G.releaseAvatars do task.wait() end
+			return m
+		end
+	elseif kind == "releaseAvatars" then
+		remote:FireServer("held", _G.heldAvatars)
+		_G.releaseAvatars = true
 	elseif kind == "leave" then game:GetService("StudioTestService"):LeaveTest() end
 end)
 ReplicatedStorage:WaitForChild("InviteEvent").OnClientEvent:Connect(function(action, a, b) remote:FireServer("invite", action, a, b) end)

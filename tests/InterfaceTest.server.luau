@@ -6,7 +6,7 @@ if StudioTestService:GetTestArgs() ~= "InterfaceTest" then
 end
 
 local Players = game:GetService("Players")
-local Session = require(script.Parent.Services.SessionService)
+local Session = require(script.Parent.TestTeam)
 local remote = Instance.new("RemoteEvent")
 remote.Name = "SessionTestRemote"
 remote.Parent = game:GetService("ReplicatedStorage")
@@ -32,6 +32,7 @@ end
 local function send(p, ...) remote:FireClient(p, "send", ...) end
 
 local ok, err = pcall(function()
+	Session.gather(3)
 	assert(waitFor(function() return #Session.getPlayers() == 3 and helloed == 3 end, 60), "players did not join")
 	local list = Session.getPlayers()
 	local host, a, b = list[1], list[2], list[3]
@@ -66,4 +67,9 @@ local ok, err = pcall(function()
 	expect("alone: Start is ready at once", a, { "StartButton[START SHIFT]", "hint=|" })
 end)
 if not ok then fails += 1 table.insert(results, "FAIL test ran to the end -> " .. tostring(err)) end
-StudioTestService:EndTest(`{fails} failed of {#results}\n` .. table.concat(results, "\n"))
+if fails > 0 then
+	-- What the server printed, to help find the cause.
+	local history = game:GetService("LogService"):GetLogHistory()
+	for i = math.max(1, #history - 25), #history do table.insert(results, "log: " .. history[i].message) end
+end
+StudioTestService:EndTest(`{fails} failed. {#results} lines\n` .. table.concat(results, "\n"))

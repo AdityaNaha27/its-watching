@@ -1,6 +1,7 @@
 --!strict
--- TEMPORARY. Stands in for the real game after the host presses Start, so the
--- lobby can be tested from end to end. Remove it in Milestone 2.
+-- The dark screen while a team moves between servers. It also stands in for
+-- the real game after the host presses Start: that part is TEMPORARY and goes
+-- in Milestone 2.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +18,7 @@ local ShiftScreenController = {}
 
 local screen: ScreenGui
 local cover: CanvasGroup
+local title: TextLabel
 local note: TextLabel
 local backButton: Interface.PaperButton
 
@@ -41,10 +43,9 @@ local function create()
 	Interface.scaleWithScreen(middle)
 	middle.Parent = cover
 
-	local title = Interface.createText("Title", 64, Theme.Bone, middle)
+	title = Interface.createText("Title", 64, Theme.Bone, middle)
 	title.Size = UDim2.new(1, 0, 0, 80)
 	title.TextXAlignment = Enum.TextXAlignment.Center
-	title.Text = "The shift begins"
 
 	note = Interface.createText("Note", 26, Theme.InkFaded, middle)
 	note.Position = UDim2.fromOffset(0, 110)
@@ -65,15 +66,22 @@ end
 local function draw(snapshot: SessionTypes.Snapshot)
 	local host = snapshot.members[1]
 	local isHost = host ~= nil and host.userId == Players.LocalPlayer.UserId
-	backButton.setVisible(isHost)
-	note.Text = if isHost then "The building is not built yet" else "Waiting for the host to go back to the lobby"
+	local isLeaving = snapshot.phase == "Leaving"
+	backButton.setVisible(isHost and not isLeaving)
+	if isLeaving then
+		title.Text = "The lift doors close"
+		note.Text = "Stay together"
+	else
+		title.Text = "The shift begins"
+		note.Text = if isHost then "The building is not built yet" else "Waiting for the host to go back to the lobby"
+	end
 
-	local inRun = snapshot.phase == "InRun"
-	if inRun and not screen.Enabled then
+	local isAway = snapshot.phase ~= "Lobby"
+	if isAway and not screen.Enabled then
 		cover.GroupTransparency = 1
 		screen.Enabled = true
 		TweenService:Create(cover, TweenInfo.new(FADE_SECONDS), { GroupTransparency = 0 }):Play()
-	elseif not inRun then
+	elseif not isAway then
 		screen.Enabled = false
 	end
 	refreshFocus()

@@ -54,6 +54,10 @@ function LobbyController.closeLobby()
 	lobbyEvent:FireServer("CloseLobby")
 end
 
+function LobbyController.leaveLobby()
+	lobbyEvent:FireServer("LeaveLobby")
+end
+
 function LobbyController.Start()
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
 	lobbyEvent = remotes:WaitForChild("LobbyEvent") :: RemoteEvent

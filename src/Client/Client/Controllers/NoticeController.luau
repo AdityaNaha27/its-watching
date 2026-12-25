@@ -1,6 +1,7 @@
 --!strict
 -- The dark screen a player sees before they are let into a lobby, and the
--- unsettling message shown when they are turned away.
+-- unsettling message shown when they are turned away. Afterwards the screen
+-- lifts on a lobby of their own.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -19,7 +20,10 @@ local NoticeController = {}
 local screen: ScreenGui
 local cover: Frame
 local label: TextLabel
+local home: UDim2
 local isTurnedAway = false
+local trembling: RBXScriptConnection? = nil
+local fade: Tween? = nil
 
 -- Types the message out, then lets it tremble and stutter.
 local function haunt(message: string)
@@ -28,9 +32,8 @@ local function haunt(message: string)
 	label.TextTransparency = 0
 
 	local started = os.clock()
-	local home = label.Position
 	local nextTwitch = 0
-	RunService.PreRender:Connect(function()
+	trembling = RunService.PreRender:Connect(function()
 		local elapsed = os.clock() - started
 		label.MaxVisibleGraphemes = math.floor(elapsed / SECONDS_PER_LETTER)
 		if elapsed < nextTwitch then
@@ -45,17 +48,55 @@ local function haunt(message: string)
 	end)
 end
 
-local function checkTurnedAway()
-	local message = Players.LocalPlayer:GetAttribute(ATTRIBUTE)
-	if type(message) ~= "string" or isTurnedAway then
+local function calm()
+	if trembling then
+		trembling:Disconnect()
+		trembling = nil
+	end
+	label.Text = ""
+	label.Position = home
+	label.Rotation = 0
+end
+
+local function cancelFade()
+	if fade then
+		fade:Cancel()
+		fade = nil
+	end
+end
+
+-- Lifts the dark screen once the player has a lobby to look at.
+local function reveal()
+	if isTurnedAway or not screen.Enabled or fade then
 		return
 	end
-	isTurnedAway = true
-	Interface.setActiveWindow("Notice")
-	cover.BackgroundTransparency = 0
-	screen.Enabled = true
-	if message ~= "" then
+	local current = TweenService:Create(cover, TweenInfo.new(FADE_SECONDS), { BackgroundTransparency = 1 })
+	fade = current
+	current.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed then
+			screen.Enabled = false
+			fade = nil
+		end
+	end)
+	current:Play()
+end
+
+local function checkTurnedAway()
+	local message = Players.LocalPlayer:GetAttribute(ATTRIBUTE)
+	calm()
+	if type(message) == "string" then
+		isTurnedAway = true
+		cancelFade()
+		Interface.setActiveWindow("Notice")
+		cover.BackgroundTransparency = 0
+		screen.Enabled = true
 		haunt(message)
+	elseif isTurnedAway then
+		-- The screen stays dark until their own lobby arrives.
+		isTurnedAway = false
+		Interface.setActiveWindow(nil)
+		-- In case the new lobby arrived before this change did.
+		task.delay(1, reveal)
 	end
 end
 
@@ -78,23 +119,12 @@ function NoticeController.Start()
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextWrapped = true
 	Interface.scaleWithScreen(label)
+	home = label.Position
 
 	Players.LocalPlayer:GetAttributeChangedSignal(ATTRIBUTE):Connect(checkTurnedAway)
 	checkTurnedAway()
 
-	local isRevealed = false
-	LobbyController.onChanged(function()
-		if isRevealed or isTurnedAway then
-			return
-		end
-		isRevealed = true
-		local fade = TweenService:Create(cover, TweenInfo.new(FADE_SECONDS), { BackgroundTransparency = 1 })
-		fade:Play()
-		fade.Completed:Wait()
-		if not isTurnedAway then
-			screen.Enabled = false
-		end
-	end)
+	LobbyController.onChanged(reveal)
 end
 
 return NoticeController

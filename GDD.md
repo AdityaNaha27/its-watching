@@ -443,13 +443,19 @@ Other players can leave freely.
 
 **When the host leaves or disconnects:** the player who has been in that session the longest becomes the new host. The lobby stays open. During a run, the same rule applies and the run continues. A former host who returns joins as an ordinary member.
 
-**Who can join:** lobbies are friends-only by default, and the host can open them to anyone. A player who is not allowed in goes to their own lobby. If they had tried to join someone, they also see, in unsettling white text: "The host has rejected your invite request". A player Roblox placed there by itself moves without any message.
+**One server, many lobbies:** up to 30 players share a server, in teams of up to five. Each team sees and hears only its own lobby, and never knows the others are there. Pressing Play opens a lobby of your own.
 
-**Invites:** any player in the lobby can open the invite window, styled as a paper register. It lists only people already playing the game in other lobbies, friends first. Whoever is invited gets an on-theme slip with Join, Ignore and Block. Each player can block people or turn invites off. An invited player may enter a friends-only lobby.
+**Who can join:** lobbies are friends-only by default, and the host can open them to anyone. A player who tried to join someone and is not allowed in sees, in unsettling white text: "The host has rejected your invite request". They then get a lobby of their own.
+
+**Invites:** any player in the lobby can open the invite window, styled as a paper register. It lists only people already playing the game in other lobbies, friends first. Accepting is instant on the same server, and takes a loading screen from another one. Whoever is invited gets an on-theme slip with Join, Ignore and Block. Each player can block people or turn invites off. An invited player may enter a friends-only lobby.
 
 **Closing a lobby:** the host can close it, which sends everyone else to a lobby of their own.
 
-**After a run:** the team moves together to a fresh server so everything resets.
+**Leaving a lobby:** any other member can leave for a lobby of their own.
+
+**Starting a run:** the screen goes dark as the lift doors close, and the team moves together to a private server. Anyone left behind by a failed move can follow with one press.
+
+**After a run:** the team comes back to a lobby together.
 
 Use supported Roblox-native friend invitation, party, session, and teleport functionality.
 

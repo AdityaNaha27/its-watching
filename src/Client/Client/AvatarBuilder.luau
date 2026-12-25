@@ -1,6 +1,6 @@
 --!strict
 -- Builds the figures that stand in the lobby and fits them to a slot.
--- Knows nothing about the session; AvatarService decides who stands where.
+-- Knows nothing about the team; LobbyAvatarController decides who stands where.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

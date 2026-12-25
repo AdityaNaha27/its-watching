@@ -1,7 +1,7 @@
 --!strict
--- A shared list of every open lobby and who is in it, so players in different
--- servers can find each other. Each server refreshes its own entry, and an
--- entry disappears by itself if its server stops.
+-- A shared list of who is on every server, so players on different servers can
+-- find each other. Each server refreshes its own entry, and an entry
+-- disappears by itself if its server stops.
 
 local MemoryStoreService = game:GetService("MemoryStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,11 +13,12 @@ local TeleportGateway = require(script.Parent:WaitForChild("TeleportGateway"))
 export type Person = {
 	userId: number,
 	name: string,
+	-- On a shift, or on the way to one.
+	busy: boolean,
 }
 
 export type Lobby = {
 	destination: TeleportGateway.Destination,
-	phase: string,
 	people: { Person },
 }
 
@@ -32,8 +33,8 @@ local function ownKey(): string
 	return TeleportGateway.getCurrent().id
 end
 
-function LobbyDirectory.publish(phase: string, people: { Person })
-	local lobby: Lobby = { destination = TeleportGateway.getCurrent(), phase = phase, people = people }
+function LobbyDirectory.publish(people: { Person })
+	local lobby: Lobby = { destination = TeleportGateway.getCurrent(), people = people }
 	local saved, message = pcall(function()
 		if #people == 0 then
 			map:RemoveAsync(ownKey())
@@ -46,7 +47,7 @@ function LobbyDirectory.publish(phase: string, people: { Person })
 	end
 end
 
--- Yields. Returns every lobby but this one, or nil if the list is unavailable.
+-- Yields. Returns every server but this one, or nil if the list is unavailable.
 function LobbyDirectory.list(): { Lobby }?
 	if testLobbies then
 		return testLobbies

@@ -8,7 +8,7 @@ end
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Session = require(script.Parent.Services.SessionService)
+local Session = require(script.Parent.TestTeam)
 
 local remote = Instance.new("RemoteEvent")
 remote.Name = "SessionTestRemote"
@@ -42,7 +42,7 @@ local function refused(p, text) return waitFor(function() return refusals[p] and
 local function clientsAgree()
 	return waitFor(function()
 		local want = canon(Session.getSnapshot())
-		for _, p in Players:GetPlayers() do if seen[p] ~= want then return false end end
+		for _, p in Session.getPlayers() do if seen[p] ~= want then return false end end
 		return true
 	end, 5)
 end
@@ -55,6 +55,7 @@ end
 local function dump() local t = { "server " .. canon(Session.getSnapshot()) } for p, v in seen do table.insert(t, p.Name .. " " .. tostring(v)) end return table.concat(t, "\n    ") end
 
 local ok, err = pcall(function()
+	Session.gather(4)
 	check("4 players join", waitFor(function() return #Session.getPlayers() == 4 and helloed == 4 end, 60), dump())
 	check("arrival order kept, first is host", orderMatches() and Session.isHost(order[1]), dump())
 	check("all 4 clients see the same state", clientsAgree(), dump())
@@ -104,4 +105,9 @@ local ok, err = pcall(function()
 	send(c, "StartRun") check("solo start works", waitFor(function() return Session.getSnapshot().phase == "InRun" end))
 end)
 if not ok then check("test ran to the end", false, err) end
-StudioTestService:EndTest(`{fails} failed of {#results}\n` .. table.concat(results, "\n"))
+if fails > 0 then
+	-- What the server printed, to help find the cause.
+	local history = game:GetService("LogService"):GetLogHistory()
+	for i = math.max(1, #history - 25), #history do table.insert(results, "log: " .. history[i].message) end
+end
+StudioTestService:EndTest(`{fails} failed. {#results} lines\n` .. table.concat(results, "\n"))

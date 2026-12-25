@@ -1,14 +1,14 @@
 --!strict
--- Invites between lobbies. The inviting server sends a message to the server
--- the other player is in, which shows them the invite and moves them over if
--- they accept.
+-- Invites between lobbies. Someone on this server is asked directly and walks
+-- over at once. For someone elsewhere, a message goes to their server, which
+-- shows them the invite and moves them here if they accept.
 --
 -- InviteEvent  client -> server: (action, value)
 --                List, Invite (userId), Accept (id), Ignore (id),
 --                Block (userId), SetMuted (boolean)
 --              server -> client: (action, ...)
 --                List (table), Sent (userId), Refused (userId, reason),
---                Incoming (invite), Failed (text)
+--                Incoming (invite), Arrived, Failed (text)
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -26,8 +26,13 @@ local SessionService = require(script.Parent:WaitForChild("SessionService"))
 local Config = LobbyConfig.Invite
 local REQUESTS_PER_SECOND = 8
 
+type Team = SessionService.Team
+
 type Waiting = {
 	destination: TeleportGateway.Destination,
+	data: TeleportGateway.Data,
+	-- Set when the lobby is on this server.
+	localTeam: string?,
 	fromUserId: number,
 	expiresAt: number,
 }
@@ -44,7 +49,8 @@ local InviteService = {}
 local inviteEvent: RemoteEvent
 local waiting: { [Player]: { [string]: Waiting } } = {}
 local usage: { [Player]: Usage } = {}
-local lastInvited: { [number]: number } = {}
+-- When each person was last invited, by team id and user id.
+local lastInvited: { [string]: { [number]: number } } = {}
 local publishQueued = false
 
 local function topicFor(serverId: string): string
@@ -81,13 +87,31 @@ local function isUserId(value: unknown): boolean
 	return type(value) == "number" and value == value and value % 1 == 0 and math.abs(value) < 2 ^ 53
 end
 
+-- Everyone on this server who accepts invites.
+local function listHere(): { LobbyDirectory.Person }
+	local people = {}
+	for _, team in SessionService.getTeams() do
+		for _, member in SessionService.getPlayers(team) do
+			if not InvitePreferences.isMuted(member) then
+				table.insert(people, { userId = member.UserId, name = member.DisplayName, busy = team.phase ~= "Lobby" })
+			end
+		end
+	end
+	return people
+end
+
 local function sendList(player: Player)
 	local people = {}
+	for _, person in listHere() do
+		if person.userId ~= player.UserId and not InvitePreferences.hasBlocked(player, person.userId) then
+			table.insert(people, person)
+		end
+	end
 	local lobbies = LobbyDirectory.list()
 	for _, lobby in lobbies or {} do
 		for _, person in lobby.people do
 			if person.userId ~= player.UserId and not InvitePreferences.hasBlocked(player, person.userId) then
-				table.insert(people, { userId = person.userId, name = person.name, busy = lobby.phase ~= "Lobby" })
+				table.insert(people, person)
 			end
 		end
 	end
@@ -98,74 +122,26 @@ local function sendList(player: Player)
 	})
 end
 
-local function findLobbyOf(userId: number): LobbyDirectory.Lobby?
+local function findElsewhere(userId: number): (LobbyDirectory.Lobby?, LobbyDirectory.Person?)
 	for _, lobby in LobbyDirectory.list() or {} do
 		for _, person in lobby.people do
 			if person.userId == userId then
-				return lobby
+				return lobby, person
 			end
 		end
 	end
-	return nil
+	return nil, nil
 end
 
-local function invite(player: Player, userId: number): string?
-	if SessionService.getPhase() ~= "Lobby" then
-		return "The shift has begun"
-	elseif SessionService.isFull() then
-		return "Lobby is full"
-	elseif not hasInvitesLeft(player) then
-		return "Too many invites"
-	end
-	local previous = lastInvited[userId]
-	if previous and os.clock() - previous < Config.RepeatSeconds then
-		return "Already invited"
-	end
-
-	local lobby = findLobbyOf(userId)
-	if not lobby then
-		return "No longer here"
-	elseif lobby.phase ~= "Lobby" then
-		return "On a shift"
-	end
-
-	getUsage(player).invites += 1
-	lastInvited[userId] = os.clock()
-	AdmissionService.invite(userId)
-	local here = TeleportGateway.getCurrent()
-	local sent = CrossServer.publish(topicFor(lobby.destination.id), {
-		to = userId,
-		from = player.UserId,
-		name = player.DisplayName,
-		kind = here.kind,
-		id = here.id,
-		count = #SessionService.getPlayers(),
-	})
-	return if sent then nil else "Could not send"
-end
-
-local function onMessage(message: any)
-	if type(message) ~= "table" or type(message.to) ~= "number" or type(message.from) ~= "number" then
-		return
-	end
-	local player = Players:GetPlayerByUserId(message.to)
-	if
-		not player
-		or not SessionService.isMember(player)
-		or SessionService.getPhase() ~= "Lobby"
-		or InvitePreferences.isMuted(player)
-		or InvitePreferences.hasBlocked(player, message.from)
-	then
-		return
-	end
-
+-- Puts an invite on a player's screen. Says nothing if they do not want it.
+local function show(player: Player, item: Waiting, details: { [string]: any })
 	local list = waiting[player] or {}
 	waiting[player] = list
-	local count, now = 0, os.clock()
-	for id, item in list do
-		if item.expiresAt < now then
+	local count = 0
+	for id, other in list do
+		if other.expiresAt < os.clock() then
 			list[id] = nil
-		elseif item.fromUserId == message.from then
+		elseif other.fromUserId == item.fromUserId then
 			return
 		else
 			count += 1
@@ -176,18 +152,113 @@ local function onMessage(message: any)
 	end
 
 	local id = HttpService:GenerateGUID(false)
-	list[id] = {
+	list[id] = item
+	details.id = id
+	details.fromUserId = item.fromUserId
+	inviteEvent:FireClient(player, "Incoming", details)
+end
+
+-- An invite has reached the server the invited player is on.
+local function deliver(message: any)
+	if
+		type(message) ~= "table"
+		or type(message.to) ~= "number"
+		or type(message.from) ~= "number"
+		or type(message.team) ~= "string"
+	then
+		return
+	end
+	local player = Players:GetPlayerByUserId(message.to)
+	local team = player and SessionService.getTeam(player)
+	if
+		not player
+		or not team
+		or team.phase ~= "Lobby"
+		or team.id == message.team
+		or InvitePreferences.isMuted(player)
+		or InvitePreferences.hasBlocked(player, message.from)
+	then
+		return
+	end
+
+	show(player, {
 		destination = { kind = message.kind, id = message.id },
+		data = { team = message.team },
+		localTeam = if message.id == TeleportGateway.getCurrent().id then message.team else nil,
 		fromUserId = message.from,
 		-- A little longer than the popup, so a last-moment press still counts.
-		expiresAt = now + Config.PopupSeconds + 5,
+		expiresAt = os.clock() + Config.PopupSeconds + 5,
+	}, { name = message.name, count = message.count })
+end
+
+local function invite(player: Player, userId: number): string?
+	local team = SessionService.getTeam(player)
+	if not team or team.phase ~= "Lobby" then
+		return "The shift has begun"
+	elseif SessionService.isFull(team) then
+		return "Lobby is full"
+	elseif not hasInvitesLeft(player) then
+		return "Too many invites"
+	end
+	local recent = lastInvited[team.id] or {}
+	lastInvited[team.id] = recent
+	if recent[userId] and os.clock() - recent[userId] < Config.RepeatSeconds then
+		return "Already invited"
+	end
+
+	local here = Players:GetPlayerByUserId(userId)
+	local theirTeam = here and SessionService.getTeam(here)
+	local lobby, person = nil, nil
+	if theirTeam == team then
+		return "Already here"
+	elseif theirTeam then
+		if theirTeam.phase ~= "Lobby" then
+			return "On a shift"
+		end
+	else
+		lobby, person = findElsewhere(userId)
+		if not lobby or not person then
+			return "No longer here"
+		elseif person.busy then
+			return "On a shift"
+		end
+	end
+
+	getUsage(player).invites += 1
+	recent[userId] = os.clock()
+	AdmissionService.invite(team, userId)
+	local current = TeleportGateway.getCurrent()
+	local message = {
+		to = userId,
+		from = player.UserId,
+		name = player.DisplayName,
+		kind = current.kind,
+		id = current.id,
+		team = team.id,
+		count = #team.members,
 	}
-	inviteEvent:FireClient(player, "Incoming", {
-		id = id,
-		fromUserId = message.from,
-		name = message.name,
-		count = message.count,
-	})
+	if theirTeam then
+		deliver(message)
+		return nil
+	end
+	local sent = CrossServer.publish(topicFor((lobby :: LobbyDirectory.Lobby).destination.id), message)
+	return if sent then nil else "Could not send"
+end
+
+-- Offers a way back to a team that left without this player.
+function InviteService.offerReturn(
+	player: Player,
+	destination: TeleportGateway.Destination,
+	data: TeleportGateway.Data,
+	count: number
+)
+	show(player, {
+		destination = destination,
+		data = data,
+		localTeam = nil,
+		fromUserId = 0,
+		expiresAt = os.clock() + Config.PopupSeconds + 5,
+	}, { name = "Your team", count = count, isReturn = true })
 end
 
 local function takeWaiting(player: Player, id: unknown): Waiting?
@@ -217,11 +288,21 @@ local handlers: { [string]: (Player, any) -> () } = {
 	end,
 	Accept = function(player, id)
 		local item = takeWaiting(player, id)
-		if not item or SessionService.getPhase() ~= "Lobby" then
+		local team = SessionService.getTeam(player)
+		if not item or not team or team.phase ~= "Lobby" then
 			inviteEvent:FireClient(player, "Failed", "That invite has gone cold")
 			return
 		end
-		TeleportGateway.send(player, item.destination, { joining = true }, function()
+		if item.localTeam then
+			local reason = AdmissionService.join(player, item.localTeam)
+			if reason then
+				inviteEvent:FireClient(player, "Failed", reason)
+			else
+				inviteEvent:FireClient(player, "Arrived")
+			end
+			return
+		end
+		TeleportGateway.send(player, item.destination, item.data, function()
 			inviteEvent:FireClient(player, "Failed", "Nobody answered. That lobby may be gone")
 		end)
 	end,
@@ -247,13 +328,7 @@ local handlers: { [string]: (Player, any) -> () } = {
 }
 
 local function publishNow()
-	local people = {}
-	for _, player in SessionService.getPlayers() do
-		if not InvitePreferences.isMuted(player) then
-			table.insert(people, { userId = player.UserId, name = player.DisplayName })
-		end
-	end
-	LobbyDirectory.publish(SessionService.getPhase(), people)
+	LobbyDirectory.publish(listHere())
 end
 
 -- Joins several quick changes into one update.
@@ -274,7 +349,7 @@ function InviteService.Init()
 	inviteEvent.Parent = ReplicatedStorage
 
 	inviteEvent.OnServerEvent:Connect(function(player, action, value)
-		if type(action) ~= "string" or not SessionService.isMember(player) or isTooFast(player) then
+		if type(action) ~= "string" or not SessionService.getTeam(player) or isTooFast(player) then
 			return
 		end
 		local handler = handlers[action]
@@ -282,17 +357,22 @@ function InviteService.Init()
 			handler(player, value)
 		end
 	end)
-	SessionService.onChanged(InviteService.publishSoon)
+	SessionService.onChanged(function(team: Team)
+		if #team.members == 0 then
+			lastInvited[team.id] = nil
+		end
+		InviteService.publishSoon()
+	end)
 end
 
 function InviteService.Start()
-	CrossServer.subscribe(topicFor(TeleportGateway.getCurrent().id), onMessage)
+	CrossServer.subscribe(topicFor(TeleportGateway.getCurrent().id), deliver)
 	Players.PlayerRemoving:Connect(function(player)
 		waiting[player] = nil
 		usage[player] = nil
 	end)
 	game:BindToClose(function()
-		LobbyDirectory.publish("Lobby", {})
+		LobbyDirectory.publish({})
 	end)
 	while true do
 		task.wait(LobbyConfig.Directory.RefreshSeconds)

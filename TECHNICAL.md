@@ -40,17 +40,20 @@ A module that fails is reported in the output and skipped.
 | `Shared/ModuleLoader` | Starts services and controllers | Tested in Studio, solo |
 | `Shared/LobbyConfig` | Lobby settings | Tested in Studio |
 | `Shared/SessionTypes` | Shape of the session data sent to clients | Tested in Studio |
-| `Server/Services/SessionService` | Members, host, ready states, settings, lobby or run | Tested in Studio, 1 to 5 simulated players |
+| `Server/Services/SessionService` | Every team on the server: members, host, ready states, settings, phase | Tested in Studio, up to 7 simulated players in several teams |
+| `Server/Services/TravelService` | Takes a team to its own run server and back, handles failed moves | Rules tested in Studio. Real moves need the live game |
+| `Server/RosterStore` | Carries a team list between servers, out of reach of players | Tested in Studio |
+| `Server/Services/TeamChatService` | Keeps text chat inside each team | Rule tested in Studio. Real chat needs the live game |
 | `Server/Services/LobbyService` | Checks client requests and sends out session state | Tested in Studio, 1 to 5 simulated players |
-| `Server/AvatarBuilder` | Loads an avatar, limits its size, places it on a slot | Tested in Studio |
-| `Server/Services/AvatarService` | Keeps one figure per member in the right slot, retries failed loads | Tested in Studio, 1 to 5 simulated players |
+| `Client/AvatarBuilder` | Loads an avatar, limits its size, places it on a slot | Tested in Studio |
+| `Client/Controllers/LobbyAvatarController` | Builds the figures of the player's own team, only on their screen. Retries failed loads | Tested in Studio, 1 to 5 simulated players |
 | `Client/Controllers/NameTagController` | Shows names in the game's font in front of each player's feet | Tested in Studio |
 | `Client/Controllers/LobbyCameraController` | Holds the lobby shot, adds the drift, widens the view on narrow screens | Tested in Studio on PC and phone shapes |
 | `Server/TeleportGateway` | The only code that moves players between servers. Retries failures | Rules tested in Studio. Real moves need the live game |
 | `Server/CrossServer` | Messages between lobbies. Loops back in Studio | Needs the live game |
-| `Server/LobbyDirectory` | Shared list of lobbies and players, in a MemoryStore sorted map | Reads and writes in Studio. Needs the live game with several servers |
-| `Server/Services/AdmissionService` | Decides who gets in, shows why not, closes lobbies | Tested in Studio, 1 to 6 simulated players |
-| `Server/Services/InviteService` | Sends, receives and checks invites | Tested in Studio with a simulated second lobby |
+| `Server/LobbyDirectory` | Shared list of players on every server, in a MemoryStore sorted map | Reads and writes in Studio. Needs the live game with several servers |
+| `Server/Services/AdmissionService` | Decides which team each player belongs to, shows why not, closes and leaves lobbies | Tested in Studio, 3 to 7 simulated players |
+| `Server/Services/InviteService` | Invites. Instant on the same server, by message and teleport between servers | Tested in Studio with a simulated second server |
 | `Server/Services/InvitePreferences` | Blocked players and the invites on or off switch, saved in a data store | Tested in Studio. Saving needs the live game |
 | `Client/InviteWindow` | Draws the invite window and slip | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/InviteController` | Runs the window, friends list and slips | Tested in Studio |
@@ -77,7 +80,7 @@ A module that fails is reported in the output and skipped.
 |---|---|
 | `Slots/Slot1` to `Slot5` | Where each player stands, facing the camera. Slot 1 is the host |
 | `CameraPoint`, `CameraFocus` | Where the camera sits and what it looks at. Move these to change the shot |
-| `Avatars` | Created when the server starts. Holds one figure per player |
+| `Avatars` | Created on each player's own screen. Holds the figures of their team |
 | `Room`, `Corridor` | Walls, floor and ceiling |
 | `Dressing` | Wallpaper, torn patches, panelling, carpet, dust, damp and ceiling beams. Decoration only, safe to move |
 | `Lights` | `CeilingTube` flickers and `ElevatorGlow` pulses, by script. `MonitorGlow`, `FaceFill` and `BackFill` are steady, so a blackout leaves the figures faintly visible |
@@ -94,21 +97,31 @@ Flicker rule: never more than three flashes a second, for players with photosens
 
 | Event | Direction | Data |
 |---|---|---|
-| `LobbyEvent` | Client to server | `action, value`: `GetState`, `SetReady` (boolean), `SetFriendsOnly` (boolean), `StartRun`, `CancelRun`, `CloseLobby` |
+| `LobbyEvent` | Client to server | `action, value`: `GetState`, `SetReady` (boolean), `SetFriendsOnly` (boolean), `StartRun`, `CancelRun`, `CloseLobby`, `LeaveLobby` |
 | `LobbyEvent` | Server to client | `action, reason`, only when a request is refused |
-| `SessionEvent` | Server to client | The full session snapshot, on every change and after `GetState` |
+| `SessionEvent` | Server to client | The snapshot of the player's own team, on every change and after `GetState` |
 
 `InviteEvent` sits directly in `ReplicatedStorage`. `InviteService` lists its actions at the top of the file.
 
-A turned-away player is marked with the `TurnedAway` attribute: the message to show, or empty for none.
+A turned-away player is marked with the `TurnedAway` attribute, which holds the message to show. Clearing it lets the dark screen lift once their own lobby arrives.
 
 Each client sends `GetState` once it is listening, because a snapshot sent while it is still loading can be missed.
 
 ## Multiplayer tests
 
-`tests/` holds scripted tests: `SessionTest` for the session rules (4 players), `AvatarTest` for avatars and formation (4 players) `InterfaceTest` for what each player sees (3 players) and `AdmissionTest` for joining, invites, blocking and closing (2 players, adds more itself, takes about 4 minutes). To run one, copy it (for example `SessionTest.server.luau`) into `src/Server/Server` and `SessionTestClient.local.luau` into `src/Client/Client`, then call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` in Edit mode. Use the test's name as the argument. Remove both copies afterwards.
+`tests/` holds scripted tests. The number is how many players to start with; some add more.
 
-Simulated players have no real avatar. In Studio only, `AvatarService` uses a player's `TestAvatarUserId` attribute instead of their own id.
+| Test | Players | Covers |
+|---|---|---|
+| `SessionTest` | 4 | Rules inside one team |
+| `InterfaceTest` | 3 | What each player sees |
+| `AvatarTest` | 4 | Figures and formation on every screen |
+| `AdmissionTest` | 3 | Several teams on one server: joining, invites, blocking, chat, closing |
+| `TravelTest` | 4 | Going to a run and back, and what happens when a move fails |
+
+To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Remove all the copies afterwards. The last two take three to five minutes. Studio now and then fails to launch an added player; run the test again before looking for a bug.
+
+Simulated players have no real avatar. In Studio only, `LobbyAvatarController` uses a player's `TestAvatarUserId` attribute instead of their own id.
 
 ## Things to know
 
@@ -121,7 +134,8 @@ Simulated players have no real avatar. In Studio only, `AvatarService` uses a pl
 - On phones the lobby camera turns slightly so the sheet does not cover anyone. Tablets use a wider view.
 - Studio's simulated input cannot prove controller navigation, so test it with a real controller.
 - Studio's simulated taps miss on phones, because they ignore the safe-area margin. Add 62 to x and 20 to y on an iPhone 17 Pro.
-- The place's server size must be 5. Anyone past 5 is turned away, but that costs them a teleport.
+- The place's server size must be 30. A team is limited to 5 by `LobbyConfig.MaxPlayers`.
+- Any lobby feature must work per team. Never put something about one team in Workspace from the server, because every team on the server would see it.
 - Phones are locked to landscape with `StarterGui.ScreenOrientation`, which is stored in the place.
 
 - A `ViewportFrame` on a `SurfaceGui` is only drawn if the gui sits in `PlayerGui` with an `Adornee`.
@@ -132,10 +146,10 @@ Simulated players have no real avatar. In Studio only, `AvatarService` uses a pl
 
 ## Decisions
 
-1. **One place, one team per server, five players at most.** Start needs no teleport. After a run, the team moves to a fresh server for a clean reset.
+1. **One place. Up to 30 players share a lobby server, in teams of up to five that never see each other.** On Start, the team moves to a private server for the run, and afterwards comes back to a lobby server together. This replaced one team per server on 26 December 2026.
 2. **The longest-present player inherits host**, in the lobby and during a run. This is measured by time in the session, not account age.
 3. **Lobbies are friends-only by default.** The host can open them.
-4. **`PartyService` is merged into `SessionService`**, because one server is one team.
+4. **`PartyService` is merged into `SessionService`**, because a party and a team are the same thing.
 5. **Fresh servers use `TeleportOptions.ReservedServerId`** with `TeleportAsync`. The older `ReserveServerAsync` is deprecated.
 6. **Script Sync, not Rojo.** It suits one developer on one place, and can be changed later.
 7. **Members are stored in arrival order and the first is the host**, so handing over host needs no separate step.

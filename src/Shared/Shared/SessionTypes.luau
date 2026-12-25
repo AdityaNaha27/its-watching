@@ -1,7 +1,8 @@
 --!strict
--- The session data the server sends to every client.
+-- The data about their own team that the server sends to its members.
 
-export type Phase = "Lobby" | "InRun"
+-- "Leaving" is the short time while a team moves between servers.
+export type Phase = "Lobby" | "Leaving" | "InRun"
 
 export type MemberInfo = {
 	userId: number,
