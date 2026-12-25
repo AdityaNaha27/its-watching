@@ -91,7 +91,7 @@ Simulated players have no real avatar. In Studio only, `AvatarService` uses a pl
 - `BillboardGui.StudsOffsetWorldSpace` followed the direction the slot faces, not the room, so name tags hang on an Attachment.
 - Name tags with `AlwaysOnTop` did not appear in Studio captures of this lobby, so they are drawn in the scene.
 - Poses are driven in code through `AnimationConstraint.Transform`, not uploaded animations. Roblox avatars no longer use Motor6D joints.
-- Slot 5 stands 1.2 studs in front of the pillar, matching `wallBehind` in `Client/Poses`. Move both together.
+- Slot 5 stands 1.2 studs to the side of the pillar. `wallBehind` is slightly less, so heads do not sink in. Both must change together; `wallBehind` is in `Client/Poses`.
 - Idle movement runs separately on each client, so players do not see identical glances.
 - Roblox's own player list is hidden, because the sign-in sheet replaces it.
 - On phones the lobby camera turns slightly so the sheet does not cover anyone. Tablets use a wider view.

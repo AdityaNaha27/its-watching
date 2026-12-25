@@ -171,9 +171,12 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 		end
 
 		if pose.wallBehind then
-			local tilt = math.rad((pose.joints.Root or Vector3.zero).X)
+			local root = pose.joints.Root or Vector3.zero
+			local tilt = math.rad(root.X)
 			local slide = solveLean(pose.wallBehind, tilt, joints, upperTorso.Size.Z)
-			goals.Root = CFrame.new(0, 0, slide) * goals.Root
+			-- "Behind" depends on which way the body is turned.
+			local backwards = CFrame.Angles(0, math.rad(root.Y), 0).ZVector
+			goals.Root = CFrame.new(backwards * slide) * goals.Root
 		end
 
 		local wrists: { Vector3 } = {}

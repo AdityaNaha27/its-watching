@@ -108,23 +108,24 @@ local WatchingCorridor: Pose = {
 	glanceTurn = 52,
 }
 
--- Back flat against the pillar, one foot up on it, head turned to the camera.
+-- Seen from the side: back against the pillar, one foot up on it, and the
+-- head turned a little towards the camera.
 local Leaning: Pose = {
 	joints = {
-		Root = Vector3.new(5, 0, 0),
-		Neck = Vector3.new(-17, -16, 0),
-		RightShoulder = Vector3.new(-14, 0, 8),
-		LeftShoulder = Vector3.new(-14, 0, -8),
+		Root = Vector3.new(3, -90, 0),
+		Neck = Vector3.new(-18, 34, 0),
+		RightShoulder = Vector3.new(-14, 0, 6),
+		LeftShoulder = Vector3.new(-14, 0, -6),
 		RightElbow = Vector3.new(38, 0, -10),
 		LeftElbow = Vector3.new(38, 0, 10),
-		LeftAnkle = Vector3.new(-9, 0, 0),
-		LeftHip = Vector3.new(4, 0, -2),
-		RightHip = Vector3.new(44, 0, 0),
-		RightKnee = Vector3.new(-118, 0, 0),
-		RightAnkle = Vector3.new(-12, 0, 0),
+		RightHip = Vector3.new(4, 0, 2),
+		RightAnkle = Vector3.new(-9, 0, 0),
+		LeftHip = Vector3.new(44, 0, 0),
+		LeftKnee = Vector3.new(-118, 0, 0),
+		LeftAnkle = Vector3.new(-12, 0, 0),
 	},
-	glance = Vector2.new(26, 6),
-	wallBehind = 1.2,
+	glance = Vector2.new(22, 6),
+	wallBehind = 1.1,
 }
 
 -- One pose per lobby position. Anything missing stands at ease.

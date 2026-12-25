@@ -387,7 +387,7 @@ Requirements:
   - Position 2, middle left: reading a document.
   - Position 3, middle right: standing at ease.
   - Position 4, back left: uneasy, facing the room but checking the corridor over the shoulder.
-  - Position 5, back right: back against the pillar, facing the camera.
+  - Position 5, back right: back against the side of the pillar, seen in profile.
 
 ### Lobby interface
 
