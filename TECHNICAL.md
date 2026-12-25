@@ -42,7 +42,21 @@ A module that fails is reported in the output and skipped.
 | `Shared/SessionTypes` | Shape of the session data sent to clients | Tested in Studio |
 | `Server/Services/SessionService` | Members, host, ready states, settings, lobby or run | Tested in Studio, 1 to 5 simulated players |
 | `Server/Services/LobbyService` | Checks client requests and sends out session state | Tested in Studio, 1 to 5 simulated players |
+| `Client/Controllers/LobbyCameraController` | Holds the lobby shot, adds the drift, widens the view on narrow screens | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio, prints only |
+
+## Lobby room
+
+`Workspace.Lobby` is built in the place, not in Git. It is a persistent model, so streaming never unloads it.
+
+| Part | Purpose |
+|---|---|
+| `Slots/Slot1` to `Slot5` | Where each player stands, facing the camera. Slot 1 is the host |
+| `CameraPoint`, `CameraFocus` | Where the camera sits and what it looks at. Move these to change the shot |
+| `Dummies` | Grey stand-ins, to be removed in task 1.4 |
+| `Room`, `Corridor`, `Props`, `Monitors`, `Lights` | Grey placeholder geometry |
+
+`Players.CharacterAutoLoads` is off in the place, because nobody walks around in the lobby. The run must spawn characters itself (Milestone 2).
 
 ## RemoteEvents
 
