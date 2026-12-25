@@ -62,7 +62,7 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/PoseController` | Matches figures to poses by their `SlotIndex` attribute | Tested in Studio |
 | `Client/Controllers/LobbyInterfaceController` | Sign-in sheet, Ready, Start and entry setting | Tested in Studio, 1 to 3 simulated players |
 | `Client/Controllers/ShiftScreenController` | TEMPORARY "The shift begins" screen. Remove in Milestone 2 | Tested in Studio |
-| `Client/Controllers/LobbyAmbienceController` | Office light dips and blackouts, and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio on PC and phone shapes |
+| `Client/Controllers/LobbyAmbienceController` | Random light faults (tick, stutter, sag, fail) and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio, timing measured over four minutes |
 | `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio |
 
 ## Lobby room
@@ -75,11 +75,11 @@ A module that fails is reported in the output and skipped.
 | `CameraPoint`, `CameraFocus` | Where the camera sits and what it looks at. Move these to change the shot |
 | `Avatars` | Created when the server starts. Holds one figure per player |
 | `Room`, `Corridor` | Walls, floor and ceiling |
-| `Dressing` | Wallpaper, torn patches, panelling, floor and ceiling tiles, damp. Decoration only, safe to move |
-| `Lights` | `OfficeTube` flickers and `ElevatorGlow` pulses, by script. `MonitorGlow`, `FaceFill` and `BackFill` are steady, so a blackout leaves the figures faintly visible |
+| `Dressing` | Wallpaper, torn patches, panelling, carpet, dust, damp and ceiling beams. Decoration only, safe to move |
+| `Lights` | `CeilingTube` flickers and `ElevatorGlow` pulses, by script. `MonitorGlow`, `FaceFill` and `BackFill` are steady, so a blackout leaves the figures faintly visible |
 | `Props`, `Monitors` | Grey placeholder geometry |
 
-Flicker rule: keep every flash at three a second or fewer, for players with photosensitive epilepsy. `LobbyConfig.Flicker.SecondsBetweenDips` must stay at 0.34 or more.
+Flicker rule: never more than three flashes a second, for players with photosensitive epilepsy. In `LobbyAmbienceController` every sudden fall in brightness must go through `drop()`, which enforces `LobbyConfig.Flicker.MinSecondsBetweenDrops`. Keep that at 0.34 or more.
 
 `Players.CharacterAutoLoads` is off in the place, because nobody walks around in the lobby. The run must spawn characters itself (Milestone 2).
 

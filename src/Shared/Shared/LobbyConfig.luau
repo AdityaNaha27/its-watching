@@ -57,22 +57,28 @@ local LobbyConfig = {
 	},
 
 	Flicker = {
-		-- Seconds of steady light between disturbances. Long gaps matter: a
-		-- light that never settles is soon ignored.
-		CalmSeconds = NumberRange.new(5, 17),
-		-- Dips in one disturbance.
-		Dips = NumberRange.new(1, 4),
-		-- Keep the gap at 0.34 or more. Over three flashes a second can harm
-		-- players with photosensitive epilepsy.
-		SecondsBetweenDips = NumberRange.new(0.36, 0.8),
-		DipSeconds = NumberRange.new(0.05, 0.14),
-		DipLevel = NumberRange.new(0.15, 0.6),
-		-- Now and then the light fails and has to struggle back.
-		BlackoutChance = 0.16,
-		BlackoutSeconds = NumberRange.new(0.7, 1.8),
-		BlackoutLevel = 0.03,
-		-- The faint unsteadiness of a worn tube.
-		TrembleAmount = 0.05,
+		-- Average seconds between disturbances. The real gap varies wildly:
+		-- sometimes two come close together, sometimes nothing for a long time.
+		CalmAverage = 9,
+		CalmLimits = NumberRange.new(0.7, 40),
+		-- Never allow drops closer together than 0.34 seconds. Over three
+		-- flashes a second can harm players with photosensitive epilepsy.
+		MinSecondsBetweenDrops = 0.36,
+		-- How often each kind of disturbance is picked, relative to the others.
+		Weights = {
+			Tick = 30, -- one quick dip
+			Stutter = 24, -- several uneven dips
+			Sag = 26, -- dims and struggles on, then recovers
+			Fail = 8, -- goes out, then fights to come back
+		},
+		-- Average seconds between dips inside a stutter.
+		StutterAverage = 0.55,
+		SagSeconds = NumberRange.new(0.8, 6),
+		SagLevel = NumberRange.new(0.4, 0.8),
+		OutSeconds = NumberRange.new(0.4, 2.6),
+		OutLevel = 0.03,
+		-- Constant faint unsteadiness. Keep it small enough not to be a flash.
+		Tremble = 0.05,
 		-- The slow pulse of the light by the elevator.
 		ElevatorPulseSeconds = 7,
 		ElevatorPulseAmount = 0.35,

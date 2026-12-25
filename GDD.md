@@ -28,15 +28,15 @@ Game design document. This is the current version: it combines the original brie
 
 ### Core premise
 
-Players take the role of night-shift security guards working at an ordinary office building called the Meridian Building.
+Players take the role of night-shift security guards watching over the Meridian Hotel. It is closed for renovation, so at night they are the only people inside.
 
-The building officially has twelve floors.
+The hotel has twelve floors. This must be made clear early: the building physically ends at the twelfth. Many real hotels only skip the number 13, and players must not mistake this for that.
 
 However, during their shift, the players discover that the elevator occasionally displays a thirteenth floor.
 
 Floor 13 should not exist.
 
-When players investigate, they discover an impossible environment filled with changing corridors, abandoned offices, strange recordings, unexplained supernatural activity, and entities that seem to understand their presence.
+When players investigate, they discover an impossible environment filled with changing corridors, abandoned apartments, strange recordings, unexplained supernatural activity, and entities that seem to understand their presence.
 
 The deeper they investigate, the more they uncover about the building's history.
 
@@ -64,13 +64,24 @@ The game's story should be discovered gradually through environmental clues, doc
 
 ## The original tragedy
 
-Approximately 213 years before the present, a devastating fire occurred on the building's thirteenth floor.
+Approximately 213 years before the present, a devastating fire occurred on the thirteenth floor.
 
 A woman and her infant were trapped in the fire and did not survive.
 
 The incident was subsequently erased from official records, and the floor was sealed away.
 
-**Deliberate clue:** the fire is older than the building. A fire about 213 years ago dates to roughly 1813, before office buildings of this height existed. The dates in documents must never quietly "fix" this. Players should be able to notice it, and the game should not explain it.
+### History of the building
+
+| When | What |
+|---|---|
+| About 213 years ago | The fire |
+| About 100 years ago | The building goes up as an apartment complex |
+| 60 years ago | It is refurbished as the Meridian Hotel |
+| Now | Closed for renovation, guarded at night |
+
+Floor 13 was never converted. It is still apartments.
+
+**Deliberate clue:** the fire is older than the building. Players first learn that the hotel used to be apartments, assume the mother lived there, and think the mystery is solved. Then they find the date of the fire, about a century before the apartments existed. The dates in documents must never quietly "fix" this. Players should be able to notice it, and the game should not explain it.
 
 The woman's presence remained on Floor 13.
 
@@ -88,9 +99,9 @@ Rooms changed, corridors rearranged themselves, and people reported encountering
 
 Their research eventually attracted the attention of an entity they called **the Observer**.
 
-The organization investigated the entity and its relationship with the building.
+Its researchers checked in as long-stay guests. The organization investigated the entity and its relationship with the building.
 
-However, its research personnel eventually began disappearing.
+However, its research personnel eventually began disappearing. The hotel register shows them checking in and never checking out.
 
 The organization and its experiments are an important part of the mystery.
 
@@ -352,6 +363,8 @@ I do not want a generic Roblox menu or a bright, conventional waiting room.
 
 The game should begin in an atmospheric, abandoned-looking security office connected to a dark corridor.
 
+It is a back room of the old hotel: brown wallpaper, dark wood panelling and a dusty red carpet that runs on down the corridor.
+
 ### Environment
 
 Include:
@@ -433,7 +446,7 @@ The lobby must be tested with at least two actual players before being considere
 
 # 7. LEVEL DESIGN
 
-The main location is the Meridian Building.
+The main location is the Meridian Hotel.
 
 ### Normal building areas
 
@@ -441,20 +454,21 @@ The main location is the Meridian Building.
 - Security office.
 - Elevator area.
 - Main corridors.
-- Standard office rooms.
+- Hotel rooms.
 - Restricted research area.
 
 ### Floor 13
 
 Floor 13 should contain several distinct areas:
 
-1. Reception.
-2. Open-plan office.
-3. Conference room.
-4. Records archive.
-5. Maintenance corridor.
-6. Restricted research laboratory.
-7. Final chamber.
+1. Residents' lounge.
+2. Old apartments.
+3. Nursery.
+4. Laundry.
+5. Records archive.
+6. Maintenance corridor.
+7. Restricted research laboratory.
+8. Final chamber.
 
 Use handcrafted environments and modular room variations.
 
@@ -586,7 +600,7 @@ The Woman in White begins hunting them during this extended puzzle.
 Players uncover:
 - Original building plans.
 - Fire reports.
-- Missing employee records.
+- The hotel register, with missing guests and researchers.
 - Research documents.
 - Evidence of the organization's investigation.
 
@@ -658,7 +672,7 @@ It is one of the most important moments in the game.
 
 ### Scene 1 — The escape
 
-The elevator doors open into the familiar Meridian Building lobby.
+The elevator doors open into the familiar Meridian Hotel lobby.
 
 The players rush out.
 
@@ -737,7 +751,7 @@ The game should have a consistent visual identity.
 
 ### Visual style
 
-- Dark, abandoned office environments.
+- Dark, faded hotel and abandoned apartment environments: browns, dusty reds, dark wood.
 - Flickering fluorescent lights.
 - Cold lighting.
 - Deep shadows.

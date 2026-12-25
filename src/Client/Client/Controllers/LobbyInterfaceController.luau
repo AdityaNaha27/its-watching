@@ -62,7 +62,7 @@ local function createSheet()
 	local building = Interface.createText("Building", 18, Theme.InkFaded, sheet)
 	building.Position = UDim2.fromOffset(16, 14)
 	building.Size = UDim2.new(1, -32, 0, 20)
-	building.Text = "MERIDIAN BUILDING"
+	building.Text = "MERIDIAN HOTEL"
 
 	local title = Interface.createText("Title", 29, Theme.Ink, sheet)
 	title.Position = UDim2.fromOffset(16, 40)
