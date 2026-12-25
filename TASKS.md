@@ -15,7 +15,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 1.7 | Invites, friends-only setting, redirects and rejection message | Rules tested in Studio. Not yet verified in the live game with real players |
 | 1.8 | Final lighting, props, monitors and sound | Done. Light, props, monitors and sound approved. Sounds are placeholders |
 | 1.9 | Several teams on one server, with a private server for each run | Tested with up to 7 simulated players. Not yet verified with real players |
-| 1.9b | Lift ride into the run | Tested in Studio, awaiting approval |
+| 1.9b | Lift ride into the run | Done. Approved. Loading screen still to check in the live game |
 | 1.10 | Full multiplayer test, two to five real players | Next. Needs approval to publish to invited testers |
 
 ## Needs the overseer
