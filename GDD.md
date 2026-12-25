@@ -1,0 +1,774 @@
+# IT'S WATCHING...
+
+Game design document. This is the current version: it combines the original brief with every change approved since.
+
+---
+
+# 1. GAME OVERVIEW
+
+**Title:** It's Watching...
+
+**Subtitle:** The Floor That Doesn't Exist
+
+**Genre:** Cooperative psychological horror / mystery.
+
+**Platform:** Roblox.
+
+**Engine:** Roblox Studio.
+
+**Programming language:** Luau.
+
+**Perspective:** First-person.
+
+**Players:** 1–5 players.
+
+**Session duration:** Approximately 20–40 minutes.
+
+**Development team:** One developer (overseer and design strategist), with Claude building, coding and testing.
+
+### Core premise
+
+Players take the role of night-shift security guards working at an ordinary office building called the Meridian Building.
+
+The building officially has twelve floors.
+
+However, during their shift, the players discover that the elevator occasionally displays a thirteenth floor.
+
+Floor 13 should not exist.
+
+When players investigate, they discover an impossible environment filled with changing corridors, abandoned offices, strange recordings, unexplained supernatural activity, and entities that seem to understand their presence.
+
+The deeper they investigate, the more they uncover about the building's history.
+
+The central mystery is:
+
+**What happened on Floor 13, why does it still exist, and what exactly is watching the players?**
+
+### Design pillars
+
+1. Psychological horror through atmosphere and uncertainty.
+2. Cooperative investigation and communication.
+3. Environmental storytelling.
+4. Controlled unpredictability and replayability.
+5. Memorable supernatural encounters.
+6. A compelling mystery with multiple possible interpretations.
+7. Fair multiplayer gameplay.
+
+The game should be genuinely unsettling without relying exclusively on jumpscares.
+
+---
+
+# 2. THE MAIN STORY
+
+The game's story should be discovered gradually through environmental clues, documents, recordings, puzzles, and supernatural encounters.
+
+## The original tragedy
+
+Approximately 213 years before the present, a devastating fire occurred on the building's thirteenth floor.
+
+A woman and her infant were trapped in the fire and did not survive.
+
+The incident was subsequently erased from official records, and the floor was sealed away.
+
+**Deliberate clue:** the fire is older than the building. A fire about 213 years ago dates to roughly 1813, before office buildings of this height existed. The dates in documents must never quietly "fix" this. Players should be able to notice it, and the game should not explain it.
+
+The woman's presence remained on Floor 13.
+
+For years, she wandered the floor searching for her lost baby.
+
+Eventually, she became known as the Woman in White.
+
+## The research organization
+
+Much later, an organization began investigating unusual spatial phenomena associated with the building.
+
+Researchers discovered that Floor 13 did not behave like an ordinary physical location.
+
+Rooms changed, corridors rearranged themselves, and people reported encountering things that should not exist.
+
+Their research eventually attracted the attention of an entity they called **the Observer**.
+
+The organization investigated the entity and its relationship with the building.
+
+However, its research personnel eventually began disappearing.
+
+The organization and its experiments are an important part of the mystery.
+
+## The central twist
+
+The Observer may not necessarily be creating everything inside Floor 13.
+
+It may be reconstructing, revealing, and manipulating fragments of memories and events that already exist there.
+
+The building appears to connect memories, physical spaces, and supernatural phenomena.
+
+The Observer understands this environment and uses it to manipulate the players.
+
+The Woman in White may be a genuine supernatural presence, an illusion created by the Observer, or something between the two.
+
+**Do not definitively explain every supernatural phenomenon.** Ambiguity is an intentional part of the story.
+
+---
+
+# 3. THE SUPERNATURAL ENTITIES
+
+There are two major entities.
+
+## A. The Observer
+
+The Observer is the primary supernatural presence and central antagonist.
+
+### Appearance
+
+- Abnormally tall and extremely slender.
+- Hunched posture.
+- Unnaturally long-looking limbs.
+- Dark, fractured, almost voidlike appearance.
+- Hollow-looking eyes.
+- An unnaturally wide, unsettling smile.
+- Disturbing proportions and movement.
+
+Its appearance should be memorable and recognizable.
+
+### Behaviour
+
+The Observer is intelligent and manipulative.
+
+It studies the players and exploits their reactions.
+
+It should not constantly chase players. Instead, it should manipulate the environment, create uncertainty, and occasionally appear when players least expect it.
+
+### Abilities
+
+- Visual illusions.
+- Audio manipulation.
+- Environmental manipulation.
+- Spatial distortion.
+- Apparitions and brief appearances.
+- Player-specific hallucinations.
+- Manipulation of security cameras and recordings.
+
+### Signature encounter: The Wall Peek
+
+The Wall Peek is a live in-game event, never a cutscene. Never lock or move the player's camera, freeze the player or take away control.
+
+1. A player looks toward a suitable corner from a set distance.
+2. The Observer peeks its head around the corner.
+3. It slowly brings one hand into view and waves.
+4. It pulls its head and hand back behind the wall.
+
+The player chooses what happens next:
+
+- **Runs towards it:** the Observer is gone before they can see behind the wall. If they arrive early, it snaps out of sight mid-wave.
+- **Runs away:** nothing happens. No chase, sound sting or penalty. The Observer is removed once it is out of view.
+- **Stays and watches:** it finishes the wave and withdraws.
+
+Rules:
+
+- The server decides when it triggers and for which player.
+- Only that player's client shows it.
+- Use corners with solid cover, so the player never sees the Observer vanish into thin air.
+- Never trigger it during another major threat encounter.
+
+Tests: sprint at it from every possible angle, run away at each stage of the peek, and check that teammates do not see it.
+
+Other possible appearances include:
+- Standing at the end of a corridor.
+- Appearing behind glass.
+- Appearing in CCTV footage but not in the actual room.
+- Standing in a doorway during a light flicker.
+- Appearing in reflections.
+- Briefly looking around corners.
+
+Not every appearance should be dangerous.
+
+## B. The Woman in White
+
+The Woman in White is the primary physical hunting threat.
+
+### Appearance
+
+- Very tall and slender.
+- Long black hair covering her face.
+- A long white dress.
+- Unnatural posture and movement.
+- An unsettling, ghostlike presence.
+
+### Backstory
+
+She was a woman who died alongside her infant during the original fire on Floor 13, approximately 213 years ago.
+
+After her death, she continued wandering the floor searching for her baby.
+
+She now encounters players and mistakenly believes they are her lost child.
+
+When she realizes they are not, she becomes hostile.
+
+For gameplay purposes, being caught should incapacitate a player rather than permanently eliminate them from the session. Other players should have an opportunity to help them recover.
+
+### Audio design
+
+Her presence should be communicated primarily through audio.
+
+When she approaches, players gradually hear delicate baby-like chimes resembling a cradle mobile or music box.
+
+The sound becomes clearer as she gets closer.
+
+She may quietly whisper phrases such as:
+- "Where's my baby?"
+- "Peek-a-boo."
+- "Are you there?"
+- "Come here, little one."
+- "I can't find you."
+
+When she catches a player, use a sudden, distorted scream.
+
+Use original or properly licensed audio.
+
+### AI behaviour
+
+Create a state-based AI system with states such as:
+
+- Dormant.
+- Wandering.
+- Investigating.
+- Searching.
+- Pursuing.
+- Lost target.
+- Retreating.
+
+She should investigate sounds and player behaviour rather than automatically knowing everyone's location.
+
+Encounters must be frightening but fair.
+
+### Major encounter: Electrical Restoration
+
+The Woman in White should become a significant threat during a longer electrical restoration puzzle.
+
+Players must:
+
+1. Locate three missing electrical components.
+2. Identify the correct circuit configuration.
+3. Recover an archived maintenance document.
+4. Activate multiple electrical panels.
+5. Restore the central electrical system.
+
+This sequence should take approximately 5–8 minutes.
+
+The Woman in White should roam during the puzzle, creating pressure while players work together.
+
+Her appearances should be randomized within controlled limits. Never spawn her directly beside a player without warning.
+
+---
+
+# 4. ENVIRONMENTAL HORROR SYSTEM
+
+The building itself should feel alive.
+
+Create an EventDirectorService responsible for selecting and managing environmental events.
+
+Possible events include:
+
+- Doors slamming behind players.
+- Lights flickering.
+- Distant wailing.
+- Footsteps in empty corridors.
+- Electrical interference.
+- False footsteps.
+- Security cameras malfunctioning.
+- Doors appearing in unexpected locations.
+- Corridors subtly changing.
+- Brief shadowy apparitions.
+
+### Escalation
+
+Organize environmental activity into four stages:
+
+1. Minor disturbances.
+2. Noticeable inconsistencies.
+3. Persistent supernatural activity.
+4. Major instability.
+
+The system should control event frequency, intensity, cooldowns, and compatibility with other gameplay events.
+
+Silence is important. Do not constantly trigger events.
+
+Some events can affect everyone, while others may be experienced by only one player.
+
+---
+
+# 5. HIDDEN ENCOUNTER: THE EMPTY CRADLE
+
+This is a rare optional encounter connecting the Observer and the Woman in White.
+
+### Encounter sequence
+
+Players discover a hidden abandoned room.
+
+Inside is an old wooden cradle.
+
+They hear faint baby laughter and the cradle appears to be rocking by itself.
+
+As players approach:
+
+1. The laughter becomes clearer.
+2. The cradle continues rocking.
+3. The laughter briefly stops.
+4. When a player gets close enough, the Observer suddenly appears in a startling manifestation.
+5. The Observer laughs in a distorted manner.
+6. The Observer disappears.
+7. The cradle disappears.
+8. The laughter stops completely.
+9. The room returns to its previous state.
+
+Optionally, players hear one final wooden creak after everything disappears.
+
+### Implementation requirements
+
+- Rare, session-based encounter.
+- No objective marker.
+- Triggered by player proximity.
+- Server-controlled activation.
+- Client-side visual and audio presentation where appropriate.
+- Prevent repeated triggering.
+- Do not trigger during another major threat encounter.
+- Nearby players may experience slightly different versions.
+
+### Narrative significance
+
+The cradle is connected to the Woman in White's lost child.
+
+The Observer appears to exploit memories associated with the original tragedy.
+
+However, players should not know whether the encounter represents a real memory, a supernatural event, or an illusion.
+
+---
+
+# 6. THE GAME LOBBY
+
+The lobby is extremely important.
+
+I do not want a generic Roblox menu or a bright, conventional waiting room.
+
+The game should begin in an atmospheric, abandoned-looking security office connected to a dark corridor.
+
+### Environment
+
+Include:
+
+- Flickering fluorescent lights.
+- Torn or damaged wallpaper.
+- Scattered documents.
+- An abandoned security desk.
+- Old security monitors.
+- A dark corridor.
+- An elevator visible in the background.
+- Subtle environmental movement.
+- Occasional monitor interference.
+
+At certain moments, security monitors may briefly display impossible corridors or locations.
+
+### Player avatars
+
+Display actual Roblox player avatars in an orderly formation.
+
+Support 1–5 players.
+
+Requirements:
+
+- Each player's real Roblox avatar should appear.
+- Display their Roblox display name.
+- The host occupies the first position.
+- Subsequent players fill the next available positions.
+- If someone leaves, rearrange the formation.
+- Support several selectable cosmetic poses, including:
+  - Standing.
+  - Arms crossed.
+  - Looking at a document.
+  - Leaning against a wall.
+  - Looking down the corridor.
+
+### Lobby interface
+
+Display:
+
+- Investigation team.
+- Player names.
+- Ready status.
+- Host indicator.
+- Start button.
+- Session settings where appropriate.
+
+### Party and host functionality
+
+The first player to arrive is the host.
+
+The host can:
+- Start the game.
+- Change session settings.
+- Cancel the session.
+
+Other players can leave freely.
+
+**When the host leaves or disconnects:** the player who has been in that session the longest becomes the new host. The lobby stays open. During a run, the same rule applies and the run continues. A former host who returns joins as an ordinary member.
+
+**Who can join:** lobbies are friends-only by default, and the host can open them to anyone. A player who is not allowed in goes to their own lobby and sees, in unsettling white text: "The host has rejected your invite request".
+
+**After a run:** the team moves together to a fresh server so everything resets.
+
+Use supported Roblox-native friend invitation, party, session, and teleport functionality.
+
+Before implementing this, inspect the current official Roblox documentation and determine which APIs and platform features are appropriate.
+
+Do not invent unsupported matchmaking or invitation APIs.
+
+The lobby must be tested with at least two actual players before being considered complete.
+
+---
+
+# 7. LEVEL DESIGN
+
+The main location is the Meridian Building.
+
+### Normal building areas
+
+- Main lobby.
+- Security office.
+- Elevator area.
+- Main corridors.
+- Standard office rooms.
+- Restricted research area.
+
+### Floor 13
+
+Floor 13 should contain several distinct areas:
+
+1. Reception.
+2. Open-plan office.
+3. Conference room.
+4. Records archive.
+5. Maintenance corridor.
+6. Restricted research laboratory.
+7. Final chamber.
+
+Use handcrafted environments and modular room variations.
+
+Do not attempt to procedurally generate the entire building.
+
+Instead, create reusable room modules with controlled variations, allowing different sessions to feel slightly different without sacrificing level quality.
+
+---
+
+# 8. MAIN GAMEPLAY SYSTEMS
+
+The game should include:
+
+### Player movement
+
+- Walking.
+- Sprinting.
+- Crouching.
+- Interacting.
+- Inspecting objects and documents.
+- Opening doors.
+- Using elevators.
+- Flashlight functionality.
+
+### Interaction system
+
+Create a reusable interaction framework supporting:
+
+- Doors.
+- Elevators.
+- Computers.
+- Terminals.
+- Documents.
+- Switches.
+- Electrical panels.
+- Security cameras.
+- Keypads.
+
+### Inventory
+
+Items may include:
+
+- Flashlight.
+- Access cards.
+- Keys.
+- Batteries.
+- Fuses.
+- Documents.
+- Photographs.
+
+### Journal
+
+Create a journal that records:
+
+- Collected documents.
+- Photographs.
+- Anomalies.
+- Important observations.
+- Clues.
+- Objectives.
+
+Important story discoveries should be shared across the team so that progression does not depend on which player picked up a document.
+
+### Cooperative puzzles
+
+Some puzzles should require communication and coordination.
+
+Examples:
+- One player reads symbols while another operates a terminal.
+- Players activate separate control panels.
+- One player monitors CCTV while another investigates a room.
+- Players compare information found in different locations.
+
+### Player incapacitation
+
+Players caught by threats should temporarily become incapacitated.
+
+Other players should be able to help them recover.
+
+Avoid permanent elimination that forces someone to sit out for the rest of a session.
+
+### Progression
+
+Use cosmetic progression only.
+
+Possible rewards:
+- Flashlight skins.
+- Journal themes.
+- Titles.
+- Achievements.
+- Character cosmetics.
+
+Avoid pay-to-win mechanics.
+
+---
+
+# 9. STORY STRUCTURE
+
+The game should have five main acts.
+
+### Act 1 — The Night Shift
+
+Players arrive at the building.
+
+Tasks include:
+- Checking security cameras.
+- Investigating a malfunctioning camera.
+- Retrieving maintenance documents.
+- Investigating the elevator.
+
+Only subtle signs of the Observer should appear.
+
+### Act 2 — Floor 13
+
+Players discover the impossible floor.
+
+They explore unfamiliar spaces, find inconsistencies in floor plans, recover documents, and encounter the Observer.
+
+Include the signature Wall Peek encounter.
+
+### Act 3 — Electrical Restoration
+
+Players must restore the electrical system.
+
+The Woman in White begins hunting them during this extended puzzle.
+
+### Act 4 — The Archive
+
+Players uncover:
+- Original building plans.
+- Fire reports.
+- Missing employee records.
+- Research documents.
+- Evidence of the organization's investigation.
+
+The Observer becomes increasingly manipulative.
+
+### Act 5 — Final Discovery
+
+Players enter the deepest area of Floor 13.
+
+Environmental manipulation becomes much more aggressive.
+
+Players uncover the final evidence and make decisions that determine their ending.
+
+---
+
+# 10. ENDINGS
+
+There should be four primary endings.
+
+### Ending 1 — The Escape
+
+Players restore the elevator and successfully leave Floor 13.
+
+They escape without discovering the complete truth.
+
+However, the elevator briefly displays Floor 13 again.
+
+This leads into the mandatory post-escape cutscene described below.
+
+### Ending 2 — The Truth
+
+Players recover the major research records.
+
+They discover the organization's involvement and uncover more of the Observer's history.
+
+They escape with evidence.
+
+The final document suggests that the research may never have stopped.
+
+### Ending 3 — The Release
+
+Players recover the Woman in White's belongings and important records.
+
+They uncover her identity and complete a special sequence that interrupts the Observer's manipulation.
+
+Her presence disappears.
+
+The players escape, and the elevator briefly displays Floor 13.
+
+### Ending 4 — The Observer
+
+A hidden ending.
+
+Players enter the deepest chamber and experience a final illusion.
+
+They believe they have escaped, but the apparent lobby is another reconstruction.
+
+The elevator displays an unknown floor.
+
+The ending should be unsettling and leave players questioning what actually happened.
+
+---
+
+# 11. POST-ESCAPE CUTSCENE — THE NEXT SHIFT
+
+This is a mandatory scene following the standard Escape ending.
+
+It is one of the most important moments in the game.
+
+### Scene 1 — The escape
+
+The elevator doors open into the familiar Meridian Building lobby.
+
+The players rush out.
+
+They are relieved and exhausted.
+
+The elevator doors close behind them.
+
+For a few seconds, everything is quiet.
+
+### Scene 2 — The next shift
+
+The entrance doors open.
+
+A security guard arrives, carrying his belongings and preparing to begin his shift.
+
+He notices the players and asks:
+
+"Whoa. What's going on? Why do you all look like you've seen a ghost?"
+
+The players attempt to explain what happened:
+- The impossible thirteenth floor.
+- The Woman in White.
+- The Observer.
+- The strange events inside.
+
+The guard laughs.
+
+"Floor thirteen? There's no floor thirteen. You lot need some sleep."
+
+He walks towards the elevator.
+
+### Scene 3 — The reveal
+
+The guard enters the elevator.
+
+The camera moves behind him.
+
+Players see his back as he presses an elevator button.
+
+The doors remain open.
+
+He slowly turns around.
+
+His face is that of the Observer.
+
+The Observer briefly tilts its head.
+
+Cut to black.
+
+Display the title:
+
+**IT'S WATCHING...**
+
+### Scene 4 — Return to lobby
+
+Return players to the main game lobby.
+
+### Implementation requirements
+
+- Synchronize the cutscene for all players.
+- Use cinematic camera control.
+- Carefully time camera transitions.
+- Keep the reveal brief.
+- Use silence and restrained audio.
+- Do not explain whether the Observer physically escaped or whether the lobby itself is an illusion.
+
+The final impression should be:
+
+**Did the players actually escape?**
+
+---
+
+# 12. AUDIO AND VISUAL DIRECTION
+
+The game should have a consistent visual identity.
+
+### Visual style
+
+- Dark, abandoned office environments.
+- Flickering fluorescent lights.
+- Cold lighting.
+- Deep shadows.
+- Subtle environmental details.
+- Restrained visual effects.
+- Distinct silhouettes for supernatural entities.
+
+Avoid excessive visual clutter.
+
+### Audio style
+
+Prioritize:
+- Fluorescent light hum.
+- Distant footsteps.
+- Elevator sounds.
+- Electrical interference.
+- Distant voices.
+- Environmental creaking.
+- Spatial audio.
+- Carefully timed silence.
+
+Audio should often communicate danger before players see anything.
+
+Use original or properly licensed assets.
+
+---
+
+# 13. SCARE CONTROL
+
+- All scare distances, timings, frequencies, volumes and cooldowns live in one config file.
+- A developer-only test menu can trigger any scare on demand.
+
+---
+
+# 14. ENTITY MODELS
+
+- The overseer supplies drawings from several angles, in a T-pose or A-pose, plus sounds.
+- Rigging and one animation are tested before a model is polished.
+- If a generated model does not match the drawings well enough, that is reported.

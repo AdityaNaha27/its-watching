@@ -1,2 +1,8 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+*.luau text eol=lf
+*.md text eol=lf
+*.rbxl binary
+*.rbxm binary
+*.png binary
+*.ogg binary
+*.mp3 binary
