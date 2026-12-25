@@ -99,6 +99,49 @@ local LobbyConfig = {
 		WrongSeconds = NumberRange.new(1.2, 2.2),
 	},
 
+	Sound = {
+		-- Placeholders from Roblox's free Pro Sound Effects library, until the
+		-- game has its own.
+		Ids = {
+			Hum = "rbxassetid://9112889082",
+			Room = "rbxassetid://9112775375",
+			-- The recordings differ hugely in loudness. Gain evens them out.
+			Creaks = {
+				{ Id = "rbxassetid://9126263691", Gain = 2.2 },
+				{ Id = "rbxassetid://9120839010", Gain = 3 },
+				{ Id = "rbxassetid://9125407239", Gain = 1.1 },
+				{ Id = "rbxassetid://9126239755", Gain = 2.4 },
+				{ Id = "rbxassetid://9126282474", Gain = 0.45 },
+			},
+			Lift = { "rbxassetid://9114533605", "rbxassetid://9114533171" },
+			Static = "rbxassetid://9119583974",
+			-- Start skips the silence at the beginning of the recording.
+			Sparks = {
+				{ Id = "rbxassetid://9114237705", Start = 0.58 },
+				{ Id = "rbxassetid://9114237693", Start = 0.31 },
+			},
+		},
+		-- Master scales every volume.
+		Master = 1.25,
+		HumVolume = 1.7,
+		RoomVolume = 0.45,
+		CreakVolume = NumberRange.new(0.5, 1.3),
+		LiftVolume = 0.6,
+		StaticVolume = 0.35,
+		-- Most bursts of static are silent, or six screens would never be quiet.
+		StaticHeardChance = 0.2,
+		SparkVolume = 0.6,
+		-- Average seconds between creaks, and the shortest and longest gaps.
+		CreakAverage = 32,
+		CreakLimits = NumberRange.new(8, 110),
+		-- The lift moves with nobody in it.
+		LiftEvery = NumberRange.new(90, 260),
+		LiftSeconds = NumberRange.new(7, 15),
+		-- Now and then the hum and the room fall silent. The silence is the scare.
+		HushEvery = NumberRange.new(70, 200),
+		HushSeconds = NumberRange.new(4, 11),
+	},
+
 	Avatar = {
 		-- Avatars larger than this, in studs, are scaled down so they do not
 		-- hide the elevator or their neighbours. Hats and wings do not count.

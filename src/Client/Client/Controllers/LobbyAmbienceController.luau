@@ -127,6 +127,11 @@ local function disturb()
 	end
 end
 
+-- How bright the ceiling light is meant to be right now, from 0 to 1.
+function LobbyAmbienceController.GetLightLevel(): number
+	return level
+end
+
 function LobbyAmbienceController.Start()
 	local lights = Workspace:WaitForChild("Lobby"):WaitForChild("Lights")
 	local tube = lights:WaitForChild("CeilingTube") :: BasePart

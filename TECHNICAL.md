@@ -65,6 +65,8 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/LobbyAmbienceController` | Random light faults (tick, stutter, sag, fail) and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio, timing measured over four minutes |
 | `Client/SecurityFeed` | Draws one monitor: a small model corridor, grain and floor label. No uploaded images | Tested in Studio |
 | `Client/Controllers/LobbyMonitorController` | Static, lost signals and the rare wrong corridor. Settings in `LobbyConfig.Monitors` | Tested in Studio on PC and phone shapes |
+| `Client/LobbySounds` | Creates and plays every lobby sound. Volumes in `LobbyConfig.Sound` | Tested in Studio |
+| `Client/Controllers/LobbySoundController` | Decides when sounds happen. The hum follows the ceiling light | Tested in Studio. Levels measured from a recording, not yet judged by ear |
 | `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio |
 
 ## Lobby room
@@ -124,6 +126,9 @@ Simulated players have no real avatar. In Studio only, `AvatarService` uses a pl
 
 - A `ViewportFrame` on a `SurfaceGui` is only drawn if the gui sits in `PlayerGui` with an `Adornee`.
 - Weaker devices may draw no shadows, which makes the lobby brighter and flatter. Do not rely on shadows to keep light off a surface.
+
+- All sounds are placeholders from Roblox's free Pro Sound Effects library. Avoid player uploads from the Creator Store, as many are taken from other games. Swap sounds by changing the IDs in `LobbyConfig.Sound`.
+- Recordings differ hugely in loudness. Measure a new sound with `PlaybackLoudness` before setting its volume.
 
 ## Decisions
 

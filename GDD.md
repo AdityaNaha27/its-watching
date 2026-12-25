@@ -394,6 +394,10 @@ At certain moments, security monitors may briefly display impossible corridors o
 
 Six screens show empty corridors on floors 2, 5, 7, 9, 11 and 12, with grain, static and lost signals. Every few minutes one of them shows, for a second or two, a corridor with no end, no floor number, and doors in its floor and ceiling. Each player's screens run separately, so two people can disagree about what they saw.
 
+### Lobby sound
+
+A low electrical hum that falters and dies with the ceiling light, a faint room tone, distant creaks at uneven gaps, and the lift moving with nobody in it. Every minute or few, the hum and room tone stop for several seconds. The room also goes silent for exactly as long as the wrong corridor is on a monitor.
+
 ### Player avatars
 
 Display actual Roblox player avatars in an orderly formation.

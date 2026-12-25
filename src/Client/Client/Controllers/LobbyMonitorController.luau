@@ -7,8 +7,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local LobbySounds = require(script.Parent.Parent:WaitForChild("LobbySounds"))
 local SecurityFeed = require(script.Parent.Parent:WaitForChild("SecurityFeed"))
-local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig")).Monitors
+local LobbyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig"))
+
+local Config = LobbyConfig.Monitors
+local SoundConfig = LobbyConfig.Sound
 
 local LobbyMonitorController = {}
 
@@ -39,6 +43,7 @@ local WRONG_SCENE: SecurityFeed.Scene = {
 }
 
 type Monitor = {
+	part: BasePart,
 	feed: SecurityFeed.Feed,
 	scene: SecurityFeed.Scene,
 	-- Stops a screen doing two things at once.
@@ -49,7 +54,11 @@ local function pick(range: NumberRange): number
 	return range.Min + (range.Max - range.Min) * random:NextNumber()
 end
 
-local function burst(feed: SecurityFeed.Feed, seconds: number)
+local function burst(monitor: Monitor, seconds: number)
+	local feed = monitor.feed
+	if random:NextNumber() < SoundConfig.StaticHeardChance then
+		LobbySounds.PlayStatic(monitor.part, seconds)
+	end
 	feed.setSlip(random:NextNumber(-0.14, 0.14))
 	feed.setStatic(random:NextNumber(0.35, 0.9))
 	task.wait(seconds)
@@ -68,16 +77,20 @@ local function disturb(monitor: Monitor)
 			monitor.feed.setStatic(1)
 			task.wait(pick(Config.LossSeconds))
 		end
-		burst(monitor.feed, pick(Config.StaticSeconds))
+		burst(monitor, pick(Config.StaticSeconds))
 		monitor.busy = false
 	end
 end
 
 local function showWrongCorridor(monitor: Monitor)
 	monitor.busy = true
-	burst(monitor.feed, 0.2)
+	burst(monitor, 0.2)
+	-- The room goes quiet for exactly as long as the corridor is there.
+	local seconds = pick(Config.WrongSeconds)
+	LobbySounds.Hush(seconds, 0.05)
 	monitor.feed.showScene(WRONG_SCENE)
-	task.wait(pick(Config.WrongSeconds))
+	task.wait(seconds)
+	LobbySounds.PlayStatic(monitor.part, 0.25)
 	monitor.feed.setStatic(0.9)
 	monitor.feed.showScene(monitor.scene)
 	task.wait(0.25)
@@ -94,7 +107,7 @@ function LobbyMonitorController.Start()
 		local part = folder:WaitForChild("Monitor" .. index) :: BasePart
 		local feed = SecurityFeed.new(part, playerGui)
 		feed.showScene(scene)
-		local monitor = { feed = feed, scene = scene, busy = false }
+		local monitor = { part = part, feed = feed, scene = scene, busy = false }
 		table.insert(monitors, monitor)
 		task.spawn(disturb, monitor)
 	end
