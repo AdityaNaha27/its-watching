@@ -56,6 +56,28 @@ local LobbyConfig = {
 		DriftSeconds = 24,
 	},
 
+	Flicker = {
+		-- Seconds of steady light between disturbances. Long gaps matter: a
+		-- light that never settles is soon ignored.
+		CalmSeconds = NumberRange.new(5, 17),
+		-- Dips in one disturbance.
+		Dips = NumberRange.new(1, 4),
+		-- Keep the gap at 0.34 or more. Over three flashes a second can harm
+		-- players with photosensitive epilepsy.
+		SecondsBetweenDips = NumberRange.new(0.36, 0.8),
+		DipSeconds = NumberRange.new(0.05, 0.14),
+		DipLevel = NumberRange.new(0.15, 0.6),
+		-- Now and then the light fails and has to struggle back.
+		BlackoutChance = 0.16,
+		BlackoutSeconds = NumberRange.new(0.7, 1.8),
+		BlackoutLevel = 0.03,
+		-- The faint unsteadiness of a worn tube.
+		TrembleAmount = 0.05,
+		-- The slow pulse of the light by the elevator.
+		ElevatorPulseSeconds = 7,
+		ElevatorPulseAmount = 0.35,
+	},
+
 	Avatar = {
 		-- Avatars larger than this, in studs, are scaled down so they do not
 		-- hide the elevator or their neighbours. Hats and wings do not count.
