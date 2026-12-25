@@ -386,8 +386,8 @@ Requirements:
   - Position 1, host, front: arms crossed.
   - Position 2, middle left: reading a document.
   - Position 3, middle right: standing at ease.
-  - Position 4, back left: turned, looking down the corridor.
-  - Position 5, back right: leaning on the pillar.
+  - Position 4, back left: uneasy, facing the room but checking the corridor over the shoulder.
+  - Position 5, back right: back against the pillar, facing the camera.
 
 ### Lobby interface
 

@@ -21,9 +21,11 @@ export type Pose = {
 	glance: Vector2,
 	-- Extra degrees the head lifts while glancing, for someone looking down.
 	glanceLift: number?,
-	-- Studs from the slot to a wall on the figure's left. The body slides until
-	-- its shoulder rests on it, whatever its width.
-	wallOnLeft: number?,
+	-- Glances always turn this many degrees instead of a random way.
+	glanceTurn: number?,
+	-- Studs from the slot to a wall behind the figure. The body slides until
+	-- its back rests on it, whatever its depth.
+	wallBehind: number?,
 	-- Holds a sheet of paper between both hands.
 	holdsPaper: boolean?,
 }
@@ -87,12 +89,12 @@ local Reading: Pose = {
 	holdsPaper = true,
 }
 
--- Turned away from the camera, staring at the elevator.
+-- Uneasy: faces the room, but keeps checking the corridor over the shoulder.
 local WatchingCorridor: Pose = {
 	joints = {
-		Root = Vector3.new(0, 62, 0),
-		Waist = Vector3.new(-2, 16, 0),
-		Neck = Vector3.new(2, 34, 0),
+		Root = Vector3.new(0, 24, 0),
+		Waist = Vector3.new(-2, 8, 0),
+		Neck = Vector3.new(2, 14, 0),
 		RightShoulder = Vector3.new(6, 0, 5),
 		LeftShoulder = Vector3.new(-8, 0, -5),
 		RightElbow = Vector3.new(14, 0, 0),
@@ -102,25 +104,27 @@ local WatchingCorridor: Pose = {
 		RightKnee = Vector3.new(-3, 0, 0),
 		LeftKnee = Vector3.new(-3, 0, 0),
 	},
-	glance = Vector2.new(20, 5),
+	glance = Vector2.new(0, 4),
+	glanceTurn = 52,
 }
 
+-- Back flat against the pillar, one foot up on it, head turned to the camera.
 local Leaning: Pose = {
 	joints = {
-		Root = Vector3.new(0, 0, 10),
-		Waist = Vector3.new(0, 0, -2),
-		Neck = Vector3.new(2, 0, -6),
-		LeftShoulder = Vector3.new(4, 0, 4),
-		LeftElbow = Vector3.new(16, 0, 0),
-		RightShoulder = Vector3.new(-14, 0, 14),
-		RightElbow = Vector3.new(42, 0, 0),
-		RightHip = Vector3.new(12, 0, -10),
-		RightKnee = Vector3.new(-14, 0, 0),
-		RightAnkle = Vector3.new(0, 0, -4),
-		LeftAnkle = Vector3.new(0, 0, -10),
+		Root = Vector3.new(5, 0, 0),
+		Neck = Vector3.new(-17, -16, 0),
+		RightShoulder = Vector3.new(-14, 0, 8),
+		LeftShoulder = Vector3.new(-14, 0, -8),
+		RightElbow = Vector3.new(38, 0, -10),
+		LeftElbow = Vector3.new(38, 0, 10),
+		LeftAnkle = Vector3.new(-9, 0, 0),
+		LeftHip = Vector3.new(4, 0, -2),
+		RightHip = Vector3.new(44, 0, 0),
+		RightKnee = Vector3.new(-118, 0, 0),
+		RightAnkle = Vector3.new(-12, 0, 0),
 	},
-	glance = Vector2.new(30, 6),
-	wallOnLeft = 2,
+	glance = Vector2.new(26, 6),
+	wallBehind = 1.2,
 }
 
 -- One pose per lobby position. Anything missing stands at ease.

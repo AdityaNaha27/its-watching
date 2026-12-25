@@ -81,15 +81,14 @@ local function solveReach(
 	return elbowFrame.Rotation:Inverse() * forearmRotation * elbow.to.Rotation, wristPosition
 end
 
--- How far the body must slide to its left for the shoulder to rest on a wall.
-local function solveLean(wallDistance: number, tilt: number, joints: { [string]: Joint }, armWidth: number): number
+-- How far the body must slide backwards for its upper back to rest on a wall.
+local function solveLean(wallDistance: number, tilt: number, joints: { [string]: Joint }, torsoDepth: number): number
 	local shoulder, waist, root = joints.LeftShoulder, joints.Waist, joints.Root
 	if not shoulder or not waist or not root then
 		return 0
 	end
-	local outward = math.abs(shoulder.from.X) + armWidth / 2 + math.abs(shoulder.to.X)
 	local height = (waist.from.Y - root.to.Y) + (shoulder.from.Y - waist.to.Y)
-	return wallDistance - (outward * math.cos(tilt) + height * math.sin(tilt))
+	return wallDistance - (torsoDepth / 2 * math.cos(tilt) + height * math.sin(tilt))
 end
 
 local function createPaper(torso: BasePart): (Part, Weld)
@@ -140,7 +139,7 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 			nextGlanceAt = clock + random:NextNumber(wait.Min, wait.Max)
 			headGoal = if glancing
 				then Vector2.new(
-					random:NextNumber(0.5, 1) * pose.glance.X * (if random:NextNumber() < 0.5 then -1 else 1),
+					pose.glanceTurn or random:NextNumber(0.5, 1) * pose.glance.X * (if random:NextNumber() < 0.5 then -1 else 1),
 					random:NextNumber(-1, 0.5) * pose.glance.Y
 				)
 				else Vector2.zero
@@ -171,11 +170,10 @@ function PosePlayer.new(model: Model, startPose: Poses.Pose): PosePlayer?
 			goals[name] = rotation((pose.joints[name] or Vector3.zero) + (idle[name] or Vector3.zero))
 		end
 
-		if pose.wallOnLeft then
-			local arm = model:FindFirstChild("LeftUpperArm")
-			local tilt = math.rad(math.abs((pose.joints.Root or Vector3.zero).Z))
-			local slide = solveLean(pose.wallOnLeft, tilt, joints, if arm and arm:IsA("BasePart") then arm.Size.X else 1)
-			goals.Root = CFrame.new(-slide, 0, 0) * goals.Root
+		if pose.wallBehind then
+			local tilt = math.rad((pose.joints.Root or Vector3.zero).X)
+			local slide = solveLean(pose.wallBehind, tilt, joints, upperTorso.Size.Z)
+			goals.Root = CFrame.new(0, 0, slide) * goals.Root
 		end
 
 		local wrists: { Vector3 } = {}
