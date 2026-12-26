@@ -27,7 +27,7 @@ local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
 local LobbyInterfaceController = require(script.Parent:WaitForChild("LobbyInterfaceController"))
 
 local Ride = LobbyConfig.LiftRide
-local DOOR_TRAVEL = 2.04
+local DOOR_TRAVEL = 2.07
 local BULB_ON = Color3.fromRGB(255, 214, 150)
 -- Where the corridor begins, and where the player ends up inside the lift.
 local CORRIDOR_Z = -9

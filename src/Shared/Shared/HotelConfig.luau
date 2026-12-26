@@ -72,7 +72,7 @@ local HotelConfig = {
 		-- How long the recording of the motor lasts.
 		MotorSeconds = 5.2,
 		DoorSeconds = 1.5,
-		DoorTravel = 2.04,
+		DoorTravel = 2.07,
 		-- How long it waits for someone standing in the doorway.
 		DoorwaySeconds = 5,
 		-- The shudder while riding, in studs. Off with the head movement.
