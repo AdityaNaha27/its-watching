@@ -484,7 +484,7 @@ The main location is the Meridian Hotel.
 
 ### Ground floor and staff level
 
-- **First job (floor 7):** the team is told to check the office monitors. Camera B on floor 7 has no signal. The fuse box beside it has a blown fuse, and spares are in the locked ground floor store, whose key is at the front desk. Fitting one brings back the camera and the lights at that end. The monitors show the real corridor, with teammates as grey figures. Room 704 is open; other doors can only be knocked on.
+- **First job (floor 7):** once someone leaves the lift, the team is told to talk to the receptionist. She greets them, then asks them to check the office monitors, because the last guards reported them broken. The whole team is then told too. Camera B on floor 7 has no signal. The fuse box beside it has a blown fuse, and spares are in the locked ground floor store, whose key is at the front desk. Fitting one brings back the camera and the lights at that end. The monitors show the real corridor, with teammates as grey figures. Room 704 is open; other doors can only be knocked on.
 - **Security office:** the team's base. It is the same room they wait in before the shift, on a staff level below reception. Whoever watches the monitors is alone down there.
 - **Lift area**, then **reception** with the front desk, worn seating, tired plants and a mop and bucket.
 - **Main entrance:** large glass doors, locked from 10 pm to 6 am as a house rule. Beyond them is a dark, wet street with street lamps, a parked car and one lit window. Players can see the way out and cannot use it.
@@ -492,7 +492,7 @@ The main location is the Meridian Hotel.
 
 ### The receptionist
 
-A creepy old lady behind the front desk. She stoops, smiles, and slowly turns her head to follow whoever is nearest. She has a few set lines and no other purpose: she gives no jobs, items or help, and is never part of a puzzle. Her lines are in `Shared/Dialogue`. Nothing she hints at is ever explained.
+A creepy old lady behind the front desk. She stoops, smiles, and slowly turns her head to follow whoever is nearest. She gives the team its first job, checking the office monitors. After that she has only a few set lines: no items, no help, and no part in any puzzle. Her lines are in `Shared/Dialogue`. Nothing she hints at is ever explained.
 
 ### Quiet clues on the ground floor
 

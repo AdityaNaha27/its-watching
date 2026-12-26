@@ -180,6 +180,11 @@ function LiftService.goTo(stop: string): boolean
 	return true
 end
 
+-- True for someone standing in the lift, wherever it is.
+function LiftService.isInLift(character: Model): boolean
+	return isRiding(current, character)
+end
+
 function LiftService.getStop(): string
 	return current.stop
 end

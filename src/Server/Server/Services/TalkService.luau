@@ -14,41 +14,72 @@ local InteractionService = require(script.Parent:WaitForChild("InteractionServic
 
 local TalkService = {}
 
+type Listener = (who: string, count: number) -> ()
+
 local spoken: { [string]: number } = {}
-local busyUntil: { [string]: number } = {}
+local busy: { [string]: boolean } = {}
+local listeners: { Listener } = {}
+-- Goes up at every reset, so an old conversation knows to stop.
+local run = 0
 
-local function talk(_: Player, object: Instance)
-	local who = object:GetAttribute("Who")
-	local speaker = if type(who) == "string" then Dialogue[who] else nil
-	if not speaker or type(who) ~= "string" or os.clock() < (busyUntil[who] or 0) then
-		return
-	end
+-- Calls the listener once someone has finished speaking, with how many times
+-- they have now been talked to.
+function TalkService.onSpoken(listener: Listener)
+	table.insert(listeners, listener)
+end
 
-	local count = (spoken[who] or 0) + 1
-	spoken[who] = count
-	local line = speaker.Lines[count]
-	if not line then
-		line = speaker.Repeats[(count - #speaker.Lines - 1) % #speaker.Repeats + 1]
-	end
-	local seconds = Config.HoldSeconds + #line * Config.SecondsPerLetter
-	busyUntil[who] = os.clock() + seconds
+function TalkService.getCount(who: string): number
+	return spoken[who] or 0
+end
 
-	local from = (object :: Model):GetPivot().Position
+local function sayAloud(object: Model, name: string, line: string)
+	local from = object:GetPivot().Position
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		if character and HotelService.isInside(player) then
 			if (character:GetPivot().Position - from).Magnitude < Config.HearingDistance then
-				InteractionService.speak(player, speaker.Name, line)
+				InteractionService.speak(player, name, line)
 			end
 		end
+	end
+end
+
+-- Yields until they have finished.
+local function talk(_: Player, object: Instance)
+	local who = object:GetAttribute("Who")
+	local speaker = if type(who) == "string" then Dialogue[who] else nil
+	if not speaker or type(who) ~= "string" or busy[who] then
+		return
+	end
+	busy[who] = true
+	local this = run
+
+	local count = (spoken[who] or 0) + 1
+	spoken[who] = count
+	local entry = speaker.Lines[count]
+	if not entry then
+		entry = speaker.Repeats[(count - #speaker.Lines - 1) % #speaker.Repeats + 1]
+	end
+	local lines = if type(entry) == "table" then entry else { entry }
+	for _, line in lines do
+		sayAloud(object :: Model, speaker.Name, line)
+		task.wait(Config.HoldSeconds + #line * Config.SecondsPerLetter)
+		if run ~= this then
+			return
+		end
+	end
+	busy[who] = nil
+	for _, listener in listeners do
+		task.spawn(listener, who, count)
 	end
 end
 
 function TalkService.Init()
 	InteractionService.register("Talk", talk)
 	HotelService.onReset(function()
+		run += 1
 		table.clear(spoken)
-		table.clear(busyUntil)
+		table.clear(busy)
 	end)
 end
 

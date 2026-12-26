@@ -1,9 +1,11 @@
 --!strict
--- The first job of the night. Camera B on floor 7 is dead because a fuse has
+-- The first job of the night. The team is sent to the receptionist, who asks
+-- them to check the monitors in the office. Camera B on floor 7 is dead because a fuse has
 -- blown. The spare is in the locked store on the ground floor. Fitting it
 -- brings back the camera and the lights at that end of the corridor.
 -- The office screens follow the CameraLive attribute on the floor's CameraB.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -11,7 +13,9 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ho
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local ItemService = require(script.Parent:WaitForChild("ItemService"))
+local LiftService = require(script.Parent:WaitForChild("LiftService"))
 local LightSwitchService = require(script.Parent:WaitForChild("LightSwitchService"))
+local TalkService = require(script.Parent:WaitForChild("TalkService"))
 
 local FirstJobService = {}
 
@@ -24,7 +28,10 @@ local PILOT_ON = Color3.fromRGB(90, 220, 110)
 local LED_OFF = Color3.fromRGB(40, 18, 16)
 local LED_ON = Color3.fromRGB(220, 40, 26)
 
+local GUIDE = "Receptionist"
+
 local isFixed = false
+local isChecked = false
 -- Goes up at every reset, so an old wait knows to stop.
 local run = 0
 
@@ -56,6 +63,7 @@ end
 local function useMonitors(_, object: Instance)
 	-- Once checked, nothing on screen should cover the pictures.
 	object:RemoveTag("Interactable")
+	isChecked = true
 	if not isFixed then
 		InteractionService.announce("Camera B on floor 7 is dead. Go up and find out why")
 	end
@@ -73,16 +81,39 @@ local function useFuseBox(player: Player, object: Instance)
 	end
 end
 
+local function hasSomeoneLeftLift(): boolean
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		if character and character:GetAttribute("Placed") and not LiftService.isInLift(character) then
+			return true
+		end
+	end
+	return false
+end
+
 local function giveOrders()
 	local this = run
+	local latest = os.clock() + Config.OrdersLatest
+	while run == this and os.clock() < latest and not hasSomeoneLeftLift() do
+		task.wait(0.2)
+	end
 	task.wait(Config.OrdersDelay)
-	if run == this then
-		InteractionService.announce("Your shift has started. Check the monitors in the office, one floor below")
+	-- Someone quick may have talked to her already.
+	if run == this and TalkService.getCount(GUIDE) == 0 and not isChecked then
+		InteractionService.announce("Your shift has started. Talk to the receptionist")
+	end
+end
+
+-- For teammates too far away to hear her.
+local function onSpoken(who: string, count: number)
+	if who == GUIDE and count == 1 and not isChecked then
+		InteractionService.announce("Check the monitors in the office, one floor below")
 	end
 end
 
 local function reset()
 	run += 1
+	isChecked = false
 	setFixed(false)
 	monitors:AddTag("Interactable")
 end
@@ -95,6 +126,7 @@ function FirstJobService.Init()
 	InteractionService.register("FuseBox", useFuseBox)
 	HotelService.onReset(reset)
 	HotelService.onTeamReady(giveOrders)
+	TalkService.onSpoken(onSpoken)
 end
 
 FirstJobService.Start = reset

@@ -57,7 +57,19 @@ local ok, err = pcall(function()
 	local function watch(p) feeds[p] = nil remote:FireClient(p, "feeds") waitFor(function() return feeds[p] end, 6) return feeds[p] or {} end
 	local function all(text) return waitFor(function() for _, p in list do if not heard(p, text) then return false end end return true end, 4) end
 	waitFor(function() return isOpen(up) end, 25)
-	check("everyone is told to check the monitors", waitFor(function() return heard(a, "Check the monitors") and heard(b, "Check the monitors") and heard(c, "Check the monitors") end, 10))
+	task.wait(2.5)
+	check("no orders while everyone is still in the lift", not heard(a, "receptionist"))
+	at(a, 0, 3.1, 950)
+	check("then everyone is told to talk to the receptionist", all("Talk to the receptionist"))
+	check("nobody is sent to the monitors yet", not heard(a, "monitors in the office"))
+	local lady = hotel.GroundFloor.Receptionist
+	at(a, 20, 3.1, 989)
+	at(b, 18, 3.1, 989)
+	use(a, lady)
+	check("she greets them as before", heard(a, "They never send the same ones twice") and heard(b, "They never send the same ones twice"))
+	check("then asks about the monitors by herself", waitFor(function() return heard(a, "The last guards reported them broken") and heard(b, "The last guards reported them broken") end, 9))
+	check("someone in the lift does not hear her", not heard(c, "last guards"))
+	check("but the whole team is told", waitFor(function() return heard(c, "Check the monitors in the office") end, 10) and all("Check the monitors in the office"))
 
 	at(a, -8.4, -16.9, 992.5)
 	use(a, office.MonitorDesk)

@@ -81,8 +81,11 @@ local HotelConfig = {
 
 	-- The first job of the night: the dead camera on floor 7.
 	FirstJob = {
-		-- After the lift opens, before the team is told where to go.
-		OrdersDelay = 4,
+		-- After the first person leaves the lift, before the team is told to
+		-- talk to the receptionist.
+		OrdersDelay = 1,
+		-- They are told anyway if nobody has left the lift by then.
+		OrdersLatest = 12,
 	},
 
 	-- The screens in the office that show the real corridor.
