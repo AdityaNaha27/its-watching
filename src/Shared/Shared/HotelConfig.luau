@@ -45,6 +45,17 @@ local HotelConfig = {
 		CrouchBobScale = 0.7,
 	},
 
+	-- The white bar that shows how much running is left.
+	EnergyBar = {
+		Width = 300,
+		-- Narrower on phones, to stay clear of the buttons.
+		TouchWidth = 190,
+		Height = 8,
+		FadeSeconds = 0.35,
+		-- How bright the bar is while too out of breath to run.
+		WindedStrength = 0.4,
+	},
+
 	Sound = {
 		-- Placeholders. Wood and tile are CC0 recordings shared by Lunifaj;
 		-- carpet and breathing are from Pro Sound Effects.

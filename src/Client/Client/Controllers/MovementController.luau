@@ -18,6 +18,7 @@ local Move, View, SoundConfig = Config.Movement, Config.View, Config.Sound
 local BOB_SETTING = "HeadMovement"
 -- Seconds a tapped run survives standing still.
 local TOUCH_RUN_GRACE = 1
+local TOUCH_BUTTON_TRANSPARENCY = 0.35
 local AFTER_CAMERA = Enum.RenderPriority.Camera.Value + 1
 
 export type Stance = "Stand" | "Sprint" | "Crouch"
@@ -54,6 +55,12 @@ local nextBreathAt = 0
 
 local function isHeadMovementOn(): boolean
 	return bobAllowed and not GuiService.ReducedMotionEnabled
+end
+
+-- How much running is left, from 0 to 1, and whether the player is too out of
+-- breath to run.
+function MovementController.getEnergy(): (number, boolean)
+	return breath, isWinded
 end
 
 function MovementController.isHeadMovementOn(): boolean
@@ -222,7 +229,11 @@ local function createTouchButton(
 	button.button.Selectable = false
 	button.button.AnchorPoint = Vector2.new(1, 1)
 	button.button.Position = position
-	button.button.BackgroundTransparency = 0.35
+	-- Stays see-through; a tap would otherwise leave it solid.
+	button.button.BackgroundTransparency = TOUCH_BUTTON_TRANSPARENCY
+	button.button:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function()
+		button.button.BackgroundTransparency = TOUCH_BUTTON_TRANSPARENCY
+	end)
 	button.setText(text)
 end
 

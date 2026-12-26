@@ -68,6 +68,7 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/HotelService` | Gives each team member a body in the hotel lift, opens the doors when all are in, brings back anyone who falls, removes bodies afterwards | Tested in Studio, 4 simulated players |
 | `Client/Controllers/HotelController` | Switches one player between lobby and hotel: camera, sounds and darkness | Tested in Studio |
 | `Client/Controllers/MovementController` | Running, breath, crouching, head movement and the phone buttons | Tested in Studio on PC and phone shapes |
+| `Client/Controllers/EnergyBarController` | The white running bar. Settings in `HotelConfig.EnergyBar` | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/GuardBodyController` | Footsteps by floor material and the crouched body, for every guard | Tested in Studio |
 | `Client/Controllers/HotelMenuController` | Small menu in the hotel, and the controls shown on arrival | Tested in Studio. Controller needs a real one |
 | `Client/Controllers/LobbyAmbienceController` | Random light faults (tick, stutter, sag, fail) and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio, timing measured over four minutes |

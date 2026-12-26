@@ -510,7 +510,7 @@ The game should include:
 ### Player movement
 
 - Walking, slow and heavy.
-- Sprinting, forwards only. After about six seconds the player is out of breath and must recover. There is no bar on screen; the breathing tells them.
+- Sprinting, forwards only. After about six seconds the player is out of breath and must recover. A plain white bar shows how much running is left. It appears while running, refills by itself, and fades away when full. Heavy breathing is heard as well.
 - Crouching, which is slower and much quieter, and fits under low gaps.
 - No jumping.
 - First person only. Teammates see each other's full bodies and can walk through each other.

@@ -6,7 +6,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 
 | # | Task | Status |
 |---|---|---|
-| 2.1 | Walking: first person, running, crouching, footsteps, lift doors opening on a rough test floor | Tested with 1 to 4 simulated players, and on a phone shape. Feel to be judged by the overseer. Real controller and real players still to test |
+| 2.1 | Walking: first person, running, crouching, footsteps, lift doors opening on a rough test floor | Tested with 1 to 4 simulated players, and on a phone shape. Feel approved, white energy bar added on request. Real controller and real players still to test |
 | 2.2 | Flashlight and one interaction system | Not started |
 | 2.3 | Ground floor: rough layout, then dressing once approved | Not started |
 | 2.4 | First job: the camera on floor 7 | Not started |
