@@ -97,15 +97,15 @@ I checked the book. Nobody has been booked into 1207 since I started here.
 The towels come back wet.]],
 	},
 	Newspaper = {
-		Title = "Families leave Meridian after fatal fire",
+		Title = "Last residents leave the Meridian",
 		Found = "an old newspaper piece",
-		Text = [[The last tenants of the Meridian apartments moved out on Saturday, two weeks after fire broke out on the thirteenth floor.
+		Text = [[The last two residents of the Meridian apartments moved out on Saturday. After forty years of family homes, the building is to be renovated and opened as a hotel.
 
-Nine people were killed. Nobody has been able to say how it started.
+"You get used to the footsteps," said Mrs. Voss, 81. "It is when they stop outside your door."
 
-"We could hear the others on the stairs behind us, all the way down," said Mrs. Voss, who got her three sons out from the floor below. "When we reached the street, there was nobody behind us."
+Her neighbour, Mr. Hale, had little to say about the thirteenth floor, where they both lived. "It was quiet," he said. "It was never empty."
 
-The burned floor will be pulled down, and the building will reopen as a hotel. "The Meridian has twelve floors now," said the new owner.]],
+The new owner promised that every floor would be made as good as new. Asked how many floors that was, he said twelve.]],
 	},
 }
 
