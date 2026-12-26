@@ -86,7 +86,7 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		remote:FireServer("body", out)
 	elseif kind == "hands" then
 		local who = game:GetService("Players"):FindFirstChild((...))
-		local room = workspace.Hotel.TestFloor.Storeroom
+		local room = workspace.Hotel.GroundFloor.Storeroom
 		local out = {
 			ready = game:GetService("Players").LocalPlayer.PlayerGui.Hands.Enabled,
 			lamp = room.Lamp:FindFirstChildOfClass("PointLight").Enabled,

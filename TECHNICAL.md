@@ -71,6 +71,8 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/EnergyBarController` | The white running bar. Settings in `HotelConfig.EnergyBar` | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/GuardBodyController` | Footsteps by floor material and the crouched body, for every guard | Tested in Studio |
 | `Server/Services/InteractionService` | Receives every "use", checks reach and walls, and passes it to the right service. Also sends short messages and sounds | Tested in Studio, 3 simulated players |
+| `Server/Services/LiftService` | The hotel lift between identical cabs | Tested in Studio, 3 simulated players |
+| `Client/Controllers/LiftCabController` | The shudder while riding. Follows the head movement setting | Tested in Studio |
 | `Server/Services/DoorService` | Hinged doors and locks | Tested in Studio, 3 simulated players |
 | `Server/Services/LightSwitchService` | Wall switches and the lamps on their circuit | Tested in Studio, 3 simulated players |
 | `Server/Services/ItemService` | Pick-ups, shared by the team | Tested in Studio, 3 simulated players |
@@ -135,6 +137,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `AvatarTest` | 4 | Figures and formation on every screen |
 | `AdmissionTest` | 3 | Several teams on one server: joining, invites, blocking, chat, closing |
 | `TravelTest` | 4 | Going to a run and back, and what happens when a move fails |
+| `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
 
@@ -172,6 +175,15 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 - Keys use the Input Action System: `InputContext` objects made in `ReplicatedStorage` by each controller.
 - Footsteps depend on a part's material: Carpet or Fabric, Wood or WoodPlanks, the metals, and hard for everything else.
 - The head movement setting travels between servers with `TeleportService:SetTeleportSetting`. It is forgotten when the player closes Roblox.
+
+### The hotel map
+
+`Workspace.Hotel` holds `GroundFloor` (floor at height 0), `Office` (the staff level, 20 studs below), and one lift cab per stop.
+
+- Every cab is a copy of the same model, with `Stop` (its name) and `Display` (what the floor sign shows). It needs `DoorLeft`, `DoorRight`, `Space`, `Spots`, `Bulb`, a `Panel` and a `CallButton`. The last two have a `Target`, the stop they lead to.
+- To add a floor, copy a cab, move it, and change those attributes. Players are moved between cabs while the doors are shut, so floors can be anywhere on the map. Floor 13 will use this.
+- The panel offers only one other stop. It needs a way to choose once there are three.
+- `Office` is a copy of `Workspace.Lobby`. A change to one does not change the other.
 
 ### Adding something players can use
 

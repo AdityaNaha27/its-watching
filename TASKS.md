@@ -8,7 +8,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 |---|---|---|
 | 2.1 | Walking: first person, running, crouching, footsteps, lift doors opening on a rough test floor | Tested with 1 to 4 simulated players, and on a phone shape. Feel approved, white energy bar added on request. Real controller and real players still to test |
 | 2.2 | Flashlight and one interaction system: doors, locks, switches, pick-ups | Tested with 1 to 3 simulated players, and on a phone shape. Approved. Finds are announced to the whole team. Real controller and real players still to test |
-| 2.3 | Ground floor: rough layout, then dressing once approved | Not started |
+| 2.3 | Ground floor, staff level and working lift: rough layout, then dressing once approved | Rough layout tested with 1 to 4 simulated players. Waiting for the overseer to walk it before dressing |
 | 2.4 | First job: the camera on floor 7 | Not started |
 | 2.5 | Documents and shared journal | Not started |
 | 2.6 | First wrong things, and the developer menu | Not started |
@@ -42,7 +42,6 @@ None.
 
 - Teleports, messages between servers, and saved block lists cannot run in Studio. They need the live game.
 - Someone who drops out of a run and rejoins the game lands in a new lobby. A way back into the run belongs in Milestone 2.
-- `Workspace.Hotel.TestFloor` is a rough test area. Task 2.3 replaces it.
 - Voice chat is switched off in the place until it can be limited to the team.
 
 

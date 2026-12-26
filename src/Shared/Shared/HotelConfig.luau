@@ -7,8 +7,6 @@ local HotelConfig = {
 		MaxWaitSeconds = 15,
 		-- A breath in the closed lift before they open.
 		PauseSeconds = 1.6,
-		DoorSeconds = 1.6,
-		DoorTravel = 2.04,
 		RespawnSeconds = 4,
 	},
 
@@ -67,6 +65,16 @@ local HotelConfig = {
 		AnnounceSeconds = 6,
 	},
 
+	Lift = {
+		RideSeconds = 5,
+		DoorSeconds = 1.5,
+		DoorTravel = 2.04,
+		-- How long it waits for someone standing in the doorway.
+		DoorwaySeconds = 5,
+		-- The shudder while riding, in studs. Off with the head movement.
+		Shake = 0.05,
+	},
+
 	Door = {
 		OpenDegrees = 95,
 		Seconds = 1,
@@ -113,6 +121,9 @@ local HotelConfig = {
 			DoorClose = { Id = 9114829600, Start = 0.68, Stop = 1.4, Volume = 1 },
 			Locked = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 1.2 },
 			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },
+			LiftDoors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 0.45 },
+			LiftMotor = { Id = 9114533605, Start = 0.95, Stop = 6.2, Volume = 0.9 },
+			LiftClunk = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.35 },
 			-- Heard by the whole team at any distance. Very quiet recording.
 			Found = { Id = 9116174434, Start = 0.12, Stop = 0.81, Volume = 6 },
 		},

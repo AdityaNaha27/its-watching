@@ -482,6 +482,12 @@ The main location is the Meridian Hotel.
 - Hotel rooms.
 - Restricted research area.
 
+### Ground floor and staff level
+
+- **Security office:** the team's base. It is the same room they wait in before the shift, on a staff level below reception. Whoever watches the monitors is alone down there.
+- **Lift area**, then **reception** with the front desk, seating and the locked main entrance.
+- **Back corridor:** staff room, electrical room, storeroom and the stairs down to the office. It loops, so there is always a second way round. A low gap joins the staff room and the electrical room.
+
 ### Floor 13
 
 Floor 13 should contain several distinct areas:
@@ -621,6 +627,8 @@ Tasks include:
 Only subtle signs of the Observer should appear.
 
 ### Act 2 — Floor 13
+
+**How they get there** (approved direction, may be tweaked): early on the lift is normal and trusted. The floor display flickers to 13, and the monitors show an unknown corridor. The last job brings everyone back together, and the lift will not leave without the whole team. They press for the office at the bottom of the building, and it climbs past 12 instead. The doors open on Floor 13 and the lift goes dead. Restoring it is Act 3.
 
 Players discover the impossible floor.
 

@@ -1,13 +1,11 @@
 --!strict
 -- Puts a team that has started its run into the hotel, and takes it out again.
--- Everyone arrives inside the closed lift. The doors open once the whole team
--- is there.
+-- Everyone arrives inside the closed lift. LiftService opens it once the whole
+-- team is there.
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
-local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig"))
 local SessionService = require(script.Parent:WaitForChild("SessionService"))
@@ -20,9 +18,8 @@ local STANCES_PER_SECOND = 12
 
 local HotelService = {}
 
-local lift: Instance
-local doors: { { part: BasePart, closed: CFrame, side: number } } = {}
-local doorsOpen = false
+local spots: Instance
+local hasOpened = false
 -- Which team the doors are waiting for, so an old wait knows to stop.
 local arrival = 0
 -- Players in the hotel, or on their way into it.
@@ -35,6 +32,7 @@ local function isOnRun(player: Player): boolean
 end
 
 local resetListeners: { () -> () } = {}
+local readyListeners: { () -> () } = {}
 
 -- Calls the listener when the last player has left, to put things back.
 function HotelService.onReset(listener: () -> ())
@@ -45,17 +43,14 @@ function HotelService.isInside(player: Player): boolean
 	return inside[player] == true
 end
 
-local function setDoors(open: boolean, seconds: number)
-	doorsOpen = open
-	for _, door in doors do
-		local goal = door.closed + Vector3.new(if open then door.side * Config.Arrival.DoorTravel else 0, 0, 0)
-		if seconds == 0 then
-			door.part.CFrame = goal
-		else
-			local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			TweenService:Create(door.part, info, { CFrame = goal }):Play()
-		end
-	end
+-- Calls the listener once the whole team is standing in the lift.
+function HotelService.onTeamReady(listener: () -> ())
+	table.insert(readyListeners, listener)
+end
+
+-- Where people appear: a folder of parts named Spot1 to Spot5.
+function HotelService.setSpots(folder: Instance)
+	spots = folder
 end
 
 -- Every guard has the same height and build, so doorways, hiding places and
@@ -123,7 +118,7 @@ local function spawnPlayer(player: Player)
 
 	local team = SessionService.getTeam(player) :: Team
 	local index = table.find(SessionService.getPlayers(team), player) or 1
-	local spot = (lift :: any).Spots[`Spot{index}`] :: BasePart
+	local spot = (spots :: any)[`Spot{index}`] :: BasePart
 	local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
 	local root = character:WaitForChild("HumanoidRootPart") :: BasePart
 	character:PivotTo(spot.CFrame * CFrame.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.1, 0))
@@ -155,8 +150,11 @@ local function openWhenReady(team: Team)
 		task.wait(0.2)
 	end
 	task.wait(Config.Arrival.PauseSeconds)
-	if arrival == this and team.phase == "InRun" and not doorsOpen then
-		setDoors(true, Config.Arrival.DoorSeconds)
+	if arrival == this and team.phase == "InRun" and not hasOpened then
+		hasOpened = true
+		for _, listener in readyListeners do
+			task.spawn(listener)
+		end
 	end
 end
 
@@ -181,7 +179,7 @@ local function onTeamChanged(team: Team)
 			end
 		end
 		if isFirst and #team.members > 0 then
-			setDoors(false, 0)
+			hasOpened = false
 			task.spawn(openWhenReady, team)
 		end
 	end
@@ -195,7 +193,6 @@ local function onTeamChanged(team: Team)
 	end
 	if next(inside) == nil then
 		arrival += 1
-		setDoors(false, 0)
 		if isUsed then
 			isUsed = false
 			for _, listener in resetListeners do
@@ -227,16 +224,6 @@ function HotelService.Init()
 	stanceEvent.Name = "StanceEvent"
 	stanceEvent.Parent = ReplicatedStorage
 	stanceEvent.OnServerEvent:Connect(onStance)
-
-	lift = Workspace:WaitForChild("Hotel"):WaitForChild("Lift")
-	for name, side in { DoorLeft = -1, DoorRight = 1 } do
-		local part = lift:WaitForChild(name) :: BasePart
-		table.insert(doors, { part = part, closed = part.CFrame, side = side })
-	end
-	local bulb = lift:WaitForChild("Bulb") :: BasePart
-	bulb.Material = Enum.Material.Neon
-	bulb.Color = Color3.fromRGB(255, 214, 150);
-	(bulb:WaitForChild("Light") :: PointLight).Enabled = true
 
 	SessionService.onChanged(onTeamChanged)
 	Players.PlayerRemoving:Connect(function(player)

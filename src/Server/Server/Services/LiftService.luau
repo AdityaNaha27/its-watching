@@ -1,0 +1,239 @@
+--!strict
+-- The hotel lift. Each floor it serves has its own copy of the cab, all
+-- identical. When the doors shut, everyone inside is moved to the same spot in
+-- the next cab, so nobody can tell. Only one cab is ever in use.
+-- Cabs are models in Workspace.Hotel with a "Stop" attribute.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Lift
+local HotelService = require(script.Parent:WaitForChild("HotelService"))
+local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+
+type Cab = {
+	stop: string,
+	model: Model,
+	doors: { { part: BasePart, closed: CFrame, side: number, slide: Tween? } },
+	-- The space inside, used to find who is riding.
+	space: BasePart,
+	displays: { TextLabel },
+}
+
+local LiftService = {}
+
+local FIRST_STOP = "Reception"
+
+local cabs: { [string]: Cab } = {}
+local current: Cab
+local isBusy = false
+-- Goes up at every reset, so an old ride knows to stop.
+local run = 0
+
+local function setDoors(cab: Cab, open: boolean, seconds: number)
+	for _, door in cab.doors do
+		-- A door still sliding would carry on over the top of this.
+		if door.slide then
+			door.slide:Cancel()
+			door.slide = nil
+		end
+		local goal = door.closed + Vector3.new(if open then door.side * Config.DoorTravel else 0, 0, 0)
+		if seconds == 0 then
+			door.part.CFrame = goal
+		else
+			local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+			local slide = TweenService:Create(door.part, info, { CFrame = goal })
+			door.slide = slide
+			slide:Play()
+		end
+	end
+	if seconds > 0 then
+		InteractionService.playSound("LiftDoors", cab.space)
+	end
+end
+
+local function getBodies(): { Instance }
+	local bodies: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(bodies, player.Character)
+		end
+	end
+	return bodies
+end
+
+local function isDoorwayBlocked(cab: Cab): boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = getBodies()
+	local middle = cab.doors[1].closed.Position:Lerp(cab.doors[2].closed.Position, 0.5)
+	return #Workspace:GetPartBoundsInBox(CFrame.new(middle), Vector3.new(4.2, 7, 0.4), params) > 0
+end
+
+local function isRiding(cab: Cab, character: Model): boolean
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return false
+	end
+	local offset = cab.space.CFrame:PointToObjectSpace(root.Position)
+	local half = cab.space.Size / 2
+	return math.abs(offset.X) <= half.X and math.abs(offset.Y) <= half.Y and math.abs(offset.Z) <= half.Z
+end
+
+local function show(text: string)
+	for _, cab in cabs do
+		for _, display in cab.displays do
+			display.Text = text
+		end
+	end
+end
+
+-- Moves the lift, with whoever is inside. Yields. Returns false if someone
+-- kept standing in the doorway.
+function LiftService.goTo(stop: string): boolean
+	local target = cabs[stop]
+	if not target or isBusy or target == current then
+		return false
+	end
+	isBusy = true
+	local this = run
+	local from = current
+
+	local patience = os.clock() + Config.DoorwaySeconds
+	while isDoorwayBlocked(from) do
+		if os.clock() > patience or run ~= this then
+			isBusy = false
+			return false
+		end
+		task.wait(0.1)
+	end
+
+	setDoors(from, false, Config.DoorSeconds)
+	task.wait(Config.DoorSeconds + 0.3)
+	if run ~= this then
+		return false
+	end
+	-- Someone stepped in at the last moment, so let them out again.
+	if isDoorwayBlocked(from) then
+		setDoors(from, true, Config.DoorSeconds)
+		task.wait(Config.DoorSeconds)
+		isBusy = false
+		return false
+	end
+
+	local shift = target.space.Position - from.space.Position
+	for _, body in getBodies() do
+		local character = body :: Model
+		if isRiding(from, character) then
+			character:PivotTo(character:GetPivot() + shift)
+		end
+	end
+	current = target
+	HotelService.setSpots(target.model:FindFirstChild("Spots") :: Instance)
+
+	target.model:SetAttribute("Moving", true)
+	InteractionService.playSound("LiftMotor", target.space)
+	task.wait(Config.RideSeconds * 0.6)
+	if run ~= this then
+		return false
+	end
+	show(target.model:GetAttribute("Display") :: string)
+	task.wait(Config.RideSeconds * 0.4)
+	target.model:SetAttribute("Moving", nil)
+	if run ~= this then
+		return false
+	end
+	InteractionService.playSound("LiftClunk", target.space)
+	task.wait(0.5)
+	if run ~= this then
+		return false
+	end
+	setDoors(target, true, Config.DoorSeconds)
+	task.wait(Config.DoorSeconds)
+	if run == this then
+		isBusy = false
+	end
+	return true
+end
+
+function LiftService.getStop(): string
+	return current.stop
+end
+
+local function reset()
+	run += 1
+	isBusy = false
+	current = cabs[FIRST_STOP]
+	for _, cab in cabs do
+		setDoors(cab, false, 0)
+		cab.model:SetAttribute("Moving", nil)
+	end
+	show(current.model:GetAttribute("Display") :: string)
+	HotelService.setSpots(current.model:FindFirstChild("Spots") :: Instance)
+end
+
+local function openForArrival()
+	isBusy = true
+	local this = run
+	setDoors(current, true, Config.DoorSeconds)
+	task.wait(Config.DoorSeconds)
+	if run == this then
+		isBusy = false
+	end
+end
+
+local function addCab(model: Model, stop: string)
+	local cab: Cab = {
+		stop = stop,
+		model = model,
+		doors = {},
+		space = model:WaitForChild("Space") :: BasePart,
+		displays = {},
+	}
+	for _, item in model:GetDescendants() do
+		if item.Name == "FloorText" and item:IsA("TextLabel") then
+			table.insert(cab.displays, item)
+		end
+	end
+	for name, side in { DoorLeft = -1, DoorRight = 1 } do
+		local part = model:WaitForChild(name) :: BasePart
+		table.insert(cab.doors, { part = part, closed = part.CFrame, side = side, slide = nil })
+	end
+	local bulb = model:WaitForChild("Bulb") :: BasePart
+	bulb.Material = Enum.Material.Neon
+	bulb.Color = Color3.fromRGB(255, 214, 150);
+	(bulb:WaitForChild("Light") :: PointLight).Enabled = true
+	cabs[stop] = cab
+end
+
+function LiftService.Init()
+	for _, model in Workspace:WaitForChild("Hotel"):GetChildren() do
+		local stop = model:GetAttribute("Stop")
+		if model:IsA("Model") and type(stop) == "string" then
+			addCab(model, stop)
+		end
+	end
+	HotelService.onReset(reset)
+	HotelService.onTeamReady(openForArrival)
+	-- The panel inside, and the call button outside. Both name the stop they
+	-- lead to in a Target attribute.
+	InteractionService.register("Lift", function(player, object)
+		local target = object:GetAttribute("Target")
+		if type(target) ~= "string" then
+			return
+		end
+		InteractionService.playSound("Switch", if object:IsA("Model") then object.PrimaryPart :: BasePart else object :: BasePart)
+		if target == current.stop then
+			InteractionService.say(player, if isBusy then "It's coming" else "The lift is here")
+		elseif isBusy then
+			InteractionService.say(player, "The lift is moving")
+		else
+			LiftService.goTo(target)
+		end
+	end)
+	reset()
+end
+
+return LiftService
