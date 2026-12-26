@@ -73,7 +73,7 @@ local ok, err = pcall(function()
 
 	at(a, -8.4, -16.9, 992.5)
 	use(a, office.MonitorDesk)
-	check("everyone hears that camera B is dead", all("Camera B on floor 7 is dead"))
+	check("everyone hears that camera B is dead", all("Take the lift up to the 7th floor"))
 	check("the prompt leaves the screens", not office.MonitorDesk:HasTag("Interactable"))
 	waitFor(function() local f = watch(a) return f.Monitor2 and f.Monitor2.parts > 100 end, 15)
 	local f = watch(a)

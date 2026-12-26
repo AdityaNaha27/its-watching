@@ -18,7 +18,7 @@ local Dialogue: { [string]: Speaker } = {
 			-- The second half gives the first job.
 			{
 				"Good evening, dears. You'll be the new guards. They never send the same ones twice.",
-				"Do check the monitors in the office, one floor down. The last guards reported them broken. Then they stopped reporting.",
+				"Do check the monitors in the office, one floor down. The last guards reported them broken.",
 			},
 			"The doors stay locked until six. Nobody goes out, and nobody comes in. House rule.",
 			"Breakfast is at seven. The last guards never came down for it.",

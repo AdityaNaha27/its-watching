@@ -65,7 +65,7 @@ local function useMonitors(_, object: Instance)
 	object:RemoveTag("Interactable")
 	isChecked = true
 	if not isFixed then
-		InteractionService.announce("Camera B on floor 7 is dead. Go up and find out why")
+		InteractionService.announce("Camera B has no signal. Take the lift up to the 7th floor and find out why")
 	end
 end
 
