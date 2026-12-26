@@ -54,6 +54,17 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			end
 		end
 		remote:FireServer("feeds", out)
+	elseif kind == "journal" then
+		local gui = game:GetService("Players").LocalPlayer.PlayerGui.Journal
+		local lines = {}
+		for _, item in gui.Page.Content:GetChildren() do
+			if item:IsA("TextLabel") then table.insert(lines, item.Text) elseif item:IsA("TextButton") then table.insert(lines, item.Label.Text) end
+		end
+		local Journal = require(script.Parent.Controllers.JournalController)
+		remote:FireServer("journal", {
+			open = gui.Page.Visible, title = gui.Page.Title.Text, text = table.concat(lines, "|"), state = Journal.getState(),
+			busy = require(script.Parent.Interface).hasActiveWindow(),
+		})
 	elseif kind == "inviteSend" then
 		ReplicatedStorage.InviteEvent:FireServer(...)
 	elseif kind == "notice" then

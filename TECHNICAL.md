@@ -79,6 +79,9 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/ReceptionistController` | Her pose, breathing and slowly turning head. Settings in `HotelConfig.Receptionist` | Tested in Studio |
 | `Server/Services/LiftService` | The hotel lift between identical cabs | Tested in Studio, 3 simulated players |
 | `Server/Services/FirstJobService` | The dead camera on floor 7: sends the team to the receptionist, then the monitors, fuse box, far lamps. The screens follow `CameraLive` on `Floor7.Cameras.CameraB` | Tested in Studio, 3 simulated players |
+| `Shared/Documents` | The words on every paper. Leave an empty line between paragraphs | Tested on PC and phone shapes |
+| `Server/Services/JournalService` | The team's journal: current job, items, papers. Papers are objects of kind `Paper` with a `Paper` attribute from `Documents` | Tested in Studio, 3 simulated players |
+| `Client/Controllers/JournalController` | The page being read, and the journal window. J, D-pad down, or a button on phones | Tested in Studio. Controller not tested |
 | `Client/LiveFeed` | Shows a real floor on a screen: copies it once with its lamps painted on, then moves grey copies of the people in it | Tested in Studio, 3 simulated players |
 | `Client/Controllers/OfficeMonitorController` | The six office screens. Runs only for players in the office. Settings in `HotelConfig.Monitors` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/LiftCabController` | The shudder while riding. Follows the head movement setting | Tested in Studio |
@@ -146,6 +149,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `AvatarTest` | 4 | Figures and formation on every screen |
 | `AdmissionTest` | 3 | Several teams on one server: joining, invites, blocking, chat, closing |
 | `TravelTest` | 4 | Going to a run and back, and what happens when a move fails |
+| `JournalTest` | 3 | Reading, sharing, the job at every step, reaching all six papers, emptying |
 | `FirstJobTest` | 3 | The whole first job, and what the watcher sees |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |

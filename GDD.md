@@ -581,6 +581,8 @@ Items may include:
 
 ### Journal
 
+**Built so far:** one journal shared by the team, with the current job, the key items and who found them, and every paper found. It empties after each shift. Reading does not pause the game. Papers are optional: they tell the story and are never needed to finish a job. The first six are in the office, front desk, storeroom, room 704, staff room and electrical room. None of them gives a date for the fire or explains Floor 13.
+
 Create a journal that records:
 
 - Collected documents.

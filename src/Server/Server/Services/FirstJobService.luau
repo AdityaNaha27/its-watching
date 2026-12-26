@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).FirstJob
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local ItemService = require(script.Parent:WaitForChild("ItemService"))
 local LiftService = require(script.Parent:WaitForChild("LiftService"))
 local LightSwitchService = require(script.Parent:WaitForChild("LightSwitchService"))
@@ -34,11 +35,32 @@ local STOP = "Floor7"
 
 local isFixed = false
 local isChecked = false
+local isGreeted = false
+local isBoxSeen = false
 -- Goes up at every reset, so an old wait knows to stop.
 local run = 0
 
 local floor: Instance
 local monitors: Instance
+
+-- Keeps the journal on the step the team has reached.
+local function updateJob()
+	local job
+	if isFixed then
+		job = "Camera B is working again. Keep an eye on the monitors."
+	elseif isChecked and ItemService.has(FUSE) then
+		job = "Take the spare fuse up to floor 7 and fit it in the fuse box at the far end of the corridor."
+	elseif isBoxSeen then
+		job = "A fuse has blown on floor 7. Find a spare in the ground floor storeroom. It is locked, and the key is kept at the front desk."
+	elseif isChecked then
+		job = "Camera B on floor 7 has no signal. Take the lift up to floor 7 and find out why."
+	elseif isGreeted then
+		job = "Check the monitors in the office. It is one floor below reception."
+	else
+		job = "Talk to the receptionist at the front desk."
+	end
+	JournalService.setJob(job)
+end
 
 local function setFixed(fixed: boolean)
 	isFixed = fixed
@@ -67,6 +89,7 @@ local function useMonitors(_, object: Instance)
 	object:RemoveTag("Interactable")
 	isChecked = true
 	LiftService.setLocked(STOP, false)
+	updateJob()
 	if not isFixed then
 		InteractionService.announce("Camera B has no signal. Take the lift up to the 7th floor and find out why")
 	end
@@ -77,8 +100,13 @@ local function useFuseBox(player: Player, object: Instance)
 		InteractionService.say(player, "All three fuses are good")
 	elseif ItemService.has(FUSE) then
 		setFixed(true)
+		updateJob()
 		InteractionService.playSound("FuseFit", (object :: Model).PrimaryPart :: BasePart)
 		InteractionService.announce(`{player.DisplayName} fitted the fuse. Camera B is working again`)
+	elseif not isBoxSeen then
+		isBoxSeen = true
+		updateJob()
+		InteractionService.announce("One fuse has blown. Spares are in the ground floor store")
 	else
 		InteractionService.say(player, "One fuse has blown. Spares are in the ground floor store")
 	end
@@ -109,6 +137,10 @@ end
 
 -- For teammates too far away to hear her.
 local function onSpoken(who: string, count: number)
+	if who == GUIDE then
+		isGreeted = true
+		updateJob()
+	end
 	if who == GUIDE and count == 1 and not isChecked then
 		InteractionService.announce("Check the monitors in the office, one floor below")
 	end
@@ -117,6 +149,8 @@ end
 local function reset()
 	run += 1
 	isChecked = false
+	isGreeted = false
+	isBoxSeen = false
 	LiftService.setLocked(STOP, true)
 	setFixed(false)
 	monitors:AddTag("Interactable")
@@ -129,7 +163,9 @@ function FirstJobService.Init()
 	InteractionService.register("Monitors", useMonitors)
 	InteractionService.register("FuseBox", useFuseBox)
 	HotelService.onReset(reset)
+	HotelService.onTeamReady(updateJob)
 	HotelService.onTeamReady(giveOrders)
+	ItemService.onFound(updateJob)
 	TalkService.onSpoken(onSpoken)
 end
 

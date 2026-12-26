@@ -39,7 +39,8 @@ local function draw()
 end
 
 local function setOpen(open: boolean)
-	if isOpen == open then
+	-- One window at a time.
+	if isOpen == open or (open and Interface.hasActiveWindow()) then
 		return
 	end
 	isOpen = open
@@ -63,9 +64,9 @@ local function describeControls(): string
 	if input == Enum.PreferredInput.Touch then
 		return "RUN and CROUCH to move, LIGHT for your flashlight"
 	elseif input == Enum.PreferredInput.Gamepad then
-		return "LT to run. B to crouch. Y for your flashlight. D-pad up for the menu"
+		return "LT to run. B to crouch. Y for your flashlight. D-pad down for the journal, up for the menu"
 	end
-	return "Shift to run. C to crouch. F for your flashlight. P for the menu"
+	return "Shift to run. C to crouch. F for your flashlight. J for the journal. P for the menu"
 end
 
 local function showHint()
@@ -108,7 +109,7 @@ local function create()
 	hint = Interface.createText("Hint", 24, Theme.Bone, screen)
 	hint.AnchorPoint = Vector2.new(0.5, 1)
 	hint.Position = UDim2.new(0.5, 0, 0.86, 0)
-	hint.Size = UDim2.fromOffset(900, 40)
+	hint.Size = UDim2.fromOffset(1300, 40)
 	hint.TextXAlignment = Enum.TextXAlignment.Center
 	hint.TextTransparency = 1
 	hint.TextStrokeTransparency = 1
