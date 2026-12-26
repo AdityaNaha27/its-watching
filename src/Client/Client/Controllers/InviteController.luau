@@ -316,8 +316,8 @@ local listeners: { [string]: (...any) -> () } = {
 		InviteController.close()
 		showNextInvite()
 	end,
-	Failed = function(text)
-		window:showSlip("No answer", text)
+	Failed = function(title, text)
+		window:showSlip(title, text)
 		task.wait(3)
 		table.remove(incoming, 1)
 		showNextInvite()

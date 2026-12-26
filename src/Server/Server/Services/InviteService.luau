@@ -8,7 +8,7 @@
 --                Block (userId), SetMuted (boolean)
 --              server -> client: (action, ...)
 --                List (table), Sent (userId), Refused (userId, reason),
---                Incoming (invite), Arrived, Failed (text)
+--                Incoming (invite), Arrived, Failed (title, text)
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -290,20 +290,21 @@ local handlers: { [string]: (Player, any) -> () } = {
 		local item = takeWaiting(player, id)
 		local team = SessionService.getTeam(player)
 		if not item or not team or team.phase ~= "Lobby" then
-			inviteEvent:FireClient(player, "Failed", "That invite has gone cold")
+			inviteEvent:FireClient(player, "Failed", "Too late", "That invite has gone cold")
 			return
 		end
 		if item.localTeam then
 			local reason = AdmissionService.join(player, item.localTeam)
 			if reason then
-				inviteEvent:FireClient(player, "Failed", reason)
+				local title = if reason == LobbyConfig.Messages.Rejected then "Turned away" else "Too late"
+				inviteEvent:FireClient(player, "Failed", title, reason)
 			else
 				inviteEvent:FireClient(player, "Arrived")
 			end
 			return
 		end
 		TeleportGateway.send(player, item.destination, item.data, function()
-			inviteEvent:FireClient(player, "Failed", "Nobody answered. That lobby may be gone")
+			inviteEvent:FireClient(player, "Failed", "No answer", "That lobby may be gone")
 		end)
 	end,
 	Ignore = function(player, id)
