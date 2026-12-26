@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -15,6 +16,7 @@ local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
 local TouchControls = require(script.Parent.Parent:WaitForChild("TouchControls"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
+local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
 
 local TAG = "Interactable"
 -- Small things are hard to point at exactly.
@@ -34,6 +36,9 @@ local prompt: TextLabel
 local tapButton: Interface.PaperButton
 local message: TextLabel
 local messageCount = 0
+local announcement: TextLabel
+local waiting: { string } = {}
+local isAnnouncing = false
 
 local target: Instance? = nil
 local shownText = ""
@@ -107,6 +112,33 @@ local function say(text: string)
 	end)
 end
 
+-- One after another, so two finds at once are both read.
+local function announce(text: string)
+	table.insert(waiting, text)
+	if isAnnouncing then
+		return
+	end
+	isAnnouncing = true
+	while #waiting > 0 do
+		-- Someone still arriving sees it once the screen clears.
+		while #waiting > 0 and not HotelController.isInside() do
+			task.wait(0.2)
+		end
+		local nextText = table.remove(waiting, 1)
+		if not nextText then
+			break
+		end
+		announcement.Text = nextText
+		HotelSounds.play("Found", SoundService)
+		TweenService:Create(announcement, TweenInfo.new(0.4), { TextTransparency = 0 }):Play()
+		task.wait(Config.Interaction.AnnounceSeconds)
+		local fade = TweenService:Create(announcement, TweenInfo.new(0.8), { TextTransparency = 1 })
+		fade:Play()
+		fade.Completed:Wait()
+	end
+	isAnnouncing = false
+end
+
 local function drawPrompt()
 	local word = if target then target:GetAttribute("Prompt") else nil
 	local input = UserInputService.PreferredInput
@@ -175,11 +207,15 @@ local function create()
 	end
 	prompt = createLine("Prompt", 0.56)
 	message = createLine("Message", 0.7)
-	local messageEdge = message:FindFirstChildOfClass("UIStroke") :: UIStroke
-	message:GetPropertyChangedSignal("TextTransparency"):Connect(function()
-		messageEdge.Transparency = 0.1 + 0.9 * message.TextTransparency
-	end)
-	message.TextTransparency = 1
+	announcement = createLine("Announcement", 0.17)
+	announcement.TextSize = 32
+	for _, label in { message, announcement } do
+		local edge = label:FindFirstChildOfClass("UIStroke") :: UIStroke
+		label:GetPropertyChangedSignal("TextTransparency"):Connect(function()
+			edge.Transparency = 0.1 + 0.9 * label.TextTransparency
+		end)
+		label.TextTransparency = 1
+	end
 
 	tapButton = Interface.createButton("UseButton", UDim2.fromOffset(150, 56), 22, screen, use)
 	tapButton.button.AnchorPoint = Vector2.new(0.5, 0)
@@ -219,8 +255,18 @@ function HandsController.Start()
 	interactionEvent.OnClientEvent:Connect(function(action: string, value: string, at: BasePart?)
 		if action == "Say" then
 			say(value)
+		elseif action == "Announce" then
+			announce(value)
 		elseif action == "Sound" and at then
 			HotelSounds.play(value, at)
+		end
+	end)
+
+	-- A run that has ended takes its news with it.
+	LobbyController.onChanged(function(snapshot)
+		if snapshot.phase == "Lobby" then
+			table.clear(waiting)
+			announcement.TextTransparency = 1
 		end
 	end)
 

@@ -23,14 +23,8 @@ local function pickUp(player: Player, object: Instance)
 	end
 	held[item] = true
 	homes[object] = parent
-	local part = if object:IsA("Model") then object.PrimaryPart else nil
-	if part then
-		-- The key is about to disappear, so the sound comes from the player.
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		InteractionService.playSound("PickUp", if root and root:IsA("BasePart") then root else part)
-	end
 	object.Parent = nil
-	InteractionService.sayToAll(`{player.DisplayName} found the {object:GetAttribute("Label") or "item"}`)
+	InteractionService.announce(`{player.DisplayName} found the {object:GetAttribute("Label") or "item"}`)
 end
 
 function ItemService.Init()

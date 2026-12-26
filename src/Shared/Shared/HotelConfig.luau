@@ -63,6 +63,8 @@ local HotelConfig = {
 		ServerSlack = 2.5,
 		CooldownSeconds = 0.25,
 		MessageSeconds = 3.5,
+		-- For finds the whole team must know about.
+		AnnounceSeconds = 6,
 	},
 
 	Door = {
@@ -111,8 +113,8 @@ local HotelConfig = {
 			DoorClose = { Id = 9114829600, Start = 0.68, Stop = 1.4, Volume = 1 },
 			Locked = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 1.2 },
 			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },
-			-- Very quiet recording.
-			PickUp = { Id = 9116174434, Start = 0.12, Stop = 0.81, Volume = 6 },
+			-- Heard by the whole team at any distance. Very quiet recording.
+			Found = { Id = 9116174434, Start = 0.12, Stop = 0.81, Volume = 6 },
 		},
 	},
 }

@@ -19,6 +19,7 @@ function HotelSounds.getIds(): { number }
 	return ids
 end
 
+-- With SoundService as the parent, the sound has no place and no distance.
 function HotelSounds.play(name: string, parent: Instance)
 	local effect = effects[name]
 	if not effect then

@@ -530,6 +530,7 @@ In the game now:
 - Everyone sees the same doors, lights and items.
 - Doors swing away from whoever opens them, and never trap anyone.
 - Items belong to the whole team, so one person cannot leave with the only key.
+- **Rule:** whenever anyone finds an item a puzzle needs, the whole team is told who found what, on screen and with a sound, wherever they are.
 - Each guard has a flashlight, off at the start. There are no batteries for now. Teammates see the beam move with their head.
 
 

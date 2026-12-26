@@ -92,6 +92,7 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			lamp = room.Lamp:FindFirstChildOfClass("PointLight").Enabled,
 			leaf = room.Door.Leaf.Position.X,
 			lit = false,
+			news = (function() local l = game:GetService("Players").LocalPlayer.PlayerGui.Hands.Announcement return if l.TextTransparency < 0.5 then l.Text else "" end)(),
 		}
 		local hand = who and who.Character and who.Character:FindFirstChild("RightHand")
 		if hand then
@@ -122,6 +123,6 @@ workspace.DescendantAdded:Connect(function(d)
 		if body then _G.stepsHeard[body.Name] = (_G.stepsHeard[body.Name] or 0) + 1 end
 	end
 end)
-ReplicatedStorage:WaitForChild("InteractionEvent").OnClientEvent:Connect(function(action, text) if action == "Say" then remote:FireServer("said", text) end end)
+ReplicatedStorage:WaitForChild("InteractionEvent").OnClientEvent:Connect(function(action, text) if action == "Say" or action == "Announce" then remote:FireServer("said", text) end end)
 report()
 remote:FireServer("hello")

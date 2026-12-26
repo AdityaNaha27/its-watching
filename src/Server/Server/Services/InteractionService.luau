@@ -49,6 +49,16 @@ function InteractionService.sayToAll(text: string)
 	end
 end
 
+-- Tells the whole team, wherever they are, about something that matters. It
+-- has its own place on screen, and nothing can replace it before it is read.
+function InteractionService.announce(text: string)
+	for _, player in Players:GetPlayers() do
+		if HotelService.isInside(player) then
+			event:FireClient(player, "Announce", text)
+		end
+	end
+end
+
 -- Plays a sound from HotelConfig.Sound.Effects where everyone nearby hears it.
 function InteractionService.playSound(name: string, at: BasePart)
 	event:FireAllClients("Sound", name, at)

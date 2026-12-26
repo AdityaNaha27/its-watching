@@ -179,7 +179,7 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 2. Set its `Kind` attribute:
    - `Door`: needs a part called `Leaf`, and the model's pivot on the hinge. Optional `Locked` names the item that opens it, and `Label` names the room.
    - `Switch`: needs a `Circuit`, and parts called `Plate` and `Lever`. `StartsOn` is optional. Lamps on that circuit carry the `Lamp` tag and the same `Circuit`.
-   - `Item`: needs an `Item` name, a `Label`, and a primary part.
+   - `Item`: needs an `Item` name and a `Label`. Every find is announced to the whole team by `InteractionService.announce`. Use the same for any other puzzle find.
 3. For a new kind, call `InteractionService.register` from a new service. Use `HotelService.onReset` to put things back when a run ends.
 
 ## Decisions
