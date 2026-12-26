@@ -29,6 +29,8 @@ local LED_OFF = Color3.fromRGB(40, 18, 16)
 local LED_ON = Color3.fromRGB(220, 40, 26)
 
 local GUIDE = "Receptionist"
+-- Closed until the monitors are checked, so nobody wanders ahead.
+local STOP = "Floor7"
 
 local isFixed = false
 local isChecked = false
@@ -64,6 +66,7 @@ local function useMonitors(_, object: Instance)
 	-- Once checked, nothing on screen should cover the pictures.
 	object:RemoveTag("Interactable")
 	isChecked = true
+	LiftService.setLocked(STOP, false)
 	if not isFixed then
 		InteractionService.announce("Camera B has no signal. Take the lift up to the 7th floor and find out why")
 	end
@@ -114,6 +117,7 @@ end
 local function reset()
 	run += 1
 	isChecked = false
+	LiftService.setLocked(STOP, true)
 	setFixed(false)
 	monitors:AddTag("Interactable")
 end

@@ -190,7 +190,7 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 
 `Workspace.Hotel` holds `GroundFloor` (floor at height 0), `Office` (the staff level, 20 studs below), `Floor7` (60 studs up, always loaded so the office can show it), and one lift cab per stop.
 
-To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add a `To...` button with that `Target` to every cab. Each cab's `ControlPanel` already has a dark button for every floor from 1 to 12, so a new stop takes the place of its dark one. Only working buttons glow. `Workspace.Lobby.Lift` has the same panel for show.
+To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add a `To...` button with that `Target` to every cab. Each cab's `ControlPanel` already has a dark button for every floor from 1 to 12, so a new stop takes the place of its dark one. Only working buttons glow. `LiftService.setLocked(stop, true)` closes a stop and darkens its button. `Workspace.Lobby.Lift` has the same panel for show.
 
 - Every cab is a copy of the same model, with `Stop` (its name) and `Display` (what the floor sign shows). It needs `DoorLeft`, `DoorRight`, `Space`, `Spots`, `Bulb`, a `Panel` and a `CallButton`. The last two have a `Target`, the stop they lead to.
 - To add a floor, copy a cab, move it, and change those attributes. Players are moved between cabs while the doors are shut, so floors can be anywhere on the map. Floor 13 will use this.

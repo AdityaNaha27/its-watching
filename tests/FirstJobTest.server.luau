@@ -62,6 +62,11 @@ local ok, err = pcall(function()
 	at(a, 0, 3.1, 950)
 	check("then everyone is told to talk to the receptionist", all("Talk to the receptionist"))
 	check("nobody is sent to the monitors yet", not heard(a, "monitors in the office"))
+	local function isLit(cab) return cab.ToFloor7:HasTag("Interactable") and cab.ToFloor7.Button.Material == Enum.Material.Neon end
+	at(b, -1, 3.1, 940.5)
+	use(b, up.ToFloor7)
+	task.wait(2)
+	check("floor 7 is closed until the monitors are checked", Lift.getStop() == "Reception" and isOpen(up) and not isLit(up) and not isLit(seven) and not isLit(hotel.LiftOffice))
 	local lady = hotel.GroundFloor.Receptionist
 	at(a, 20, 3.1, 989)
 	at(b, 18, 3.1, 989)
@@ -74,6 +79,7 @@ local ok, err = pcall(function()
 	at(a, -8.4, -16.9, 992.5)
 	use(a, office.MonitorDesk)
 	check("everyone hears that camera B is dead", all("Take the lift up to the 7th floor"))
+	check("checking them opens floor 7", isLit(up) and isLit(seven) and isLit(hotel.LiftOffice))
 	check("the prompt leaves the screens", not office.MonitorDesk:HasTag("Interactable"))
 	waitFor(function() local f = watch(a) return f.Monitor2 and f.Monitor2.parts > 100 end, 15)
 	local f = watch(a)
@@ -117,7 +123,7 @@ local ok, err = pcall(function()
 	check("camera B has a picture with them in it", f.Monitor3.picture and f.Monitor3.people[b.Name] ~= nil)
 
 	remote:FireClient(a, "send", "CancelRun")
-	check("everything is put back afterwards", waitFor(function() return cameraB:GetAttribute("CameraLive") == false and fuse.Parent == home and office.MonitorDesk:HasTag("Interactable") and Lift.getStop() == "Reception" end, 20))
+	check("everything is put back afterwards", waitFor(function() return cameraB:GetAttribute("CameraLive") == false and fuse.Parent == home and office.MonitorDesk:HasTag("Interactable") and not isLit(up) and Lift.getStop() == "Reception" end, 20))
 end)
 if not ok then check("test ran to the end", false, err) end
 if fails > 0 then

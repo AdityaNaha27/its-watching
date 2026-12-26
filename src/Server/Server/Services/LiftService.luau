@@ -4,6 +4,7 @@
 -- the next cab, so nobody can tell. Only one cab is ever in use.
 -- Cabs are models in Workspace.Hotel with a "Stop" attribute.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -27,10 +28,16 @@ type Cab = {
 local LiftService = {}
 
 local FIRST_STOP = "Reception"
+-- A working button glows. A dark one cannot be pressed.
+local BUTTON_ON = Color3.fromRGB(214, 120, 44)
+local BUTTON_OFF = Color3.fromRGB(84, 74, 60)
+local NUMBER_ON = Color3.fromRGB(255, 214, 150)
+local NUMBER_OFF = Color3.fromRGB(150, 136, 110)
 
 local cabs: { [string]: Cab } = {}
 local current: Cab
 local isBusy = false
+local locked: { [string]: boolean } = {}
 -- Goes up at every reset, so an old ride knows to stop.
 local run = 0
 
@@ -100,7 +107,7 @@ end
 -- kept standing in the doorway.
 function LiftService.goTo(stop: string): boolean
 	local target = cabs[stop]
-	if not target or isBusy or target == current then
+	if not target or locked[stop] or isBusy or target == current then
 		return false
 	end
 	isBusy = true
@@ -178,6 +185,28 @@ function LiftService.goTo(stop: string): boolean
 		isBusy = false
 	end
 	return true
+end
+
+-- Closes a stop to everyone, or opens it. Its button goes dark in every cab.
+function LiftService.setLocked(stop: string, isLocked: boolean)
+	locked[stop] = isLocked
+	for _, cab in cabs do
+		local control = cab.model:FindFirstChild(`To{stop}`)
+		if not control then
+			continue
+		end
+		if isLocked then
+			CollectionService:RemoveTag(control, "Interactable")
+		else
+			CollectionService:AddTag(control, "Interactable")
+		end
+		local button = control:FindFirstChild("Button") :: BasePart
+		button.Color = if isLocked then BUTTON_OFF else BUTTON_ON
+		button.Material = if isLocked then Enum.Material.SmoothPlastic else Enum.Material.Neon
+		local gui = (control:FindFirstChild("Number") :: Instance):FindFirstChildOfClass("SurfaceGui") :: SurfaceGui
+		gui.LightInfluence = if isLocked then 1 else 0;
+		(gui:FindFirstChild("Text") :: TextLabel).TextColor3 = if isLocked then NUMBER_OFF else NUMBER_ON
+	end
 end
 
 -- True for someone standing in the lift, wherever it is.
