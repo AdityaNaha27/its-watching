@@ -71,6 +71,8 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/EnergyBarController` | The white running bar. Settings in `HotelConfig.EnergyBar` | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/GuardBodyController` | Footsteps by floor material and the crouched body, for every guard | Tested in Studio |
 | `Server/Services/InteractionService` | Receives every "use", checks reach and walls, and passes it to the right service. Also sends short messages and sounds | Tested in Studio, 3 simulated players |
+| `Client/FailingLight` | The random behaviour of one failing light, used by the lobby and the hotel. Settings in `LobbyConfig.Flicker` | Tested in Studio |
+| `Client/Controllers/HotelAmbienceController` | Flickers every part tagged `FailingLight` in the hotel. Room tone, rain at the entrance and creaks. Settings in `HotelConfig.Ambience` | Tested in Studio. Not yet judged by ear |
 | `Server/Services/LiftService` | The hotel lift between identical cabs | Tested in Studio, 3 simulated players |
 | `Client/Controllers/LiftCabController` | The shudder while riding. Follows the head movement setting | Tested in Studio |
 | `Server/Services/DoorService` | Hinged doors and locks | Tested in Studio, 3 simulated players |
@@ -183,6 +185,9 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 - Every cab is a copy of the same model, with `Stop` (its name) and `Display` (what the floor sign shows). It needs `DoorLeft`, `DoorRight`, `Space`, `Spots`, `Bulb`, a `Panel` and a `CallButton`. The last two have a `Target`, the stop they lead to.
 - To add a floor, copy a cab, move it, and change those attributes. Players are moved between cabs while the doors are shut, so floors can be anywhere on the map. Floor 13 will use this.
 - The panel offers only one other stop. It needs a way to choose once there are three.
+- `Street` is what players see through the entrance. It is scenery only, about 430 parts, closed off by buildings so its edges never show.
+- `GroundFloor.Dressing` holds wall panelling, wallpaper and carpets. `GroundFloor.Furniture` holds everything else, grouped by room.
+- The hotel is streamed in, so client scripts must never wait for a part of it while starting. Use tags instead.
 - `Office` is a copy of `Workspace.Lobby`. A change to one does not change the other.
 
 ### Adding something players can use
@@ -191,6 +196,7 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 2. Set its `Kind` attribute:
    - `Door`: needs a part called `Leaf`, and the model's pivot on the hinge. Optional `Locked` names the item that opens it, and `Label` names the room.
    - `Switch`: needs a `Circuit`, and parts called `Plate` and `Lever`. `StartsOn` is optional. Lamps on that circuit carry the `Lamp` tag and the same `Circuit`.
+   - `Sealed`: a door that never opens. Needs a primary part, and a `Message`.
    - `Item`: needs an `Item` name and a `Label`. Every find is announced to the whole team by `InteractionService.announce`. Use the same for any other puzzle find.
 3. For a new kind, call `InteractionService.register` from a new service. Use `HotelService.onReset` to put things back when a run ends.
 

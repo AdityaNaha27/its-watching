@@ -75,6 +75,20 @@ local HotelConfig = {
 		Shake = 0.05,
 	},
 
+	Ambience = {
+		-- Placeholders from Pro Sound Effects: a faint room tone, and rain heard
+		-- from inside a building.
+		RoomId = 9112775375,
+		RoomVolume = 0.4,
+		RainId = 9112856750,
+		RainVolume = 3.2,
+		RainDistance = 75,
+		-- Average seconds between creaks. The creaks are the lobby's recordings.
+		CreakAverage = 40,
+		CreakDistance = NumberRange.new(16, 40),
+		CreakVolume = NumberRange.new(0.5, 1.2),
+	},
+
 	Door = {
 		OpenDegrees = 95,
 		Seconds = 1,
@@ -121,6 +135,7 @@ local HotelConfig = {
 			DoorClose = { Id = 9114829600, Start = 0.68, Stop = 1.4, Volume = 1 },
 			Locked = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 1.2 },
 			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },
+			Chained = { Id = 9116176269, Start = 0, Stop = 1.6, Volume = 1.7 },
 			LiftDoors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 0.45 },
 			LiftMotor = { Id = 9114533605, Start = 0.95, Stop = 6.2, Volume = 0.9 },
 			LiftClunk = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.35 },

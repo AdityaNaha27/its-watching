@@ -485,8 +485,18 @@ The main location is the Meridian Hotel.
 ### Ground floor and staff level
 
 - **Security office:** the team's base. It is the same room they wait in before the shift, on a staff level below reception. Whoever watches the monitors is alone down there.
-- **Lift area**, then **reception** with the front desk, seating and the locked main entrance.
+- **Lift area**, then **reception** with the front desk, seating, dust sheets and renovation work.
+- **Main entrance:** large glass doors, chained from the inside. Beyond them is a dark, wet street with street lamps, a parked car and one lit window. Players can see the way out and cannot use it.
 - **Back corridor:** staff room, electrical room, storeroom and the stairs down to the office. It loops, so there is always a second way round. A low gap joins the staff room and the electrical room.
+
+### Quiet clues on the ground floor
+
+- **Electrical panel:** twelve labelled breakers, all off. A thirteenth has no label, and it is on.
+- **Floor directory:** twelve floors, with the ghost of a 13 where letters were removed. Floor 12 is "Long stay guests".
+- **Night guard rota:** five weeks, five different guards. "New starter needed. Again."
+- **Grandfather clock:** stopped at 1:13.
+- **Storeroom:** a pram under a dust sheet.
+- **Staff fire notice:** "Meet on the street and count everyone twice."
 
 ### Floor 13
 

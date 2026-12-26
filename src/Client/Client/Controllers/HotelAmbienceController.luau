@@ -1,0 +1,165 @@
+--!strict
+-- The hotel's own failing lights and quiet sounds. Any part with the
+-- "FailingLight" tag flickers, along with every light inside it. Runs
+-- separately for each player, so two people may not agree on what they saw.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("HotelConfig")).Ambience
+local LobbySound = require(Shared:WaitForChild("LobbyConfig")).Sound
+local FailingLight = require(script.Parent.Parent:WaitForChild("FailingLight"))
+local HotelController = require(script.Parent:WaitForChild("HotelController"))
+
+local DEAD_GLASS = Color3.fromRGB(52, 46, 38)
+
+type Failing = {
+	part: BasePart,
+	color: Color3,
+	lights: { { light: Light, brightness: number } },
+	getLevel: () -> number,
+	offset: number,
+}
+
+local HotelAmbienceController = {}
+
+local random = Random.new()
+local failing: { Failing } = {}
+local room: Sound
+
+local function add(part: Instance)
+	if not part:IsA("BasePart") or not part:IsDescendantOf(Workspace) then
+		return
+	end
+	local entry: Failing = {
+		part = part,
+		color = part.Color,
+		lights = {},
+		getLevel = FailingLight.start(),
+		offset = random:NextNumber(10, 500),
+	}
+	for _, light in part:GetDescendants() do
+		if light:IsA("Light") then
+			table.insert(entry.lights, { light = light, brightness = light.Brightness })
+		end
+	end
+	table.insert(failing, entry)
+end
+
+local function createLoop(id: number, parent: Instance): Sound
+	local sound = Instance.new("Sound")
+	sound.SoundId = `rbxassetid://{id}`
+	sound.Looped = true
+	sound.Volume = 0
+	sound.Parent = parent
+	return sound
+end
+
+local function setPlaying(sound: Sound, volume: number)
+	if volume > 0 and not sound.IsPlaying then
+		sound:Play()
+	end
+	local tween = TweenService:Create(sound, TweenInfo.new(2), { Volume = volume })
+	tween.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and volume == 0 then
+			sound:Stop()
+		end
+	end)
+	tween:Play()
+end
+
+-- The building settling, somewhere out of sight.
+local function creak()
+	local point = Instance.new("Part")
+	point.Anchored = true
+	point.CanCollide = false
+	point.CanQuery = false
+	point.CanTouch = false
+	point.Transparency = 1
+	point.Size = Vector3.one
+	local angle = random:NextNumber(0, 2 * math.pi)
+	local away = random:NextNumber(Config.CreakDistance.Min, Config.CreakDistance.Max)
+	point.Position = Workspace.CurrentCamera.CFrame.Position
+		+ Vector3.new(math.cos(angle) * away, random:NextNumber(3, 10), math.sin(angle) * away)
+	point.Parent = Workspace
+
+	local recording = LobbySound.Ids.Creaks[random:NextInteger(1, #LobbySound.Ids.Creaks)]
+	local sound = Instance.new("Sound")
+	sound.SoundId = recording.Id
+	sound.Volume = recording.Gain * random:NextNumber(Config.CreakVolume.Min, Config.CreakVolume.Max)
+	sound.PlaybackSpeed = random:NextNumber(0.8, 1.05)
+	sound.RollOffMaxDistance = 120
+	sound.Parent = point
+	sound:Play()
+	task.delay(12, function()
+		point:Destroy()
+	end)
+end
+
+function HotelAmbienceController.Start()
+	for _, part in CollectionService:GetTagged("FailingLight") do
+		add(part)
+	end
+	-- Parts can arrive later, because distant ones are streamed in.
+	CollectionService:GetInstanceAddedSignal("FailingLight"):Connect(add)
+	CollectionService:GetInstanceRemovedSignal("FailingLight"):Connect(function(part)
+		for index, entry in failing do
+			if entry.part == part then
+				table.remove(failing, index)
+				break
+			end
+		end
+	end)
+
+	room = createLoop(Config.RoomId, SoundService)
+	-- The entrance is streamed in later, and may come and go.
+	local function hearRain(part: Instance)
+		if not part:IsA("BasePart") or part:FindFirstChildOfClass("Sound") then
+			return
+		end
+		local rain = createLoop(Config.RainId, part)
+		rain.RollOffMode = Enum.RollOffMode.InverseTapered
+		rain.RollOffMinDistance = 8
+		rain.RollOffMaxDistance = Config.RainDistance
+		setPlaying(rain, Config.RainVolume)
+	end
+	for _, part in CollectionService:GetTagged("RainHeard") do
+		hearRain(part)
+	end
+	CollectionService:GetInstanceAddedSignal("RainHeard"):Connect(hearRain)
+
+	local wasInside = false
+	RunService.PreRender:Connect(function()
+		local isInside = HotelController.isInside()
+		if isInside ~= wasInside then
+			wasInside = isInside
+			setPlaying(room, if isInside then Config.RoomVolume else 0)
+		end
+		if not isInside then
+			return
+		end
+		for _, entry in failing do
+			local shown = entry.getLevel() * FailingLight.tremble(entry.offset)
+			entry.part.Color = DEAD_GLASS:Lerp(entry.color, shown)
+			for _, item in entry.lights do
+				item.light.Brightness = item.brightness * shown
+			end
+		end
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(math.clamp(-math.log(1 - random:NextNumber()) * Config.CreakAverage, 9, 140))
+			if HotelController.isInside() then
+				creak()
+			end
+		end
+	end)
+end
+
+return HotelAmbienceController

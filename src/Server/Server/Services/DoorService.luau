@@ -123,6 +123,14 @@ end
 
 function DoorService.Init()
 	InteractionService.register("Door", use)
+	-- Doors that never open, such as the main entrance.
+	InteractionService.register("Sealed", function(player, object)
+		local part = if object:IsA("Model") then object.PrimaryPart else nil
+		if part then
+			InteractionService.playSound("Chained", part)
+		end
+		InteractionService.say(player, object:GetAttribute("Message") or "It won't open")
+	end)
 	HotelService.onReset(reset)
 end
 
