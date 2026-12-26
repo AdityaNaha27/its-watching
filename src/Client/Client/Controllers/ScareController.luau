@@ -13,6 +13,7 @@ local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig"))
 local Figure = require(Client:WaitForChild("Figure"))
 local LiveFeed = require(Client:WaitForChild("LiveFeed"))
+local Observer = require(Client:WaitForChild("Observer"))
 local SecurityFeed = require(Client:WaitForChild("SecurityFeed"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
@@ -79,11 +80,10 @@ end
 local handlers: { [string]: (this: number, ...any) -> boolean } = {}
 
 -- Down the corridor from a camera, on the floor.
-local function getSpotOnFloor7(cameraName: string, distance: number): CFrame
+local function getSpotOnFloor7(cameraName: string, distance: number, aside: number): CFrame
 	local eye = (Workspace :: any).Hotel.Floor7.Cameras[cameraName]:GetAttribute("View") :: CFrame
 	local along = if eye.LookVector.Z > 0 then 1 else -1
-	-- Off centre, with the dark end of the corridor behind it.
-	local at = Vector3.new(along * -0.7, 60.05, eye.Position.Z + along * distance)
+	local at = Vector3.new(along * aside, 60.05, eye.Position.Z + along * distance)
 	-- Facing away from the camera.
 	return CFrame.lookAt(at, at + Vector3.new(0, 0, along))
 end
@@ -97,7 +97,7 @@ function handlers.FigureOnCamera(this, cameraName)
 	waitUntilUnwatched(this, monitor.Position, 6)
 	OfficeMonitorController.disturb(cameraName, settings.StaticSeconds)
 	task.wait(settings.StaticSeconds * 0.4)
-	local remove = live.addFigure(getSpotOnFloor7(cameraName, settings.Distance[cameraName]), settings.Light)
+	local remove = live.addObserver(getSpotOnFloor7(cameraName, settings.Distance[cameraName], settings.Aside), { stoop = 0, look = 0, isPale = false })
 	local wasSeen = waitUntilSeen(this, monitor.Position, settings.WaitSeconds, settings.LongestSeconds, isNear(monitor.Position))
 	-- If they are still staring, static covers it. If not, it is simply gone.
 	if degreesTo(monitor.Position) < Config.Look.AwayDegrees then
@@ -128,7 +128,7 @@ function handlers.ExtraPerson(this, cameraName, other: Player?)
 		end
 		remove = live.addTwin(other, Vector3.new(0, 0, along))
 	else
-		remove = live.addTwin(localPlayer, nil, getSpotOnFloor7(cameraName, 20) * CFrame.new(0, 3, 0) * CFrame.Angles(0, math.pi, 0))
+		remove = live.addTwin(localPlayer, nil, getSpotOnFloor7(cameraName, 20, -0.7) * CFrame.new(0, 3, 0) * CFrame.Angles(0, math.pi, 0))
 	end
 	if not remove then
 		return false
@@ -157,10 +157,16 @@ function handlers.OfficeFromBehind(this)
 	OfficeMonitorController.setCovered(5, true)
 	feed.setNotice("")
 	local live = LiveFeed.new(feed, office, eye, settings.Darkest)
+	feed.camera.FieldOfView = settings.FieldOfView
 	live.rebuild()
-	-- In the doorway, looking at whoever is at the desk.
-	local doorway = Vector3.new(0.3, -19.95, 986.4)
-	local remove = live.addFigure(CFrame.lookAt(doorway, Vector3.new(-8, doorway.Y, 993)), Config.FigureOnCamera.Light)
+	-- Stooping in the doorway behind whoever is at the desk, but with his face
+	-- turned to the camera.
+	local doorway = Vector3.new(0.6, -19.95, 987)
+	local remove = live.addObserver(CFrame.lookAt(doorway, Vector3.new(-5, doorway.Y, 995)), {
+		stoop = settings.Stoop,
+		look = settings.LookDegrees,
+		isPale = true,
+	})
 	live.step()
 	task.wait(settings.StaticSeconds)
 	feed.setStatic(0)
@@ -292,6 +298,8 @@ local function startCrying(leaf: BasePart)
 end
 
 function ScareController.Start()
+	-- So he is never seen half loaded.
+	task.spawn(Observer.preload, localPlayer:WaitForChild("PlayerGui"))
 	event = ReplicatedStorage:WaitForChild("ScareEvent") :: RemoteEvent
 	event.OnClientEvent:Connect(function(name: string, ...)
 		if name == "Clear" then

@@ -85,7 +85,9 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/ScareService` | Chooses when a scare happens and to whom. 3 or 4 a shift, each at most once, one at a time. Runs the shared ones | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareController` | The scares only one player sees or hears. Reports back if they were never seen, so they can return later | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareMenuController` | The developer's test menu: K, or TEST on a phone. The server checks who is asking | Tested in Studio. Being hidden from other players needs the live game |
-| `Client/Figure` | The nameless person on cameras and across the street | Tested in Studio |
+| `Client/Figure` | The nameless person across the street | Tested in Studio |
+| `Client/Observer` | The Observer's body: copies the model, bends its joints, and loads its skin early. Knows nothing about behaviour | Tested in Studio, 1 player |
+| `Client/ObserverPoses` | How he stands: hunch, breath, head tilt, stoop, head turn | Tested in Studio, 1 player |
 | `Client/PaperStain` | The bloody smear on papers marked `IsBloody` in `Documents` | Tested on PC and phone shapes |
 | `Client/Controllers/JournalController` | The page being read, and the journal window. J, D-pad down, or a button on phones | Tested in Studio. Controller not tested |
 | `Client/LiveFeed` | Shows a real floor on a screen: copies it once with its lamps painted on, then moves grey copies of the people in it | Tested in Studio, 3 simulated players |
@@ -232,3 +234,14 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 6. **Script Sync, not Rojo.** It suits one developer on one place, and can be changed later.
 7. **Members are stored in arrival order and the first is the host**, so handing over host needs no separate step.
 8. **The server decides all game state.** Clients send requests and the server checks them.
+
+## The Observer model
+
+- In the place, not in Git: `ReplicatedStorage.Assets.Observer`, and `ObserverOnScreen`, a paler copy without collision for security screens. The importable file and everything that made it are in `art/observer`.
+- Uploaded model asset 101302241899107 (revision 2). Screen face 128304178175551. Images 84192529510742 and 77619322017424 are earlier tries and unused.
+- About 16,000 triangles in four skinned parts (head with teeth, torso, arms with hands, legs with feet) sharing 56 joints. 9.5 studs upright, about 8.35 as he normally stands. He faces -Z and his pivot is on the floor between his feet.
+- The skinned parts must stay joined to `RootPart` by their Motor6Ds, or the skin stops following the joints.
+- Poses set each joint's `CFrame`, not `Transform`, because `Transform` did not show outside a playtest.
+- Scripts may not read a SurfaceAppearance's pictures, so each model lists them in its `Pictures` attribute. Update it when a skin changes.
+- Skins are only fetched when drawn, so `Observer.preload` draws both copies once in a 2 pixel frame.
+- On a security screen he only shows in front of something lit. In the dark end of a corridor he disappears.

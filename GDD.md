@@ -141,6 +141,8 @@ The Observer is the primary supernatural presence and central antagonist.
 
 Its appearance should be memorable and recognizable.
 
+Built from the overseer's drawing and head sheet: near-black cracked skin, a paler skull-like face, black eye holes, stained human teeth, and arms that hang to the knees. About 8.35 studs tall when hunched.
+
 ### Behaviour
 
 The Observer is intelligent and manipulative.

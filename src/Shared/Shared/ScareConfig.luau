@@ -28,15 +28,16 @@ local ScareConfig = {
 	-- Watching the monitors means standing this close to them.
 	WatchDistance = 11,
 
-	-- 1. A figure with its back to the camera on floor 7.
+	-- 1. The Observer with his back to the camera on floor 7.
 	FigureOnCamera = {
 		WaitSeconds = 45,
 		LongestSeconds = 16,
-		-- How far down the corridor it stands. Camera A only sees the near end
+		-- How far down the corridor he stands. Camera A only sees the near end
 		-- until the far lamps are mended.
-		Distance = { CameraA = 18, CameraB = 25 },
-		-- Pale enough to notice on a bad screen, dark enough to doubt.
-		Light = 1.7,
+		Distance = { CameraA = 13, CameraB = 16 },
+		-- How far to one side. A lit wall behind him turns him into a black
+		-- shape. In front of the dark end he cannot be seen at all.
+		Aside = 2.3,
 		StaticSeconds = 0.45,
 	},
 
@@ -56,7 +57,8 @@ local ScareConfig = {
 
 	-- 5. Room 704 is open, though nobody opened it. Has no numbers of its own.
 
-	-- 11. A screen shows the office from behind the person watching it.
+	-- 11. A screen shows the office from behind the person watching it, and the
+	-- Observer stooping in the doorway.
 	OfficeFromBehind = {
 		WaitSeconds = 45,
 		LongestSeconds = 14,
@@ -64,6 +66,12 @@ local ScareConfig = {
 		FramesPerSecond = 8,
 		-- How bright the picture is in the corners.
 		Darkest = 0.5,
+		-- Smaller is closer.
+		FieldOfView = 54,
+		-- How low he bends to fit the doorway, from 0 to 1.
+		Stoop = 0.7,
+		-- How far his head turns, to face the camera.
+		LookDegrees = 33,
 	},
 
 	-- 12. Light under a closed door, and two feet in it.

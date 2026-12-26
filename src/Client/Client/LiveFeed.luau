@@ -6,7 +6,8 @@
 
 local Players = game:GetService("Players")
 
-local Figure = require(script.Parent:WaitForChild("Figure"))
+local Observer = require(script.Parent:WaitForChild("Observer"))
+local ObserverPoses = require(script.Parent:WaitForChild("ObserverPoses"))
 local SecurityFeed = require(script.Parent:WaitForChild("SecurityFeed"))
 
 export type LiveFeed = {
@@ -15,11 +16,15 @@ export type LiveFeed = {
 	-- Moves the people in the picture. Call this a few times each second.
 	step: () -> (),
 	clear: () -> (),
-	-- Somebody who is not really there. Returns how to take them away.
-	addFigure: (at: CFrame, light: number) -> () -> (),
+	-- The Observer, breathing. Returns how to take him away.
+	addObserver: (at: CFrame, stance: Stance) -> () -> (),
 	-- A copy of a real person. Follows them at `offset`, or stands at `at`.
 	addTwin: (player: Player, offset: Vector3?, at: CFrame?) -> (() -> ())?,
 }
+
+-- `stoop` (0 to 1) bends him under a low ceiling, and `look` turns his head by
+-- some degrees. He is a black shape, or `isPale` where his face matters.
+export type Stance = { stoop: number, look: number, isPale: boolean }
 
 type Twin = { double: Double, offset: Vector3?, at: CFrame? }
 
@@ -184,6 +189,7 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkes
 	local scenery: Folder? = nil
 	local doubles: { [Player]: Double } = {}
 	local twins: { Twin } = {}
+	local watchers: { [Observer.Observer]: Stance } = {}
 
 	local live = {}
 
@@ -212,6 +218,9 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkes
 	end
 
 	function live.step()
+		for watcher, stance in watchers do
+			watcher.setPose(ObserverPoses.standing(os.clock(), 0, stance.stoop, stance.look))
+		end
 		local frame, size = source:GetBoundingBox()
 		for _, player in Players:GetPlayers() do
 			local character = player.Character
@@ -258,11 +267,14 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkes
 		end
 	end
 
-	function live.addFigure(at: CFrame, light: number): () -> ()
-		local figure = Figure.build(at, light)
-		figure.Parent = world
+	function live.addObserver(at: CFrame, stance: Stance): () -> ()
+		local watcher = Observer.build(at, stance.isPale)
+		watcher.setPose(ObserverPoses.standing(os.clock(), 0, stance.stoop, stance.look))
+		watcher.model.Parent = world
+		watchers[watcher] = stance
 		return function()
-			figure:Destroy()
+			watchers[watcher] = nil
+			watcher.destroy()
 		end
 	end
 
