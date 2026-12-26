@@ -9,6 +9,8 @@ export type Document = {
 	Found: string,
 	-- Leave an empty line between paragraphs.
 	Text: string,
+	-- The writer was stopped mid-sentence. See PaperStain.
+	IsBloody: boolean?,
 }
 
 local Documents: { [string]: Document } = {
@@ -28,6 +30,7 @@ local Documents: { [string]: Document } = {
 1:13   Back in the office. The clock has not moved.
 
 1:13   They are closer to the camera now, and they are]],
+		IsBloody = true,
 	},
 	Complaint = {
 		Title = "Guest complaint form",
@@ -52,9 +55,9 @@ Fuse blown. Replaced it.
 Fuse blown again. Replaced it.
 Tested the wiring from end to end. Nothing wrong with it.
 
-The third time, I stayed to watch. It does not blow when the lights come on. It blows when somebody walks past.
+The third time, I stayed to watch. I had the whole floor to myself. I heard footsteps come down the corridor and go right past me, close enough to touch. I saw nobody.
 
-I was the only one up there.
+When they reached the box, the fuse blew.
 
 Spare fuses are in this store. Next time, fit it yourselves.
 
@@ -94,15 +97,15 @@ I checked the book. Nobody has been booked into 1207 since I started here.
 The towels come back wet.]],
 	},
 	Newspaper = {
-		Title = "Last families leave the Meridian",
+		Title = "Families leave Meridian after fatal fire",
 		Found = "an old newspaper piece",
-		Text = [[The last tenants of the Meridian apartments moved out on Saturday. After forty years of family homes, the building is to become a hotel.
+		Text = [[The last tenants of the Meridian apartments moved out on Saturday, two weeks after fire broke out on the thirteenth floor.
 
-Few of them wished to say why they were leaving. "You get used to the footsteps," said Mrs. Voss, who raised three sons on the top floor. "It is when they stop outside your door."
+Nine people were killed. Nobody has been able to say how it started.
 
-The new owner promised that all twelve floors would be made as good as new.
+"We could hear the others on the stairs behind us, all the way down," said Mrs. Voss, who got her three sons out from the floor below. "When we reached the street, there was nobody behind us."
 
-"There are only twelve," he added, although nobody had asked.]],
+The burned floor will be pulled down, and the building will reopen as a hotel. "The Meridian has twelve floors now," said the new owner.]],
 	},
 }
 

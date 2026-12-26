@@ -63,6 +63,7 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		local Journal = require(script.Parent.Controllers.JournalController)
 		remote:FireServer("journal", {
 			open = gui.Page.Visible, title = gui.Page.Title.Text, text = table.concat(lines, "|"), state = Journal.getState(),
+			stained = gui.Page.Content:FindFirstChild("Stain") ~= nil,
 			busy = require(script.Parent.Interface).hasActiveWindow(),
 		})
 	elseif kind == "inviteSend" then

@@ -12,6 +12,7 @@ local Client = script.Parent.Parent
 local Documents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Documents"))
 local HotelSounds = require(Client:WaitForChild("HotelSounds"))
 local Interface = require(Client:WaitForChild("Interface"))
+local PaperStain = require(Client:WaitForChild("PaperStain"))
 local Theme = require(Client:WaitForChild("Theme"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
@@ -61,7 +62,7 @@ local function findEntry(entries: { Entry }, name: string): Entry?
 	return nil
 end
 
-local function addLine(text: string, color: Color3, scale: number?)
+local function addLine(text: string, color: Color3, scale: number?): TextLabel
 	local label = Interface.createText("Line", math.round(textSize * (scale or 1)), color, content)
 	label.LayoutOrder = #content:GetChildren()
 	label.TextWrapped = true
@@ -69,6 +70,7 @@ local function addLine(text: string, color: Color3, scale: number?)
 	label.Size = UDim2.new(1, -14, 0, 0)
 	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.Text = text
+	return label
 end
 
 local function focus()
@@ -98,10 +100,14 @@ end
 local function drawPaper(id: string)
 	local document = Documents[id]
 	title.Text = document.Title
+	local lastLine: TextLabel? = nil
 	-- One label for each paragraph. A single label stops growing at the height
 	-- of the window, and on a phone that hides the end of the page.
 	for _, paragraph in string.split(document.Text, "\n\n") do
-		addLine(paragraph, Theme.Ink)
+		lastLine = addLine(paragraph, Theme.Ink)
+	end
+	if document.IsBloody and lastLine then
+		PaperStain.add(content, lastLine, textSize)
 	end
 	local entry = findEntry(state.papers, id)
 	if entry then

@@ -99,6 +99,10 @@ local ok, err = pcall(function()
 		at(c, place[2], place[3], place[4])
 		use(c, place[1]["Paper" .. name])
 	end
+	at(c, -5.6, -16.9, 992)
+	use(c, hotel.Office.PaperGuardLog)
+	task.wait(0.4)
+	check("the unfinished log is stained", journal(c).stained == true)
 	check("all six papers can be reached and read", #journal(a).state.papers == 6, #journal(a).state.papers)
 
 	local old = c.Character
