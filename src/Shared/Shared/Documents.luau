@@ -103,9 +103,9 @@ The towels come back wet.]],
 
 "You get used to the footsteps," said Mrs. Voss, 81. "It is when they stop outside your door."
 
-Her neighbour, Mr. Hale, had little to say about the thirteenth floor, where they both lived. "It was quiet," he said. "It was never empty."
+Her neighbour, Mr. Hale, was the last to hand in his key. "It was quiet," he said. "It was never empty."
 
-The new owner promised that every floor would be made as good as new. Asked how many floors that was, he said twelve.]],
+The new owner promised that all twelve floors would be made as good as new.]],
 	},
 }
 

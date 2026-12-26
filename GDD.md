@@ -581,7 +581,7 @@ Items may include:
 
 ### Journal
 
-**Built so far:** one journal shared by the team, with the current job, the key items and who found them, and every paper found. It empties after each shift. Reading does not pause the game. Papers are optional: they tell the story and are never needed to finish a job. The first six are in the office, front desk, storeroom, room 704, staff room and electrical room. The security log ends mid-sentence in a bloody hand smear. The newspaper covers the last two residents moving out and the renovation into a hotel. They say they lived on the thirteenth floor; the new owner says there are twelve. It never mentions a fire. There is only one fire in the story, the old one, and no paper found this early may hint that another happened.
+**Built so far:** one journal shared by the team, with the current job, the key items and who found them, and every paper found. It empties after each shift. Reading does not pause the game. Papers are optional: they tell the story and are never needed to finish a job. The first six are in the office, front desk, storeroom, room 704, staff room and electrical room. The security log ends mid-sentence in a bloody hand smear. The newspaper covers the last two residents moving out and the renovation into a hotel. It mentions twelve floors, and never a thirteenth or a fire. There is only one fire in the story, the old one, and no paper found this early may hint that another happened.
 
 Create a journal that records:
 
