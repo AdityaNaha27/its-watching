@@ -127,7 +127,7 @@ function DoorService.Init()
 	InteractionService.register("Sealed", function(player, object)
 		local part = if object:IsA("Model") then object.PrimaryPart else nil
 		if part then
-			InteractionService.playSound("Locked", part)
+			InteractionService.playSound(object:GetAttribute("Sound") or "Locked", part)
 		end
 		InteractionService.say(player, object:GetAttribute("Message") or "It won't open")
 	end)

@@ -67,12 +67,33 @@ local HotelConfig = {
 
 	Lift = {
 		RideSeconds = 5,
+		-- Added for every floor after the first.
+		SecondsPerFloor = 0.5,
+		-- How long the recording of the motor lasts.
+		MotorSeconds = 5.2,
 		DoorSeconds = 1.5,
 		DoorTravel = 2.04,
 		-- How long it waits for someone standing in the doorway.
 		DoorwaySeconds = 5,
 		-- The shudder while riding, in studs. Off with the head movement.
 		Shake = 0.05,
+	},
+
+	-- The first job of the night: the dead camera on floor 7.
+	FirstJob = {
+		-- After the lift opens, before the team is told where to go.
+		OrdersDelay = 4,
+	},
+
+	-- The screens in the office that show the real corridor.
+	Monitors = {
+		-- Old cameras are slow. This also keeps the cost down.
+		FramesPerSecond = 8,
+		-- The screens are off for anyone further away than this, in studs.
+		VisibleDistance = 45,
+		GrainPerSecond = 9,
+		StaticEvery = NumberRange.new(9, 40),
+		StaticSeconds = NumberRange.new(0.12, 0.6),
 	},
 
 	Talk = {
@@ -151,6 +172,8 @@ local HotelConfig = {
 			DoorClose = { Id = 9114829600, Start = 0.68, Stop = 1.4, Volume = 1 },
 			Locked = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 1.2 },
 			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },
+			Knock = { Id = 9114141555, Start = 0.05, Stop = 0.95, Volume = 4 },
+			FuseFit = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.6, Speed = 1.5 },
 			LiftDoors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 0.45 },
 			LiftMotor = { Id = 9114533605, Start = 0.95, Stop = 6.2, Volume = 0.9 },
 			LiftDing = { Id = 9114132512, Start = 0, Stop = 3.5, Volume = 0.45, Speed = 0.9 },

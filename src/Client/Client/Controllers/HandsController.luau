@@ -155,6 +155,8 @@ local function drawPrompt()
 	prompt.Text = if isTouch then "" else text
 	tapButton.setVisible(isTouch and text ~= "")
 	tapButton.setText(string.upper(text))
+	-- Longer words need a wider button.
+	tapButton.button.Size = UDim2.fromOffset(math.max(150, 12 * #text + 30), 56)
 	-- Clear of the buttons under a phone player's thumb.
 	message.Position = UDim2.fromScale(0.5, if isTouch then 0.38 else 0.7)
 end
@@ -209,6 +211,9 @@ local function create()
 	message = createLine("Message", 0.7)
 	announcement = createLine("Announcement", 0.17)
 	announcement.TextSize = 32
+	-- Long news takes two lines instead of running off the screen.
+	announcement.TextWrapped = true
+	announcement.Size = UDim2.fromOffset(900, 80)
 	for _, label in { message, announcement } do
 		local edge = label:FindFirstChildOfClass("UIStroke") :: UIStroke
 		label:GetPropertyChangedSignal("TextTransparency"):Connect(function()

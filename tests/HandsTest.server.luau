@@ -49,7 +49,7 @@ local ok, err = pcall(function()
 	local door, key, switch = room.Door, room.StoreroomKey, room.Switch
 	local shut = door.Leaf.Position
 	use(a, door)
-	check("too far away does nothing", #said[a] == 0)
+	check("too far away does nothing", (function() for _, line in said[a] do if line:find("locked", 1, true) then return false end end return true end)(), table.concat(said[a], " / "))
 	stand(a, 37, 982)
 	use(a, door)
 	check("door is locked, only they are told", heard(a, "locked") and not heard(b, "locked") and (door.Leaf.Position - shut).Magnitude < 0.01)

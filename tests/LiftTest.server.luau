@@ -57,7 +57,7 @@ local ok, err = pcall(function()
 
 	stand(c, 0, 949)
 	stand(b, 0, 944.1)
-	use(a, up.Panel)
+	use(a, up.ToOffice)
 	task.wait(2)
 	check("waits for someone in the doorway", isOpen(up) and Lift.getStop() == "Reception")
 	stand(b, -1.5, 940)

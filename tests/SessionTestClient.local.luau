@@ -36,6 +36,24 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		table.insert(t, sheet.Access.Text)
 		table.insert(t, `back={gui.HotelMenu.Window.EndButton.Visible}`)
 		remote:FireServer("ui", table.concat(t, "|"))
+	elseif kind == "feeds" then
+		-- What the two live screens show: notice, people, and where they are.
+		local out = {}
+		for _, gui in game:GetService("Players").LocalPlayer.PlayerGui:GetChildren() do
+			if gui.Name == "OfficeFeed" then
+				local view = gui.Screen:FindFirstChildOfClass("ViewportFrame")
+				local world = view:FindFirstChildOfClass("WorldModel")
+				if world then
+					local people = {}
+					for _, m in world:GetChildren() do
+						if m:IsA("Model") then people[m.Name] = m.HumanoidRootPart.Position end
+					end
+					local folder = world:FindFirstChildOfClass("Folder")
+					out[gui.Adornee.Name] = { on = gui.Enabled, picture = view.Visible, people = people, parts = folder and #folder:GetChildren() or 0 }
+				end
+			end
+		end
+		remote:FireServer("feeds", out)
 	elseif kind == "inviteSend" then
 		ReplicatedStorage.InviteEvent:FireServer(...)
 	elseif kind == "notice" then

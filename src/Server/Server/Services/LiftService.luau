@@ -15,6 +15,8 @@ local InteractionService = require(script.Parent:WaitForChild("InteractionServic
 
 type Cab = {
 	stop: string,
+	-- Which floor this is: -1 is the office, 0 is reception.
+	level: number,
 	model: Model,
 	doors: { { part: BasePart, closed: CFrame, side: number, slide: Tween? } },
 	-- The space inside, used to find who is riding.
@@ -82,6 +84,10 @@ local function isRiding(cab: Cab, character: Model): boolean
 	return math.abs(offset.X) <= half.X and math.abs(offset.Y) <= half.Y and math.abs(offset.Z) <= half.Z
 end
 
+local function getFloorName(level: number): string
+	return if level < 0 then "B" elseif level == 0 then "G" else tostring(level)
+end
+
 local function show(text: string)
 	for _, cab in cabs do
 		for _, display in cab.displays do
@@ -135,12 +141,26 @@ function LiftService.goTo(stop: string): boolean
 
 	target.model:SetAttribute("Moving", true)
 	InteractionService.playSound("LiftMotor", target.space)
-	task.wait(Config.RideSeconds * 0.6)
-	if run ~= this then
-		return false
+	-- The display counts every floor on the way.
+	local floors = math.abs(target.level - from.level)
+	local direction = math.sign(target.level - from.level)
+	local seconds = Config.RideSeconds + (floors - 1) * Config.SecondsPerFloor
+	if seconds > Config.MotorSeconds then
+		task.delay(seconds - Config.MotorSeconds, function()
+			if run == this then
+				InteractionService.playSound("LiftMotor", target.space)
+			end
+		end)
 	end
-	show(target.model:GetAttribute("Display") :: string)
-	task.wait(Config.RideSeconds * 0.4)
+	task.wait(seconds * 0.2)
+	for floor = 1, floors do
+		task.wait(seconds * 0.4 / floors)
+		if run ~= this then
+			return false
+		end
+		show(getFloorName(from.level + direction * floor))
+	end
+	task.wait(seconds * 0.4)
 	target.model:SetAttribute("Moving", nil)
 	if run ~= this then
 		return false
@@ -172,7 +192,7 @@ local function reset()
 		setDoors(cab, false, 0)
 		cab.model:SetAttribute("Moving", nil)
 	end
-	show(current.model:GetAttribute("Display") :: string)
+	show(getFloorName(current.level))
 	HotelService.setSpots(current.model:FindFirstChild("Spots") :: Instance)
 end
 
@@ -191,6 +211,7 @@ end
 local function addCab(model: Model, stop: string)
 	local cab: Cab = {
 		stop = stop,
+		level = model:GetAttribute("Level") :: number,
 		model = model,
 		doors = {},
 		space = model:WaitForChild("Space") :: BasePart,
@@ -221,16 +242,19 @@ function LiftService.Init()
 	end
 	HotelService.onReset(reset)
 	HotelService.onTeamReady(openForArrival)
-	-- The panel inside, and the call button outside. Both name the stop they
-	-- lead to in a Target attribute.
+	-- The buttons inside, and the call button outside. Each names the stop it
+	-- leads to in a Target attribute.
 	InteractionService.register("Lift", function(player, object)
 		local target = object:GetAttribute("Target")
 		if type(target) ~= "string" then
 			return
 		end
 		InteractionService.playSound("Switch", if object:IsA("Model") then object.PrimaryPart :: BasePart else object :: BasePart)
-		if target == current.stop then
-			InteractionService.say(player, if isBusy then "It's coming" else "The lift is here")
+		local isCall = object.Name == "CallButton"
+		if target == current.stop and isBusy then
+			InteractionService.say(player, if isCall then "It's coming" else "The lift is moving")
+		elseif target == current.stop then
+			InteractionService.say(player, if isCall then "The lift is here" else "You're already on this floor")
 		elseif isBusy then
 			InteractionService.say(player, "The lift is moving")
 		else

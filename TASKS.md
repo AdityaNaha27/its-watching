@@ -9,7 +9,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.1 | Walking: first person, running, crouching, footsteps, lift doors opening on a rough test floor | Tested with 1 to 4 simulated players, and on a phone shape. Feel approved, white energy bar added on request. Real controller and real players still to test |
 | 2.2 | Flashlight and one interaction system: doors, locks, switches, pick-ups | Tested with 1 to 3 simulated players, and on a phone shape. Approved. Finds are announced to the whole team. Real controller and real players still to test |
 | 2.3 | Ground floor, staff level and working lift: rough layout, then dressing once approved | Layout and look approved. Hotel now open for business, with a receptionist and a lift bell. Tested in Studio with 1 to 4 simulated players. Phone performance not yet tested on a real device |
-| 2.4 | First job: the camera on floor 7 | Not started |
+| 2.4 | First job: the camera on floor 7 | Built, waiting for approval. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
 | 2.5 | Documents and shared journal | Not started |
 | 2.6 | First wrong things, and the developer menu | Not started |
 

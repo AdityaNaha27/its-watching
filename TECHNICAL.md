@@ -78,6 +78,9 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/SubtitleController` | Shows spoken lines like a typewriter | Tested in Studio |
 | `Client/Controllers/ReceptionistController` | Her pose, breathing and slowly turning head. Settings in `HotelConfig.Receptionist` | Tested in Studio |
 | `Server/Services/LiftService` | The hotel lift between identical cabs | Tested in Studio, 3 simulated players |
+| `Server/Services/FirstJobService` | The dead camera on floor 7: orders, fuse box, far lamps. The screens follow `CameraLive` on `Floor7.Cameras.CameraB` | Tested in Studio, 3 simulated players |
+| `Client/LiveFeed` | Shows a real floor on a screen: copies it once with its lamps painted on, then moves grey copies of the people in it | Tested in Studio, 3 simulated players |
+| `Client/Controllers/OfficeMonitorController` | The six office screens. Runs only for players in the office. Settings in `HotelConfig.Monitors` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/LiftCabController` | The shudder while riding. Follows the head movement setting | Tested in Studio |
 | `Server/Services/DoorService` | Hinged doors and locks | Tested in Studio, 3 simulated players |
 | `Server/Services/LightSwitchService` | Wall switches and the lamps on their circuit | Tested in Studio, 3 simulated players |
@@ -143,6 +146,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `AvatarTest` | 4 | Figures and formation on every screen |
 | `AdmissionTest` | 3 | Several teams on one server: joining, invites, blocking, chat, closing |
 | `TravelTest` | 4 | Going to a run and back, and what happens when a move fails |
+| `FirstJobTest` | 3 | The whole first job, and what the watcher sees |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
@@ -184,7 +188,9 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 
 ### The hotel map
 
-`Workspace.Hotel` holds `GroundFloor` (floor at height 0), `Office` (the staff level, 20 studs below), and one lift cab per stop.
+`Workspace.Hotel` holds `GroundFloor` (floor at height 0), `Office` (the staff level, 20 studs below), `Floor7` (60 studs up, always loaded so the office can show it), and one lift cab per stop.
+
+To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add a `To...` button with that `Target` to every cab.
 
 - Every cab is a copy of the same model, with `Stop` (its name) and `Display` (what the floor sign shows). It needs `DoorLeft`, `DoorRight`, `Space`, `Spots`, `Bulb`, a `Panel` and a `CallButton`. The last two have a `Target`, the stop they lead to.
 - To add a floor, copy a cab, move it, and change those attributes. Players are moved between cabs while the doors are shut, so floors can be anywhere on the map. Floor 13 will use this.

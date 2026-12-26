@@ -18,6 +18,12 @@ export type Scene = {
 }
 
 export type Feed = {
+	gui: SurfaceGui,
+	view: ViewportFrame,
+	camera: Camera,
+	setLabel: (string) -> (),
+	-- The words in the middle of a screen with no picture.
+	setNotice: (string) -> (),
 	showScene: (Scene) -> (),
 	-- 0 is a clear picture, 1 is nothing but static.
 	setStatic: (number) -> (),
@@ -148,9 +154,9 @@ local function randomGrain(): NumberSequence
 	return NumberSequence.new(points)
 end
 
-function SecurityFeed.new(monitor: BasePart, parent: Instance): Feed
+function SecurityFeed.new(monitor: BasePart, parent: Instance, name: string?): Feed
 	local gui = Instance.new("SurfaceGui")
-	gui.Name = "Feed"
+	gui.Name = name or "Feed"
 	gui.Face = Enum.NormalId.Back
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = PIXELS_PER_STUD
@@ -224,13 +230,28 @@ function SecurityFeed.new(monitor: BasePart, parent: Instance): Feed
 	label.ZIndex = 3
 	label.Parent = screen
 
+	local notice = label:Clone()
+	notice.TextSize = 34
+	notice.TextXAlignment = Enum.TextXAlignment.Center
+	notice.Position = UDim2.fromScale(0, 0.4)
+	notice.Size = UDim2.fromScale(1, 0.2)
+	notice.Parent = screen
+
 	local model: Model? = nil
 	-- The view inside is only drawn when the screen belongs to the player's
 	-- interface, so it is attached to the monitor instead of placed in it.
 	gui.Adornee = monitor
 	gui.Parent = parent
 
-	local feed = {}
+	local feed = { gui = gui, view = view, camera = camera }
+
+	function feed.setLabel(text: string)
+		label.Text = text
+	end
+
+	function feed.setNotice(text: string)
+		notice.Text = text
+	end
 
 	function feed.showScene(scene: Scene)
 		if model then
