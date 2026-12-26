@@ -123,6 +123,9 @@ workspace.DescendantAdded:Connect(function(d)
 		if body then _G.stepsHeard[body.Name] = (_G.stepsHeard[body.Name] or 0) + 1 end
 	end
 end)
-ReplicatedStorage:WaitForChild("InteractionEvent").OnClientEvent:Connect(function(action, text) if action == "Say" or action == "Announce" then remote:FireServer("said", text) end end)
+ReplicatedStorage:WaitForChild("InteractionEvent").OnClientEvent:Connect(function(action, text, line)
+	if action == "Say" or action == "Announce" then remote:FireServer("said", text) elseif action == "Speak" then remote:FireServer("said", line) end
+	if action == "Sound" and text == "LiftDing" then remote:FireServer("said", "ding") end
+end)
 report()
 remote:FireServer("hello")

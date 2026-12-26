@@ -16,7 +16,7 @@ remote.Parent = ReplicatedStorage
 local results, fails, helloed, seen = {}, 0, 0, {}
 local said = setmetatable({}, { __index = function(t, p) t[p] = {} return t[p] end })
 remote.OnServerEvent:Connect(function(p, kind, a)
-	if kind == "hello" then helloed += 1 elseif kind == "hands" then seen[p] = a elseif kind == "said" then table.insert(said[p], a) end
+	if kind == "hello" then helloed += 1 elseif kind == "hands" then seen[p] = a elseif kind == "said" and a ~= "ding" then table.insert(said[p], a) end
 end)
 local function waitFor(f, t) local e = os.clock() + (t or 15) while not f() and os.clock() < e do task.wait(0.05) end return f() end
 local function check(name, ok, detail)
@@ -94,6 +94,17 @@ local ok, err = pcall(function()
 	check("door never closes on someone solidly", door.Leaf.CanCollide == false)
 	stand(c, 36, 978)
 	check("...and is solid once they move", waitFor(function() return door.Leaf.CanCollide end, 3))
+
+	local lady = workspace.Hotel.GroundFloor.Receptionist
+	stand(a, 18.4, 988) stand(b, 18.4, 985.5) stand(c, 38, 954)
+	said[a], said[b], said[c] = {}, {}, {}
+	use(a, lady)
+	check("receptionist speaks to everyone nearby, not further off", heard(a, "new guards") and heard(b, "new guards") and not heard(c, "new guards"))
+	use(b, lady)
+	check("she cannot be interrupted", #said[b] == 1, #said[b])
+	task.wait(7)
+	use(b, lady)
+	check("next line follows on for the team", heard(a, "locked until six"))
 
 	remote:FireClient(a, "send", "CancelRun")
 	check("everything is put back afterwards", waitFor(function()

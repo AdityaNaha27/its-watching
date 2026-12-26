@@ -73,6 +73,10 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/InteractionService` | Receives every "use", checks reach and walls, and passes it to the right service. Also sends short messages and sounds | Tested in Studio, 3 simulated players |
 | `Client/FailingLight` | The random behaviour of one failing light, used by the lobby and the hotel. Settings in `LobbyConfig.Flicker` | Tested in Studio |
 | `Client/Controllers/HotelAmbienceController` | Flickers every part tagged `FailingLight` in the hotel. Room tone, rain at the entrance and creaks. Settings in `HotelConfig.Ambience` | Tested in Studio. Not yet judged by ear |
+| `Shared/Dialogue` | Everything people in the hotel say | Change freely |
+| `Server/Services/TalkService` | Speaks the next line to everyone nearby | Tested in Studio, 3 simulated players |
+| `Client/Controllers/SubtitleController` | Shows spoken lines like a typewriter | Tested in Studio |
+| `Client/Controllers/ReceptionistController` | Her pose, breathing and slowly turning head. Settings in `HotelConfig.Receptionist` | Tested in Studio |
 | `Server/Services/LiftService` | The hotel lift between identical cabs | Tested in Studio, 3 simulated players |
 | `Client/Controllers/LiftCabController` | The shudder while riding. Follows the head movement setting | Tested in Studio |
 | `Server/Services/DoorService` | Hinged doors and locks | Tested in Studio, 3 simulated players |
@@ -196,6 +200,7 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 2. Set its `Kind` attribute:
    - `Door`: needs a part called `Leaf`, and the model's pivot on the hinge. Optional `Locked` names the item that opens it, and `Label` names the room.
    - `Switch`: needs a `Circuit`, and parts called `Plate` and `Lever`. `StartsOn` is optional. Lamps on that circuit carry the `Lamp` tag and the same `Circuit`.
+   - `Talk`: a person. Needs a `Who`, naming their lines in `Shared/Dialogue`.
    - `Sealed`: a door that never opens. Needs a primary part, and a `Message`.
    - `Item`: needs an `Item` name and a `Label`. Every find is announced to the whole team by `InteractionService.announce`. Use the same for any other puzzle find.
 3. For a new kind, call `InteractionService.register` from a new service. Use `HotelService.onReset` to put things back when a run ends.

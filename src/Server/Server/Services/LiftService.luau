@@ -146,7 +146,9 @@ function LiftService.goTo(stop: string): boolean
 		return false
 	end
 	InteractionService.playSound("LiftClunk", target.space)
-	task.wait(0.5)
+	task.wait(0.35)
+	InteractionService.playSound("LiftDing", target.space)
+	task.wait(0.55)
 	if run ~= this then
 		return false
 	end
@@ -177,6 +179,8 @@ end
 local function openForArrival()
 	isBusy = true
 	local this = run
+	InteractionService.playSound("LiftDing", current.space)
+	task.wait(0.55)
 	setDoors(current, true, Config.DoorSeconds)
 	task.wait(Config.DoorSeconds)
 	if run == this then

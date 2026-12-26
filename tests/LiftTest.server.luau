@@ -69,6 +69,7 @@ local ok, err = pcall(function()
 	use(c, up.CallButton)
 	check("cannot be called while moving", heard(c, "moving"))
 	check("doors open at the office", waitFor(function() return isOpen(down) end, 12))
+	check("the bell rings as it arrives", heard(a, "ding") and heard(c, "ding"))
 	check("the floor display changes", up.FloorDisplay.SurfaceGui.FloorText.Text == "B")
 	task.wait(1)
 

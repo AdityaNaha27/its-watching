@@ -75,6 +75,22 @@ local HotelConfig = {
 		Shake = 0.05,
 	},
 
+	Talk = {
+		-- How far away people can hear someone speak, in studs.
+		HearingDistance = 30,
+		SecondsPerLetter = 0.035,
+		-- How long a line stays once it is complete.
+		HoldSeconds = 2.8,
+	},
+
+	-- The old lady at the front desk. Her words are in Dialogue.
+	Receptionist = {
+		NoticeDistance = 34,
+		-- Slow enough to be uncomfortable.
+		TurnDegreesPerSecond = 26,
+		MaxTurnDegrees = 78,
+	},
+
 	Ambience = {
 		-- Placeholders from Pro Sound Effects: a faint room tone, and rain heard
 		-- from inside a building.
@@ -135,9 +151,9 @@ local HotelConfig = {
 			DoorClose = { Id = 9114829600, Start = 0.68, Stop = 1.4, Volume = 1 },
 			Locked = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 1.2 },
 			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },
-			Chained = { Id = 9116176269, Start = 0, Stop = 1.6, Volume = 1.7 },
 			LiftDoors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 0.45 },
 			LiftMotor = { Id = 9114533605, Start = 0.95, Stop = 6.2, Volume = 0.9 },
+			LiftDing = { Id = 9114132512, Start = 0, Stop = 3.5, Volume = 0.45, Speed = 0.9 },
 			LiftClunk = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.35 },
 			-- Heard by the whole team at any distance. Very quiet recording.
 			Found = { Id = 9116174434, Start = 0.12, Stop = 0.81, Volume = 6 },

@@ -28,7 +28,7 @@ Game design document. This is the current version: it combines the original brie
 
 ### Core premise
 
-Players take the role of night-shift security guards watching over the Meridian Hotel. It is closed for renovation, so at night they are the only people inside.
+Players take the role of night-shift security guards watching over the Meridian Hotel. It is an old, run-down hotel that is still open. A few long-stay guests are said to live upstairs, but at night the guards meet nobody except the receptionist.
 
 The hotel has twelve floors. This must be made clear early: the building physically ends at the twelfth. Many real hotels only skip the number 13, and players must not mistake this for that.
 
@@ -77,7 +77,7 @@ The incident was subsequently erased from official records, and the floor was se
 | About 213 years ago | The fire |
 | About 100 years ago | The building goes up as an apartment complex |
 | 60 years ago | It is refurbished as the Meridian Hotel |
-| Now | Closed for renovation, guarded at night |
+| Now | Still open, run down and nearly empty. Guarded at night |
 
 Floor 13 was never converted. It is still apartments.
 
@@ -485,9 +485,13 @@ The main location is the Meridian Hotel.
 ### Ground floor and staff level
 
 - **Security office:** the team's base. It is the same room they wait in before the shift, on a staff level below reception. Whoever watches the monitors is alone down there.
-- **Lift area**, then **reception** with the front desk, seating, dust sheets and renovation work.
-- **Main entrance:** large glass doors, chained from the inside. Beyond them is a dark, wet street with street lamps, a parked car and one lit window. Players can see the way out and cannot use it.
+- **Lift area**, then **reception** with the front desk, worn seating, tired plants and a mop and bucket.
+- **Main entrance:** large glass doors, locked from 10 pm to 6 am as a house rule. Beyond them is a dark, wet street with street lamps, a parked car and one lit window. Players can see the way out and cannot use it.
 - **Back corridor:** staff room, electrical room, storeroom and the stairs down to the office. It loops, so there is always a second way round. A low gap joins the staff room and the electrical room.
+
+### The receptionist
+
+A creepy old lady behind the front desk. She stoops, smiles, and slowly turns her head to follow whoever is nearest. She has a few set lines and no other purpose: she gives no jobs, items or help, and is never part of a puzzle. Her lines are in `Shared/Dialogue`. Nothing she hints at is ever explained.
 
 ### Quiet clues on the ground floor
 

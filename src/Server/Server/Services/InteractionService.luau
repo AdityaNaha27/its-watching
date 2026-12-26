@@ -49,6 +49,11 @@ function InteractionService.sayToAll(text: string)
 	end
 end
 
+-- Something said aloud by a person in the hotel.
+function InteractionService.speak(player: Player, name: string, line: string)
+	event:FireClient(player, "Speak", name, line)
+end
+
 -- Tells the whole team, wherever they are, about something that matters. It
 -- has its own place on screen, and nothing can replace it before it is read.
 function InteractionService.announce(text: string)
@@ -85,7 +90,8 @@ local function canReach(character: Model, object: Instance): boolean
 	end
 	local from = head.Position
 	local nearest, distance = nil :: Vector3?, math.huge
-	for _, part in getParts(object) do
+	-- People are reached by their face. Their hands may be behind a desk.
+	for _, part in getParts(object:FindFirstChild("Head") or object) do
 		local point = part:GetClosestPointOnSurface(from)
 		local away = (point - from).Magnitude
 		if away < distance then
