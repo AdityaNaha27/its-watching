@@ -34,6 +34,17 @@ local function isOnRun(player: Player): boolean
 	return team ~= nil and team.phase == "InRun"
 end
 
+local resetListeners: { () -> () } = {}
+
+-- Calls the listener when the last player has left, to put things back.
+function HotelService.onReset(listener: () -> ())
+	table.insert(resetListeners, listener)
+end
+
+function HotelService.isInside(player: Player): boolean
+	return inside[player] == true
+end
+
 local function setDoors(open: boolean, seconds: number)
 	doorsOpen = open
 	for _, door in doors do
@@ -149,6 +160,8 @@ local function openWhenReady(team: Team)
 	end
 end
 
+local isUsed = false
+
 local function remove(player: Player)
 	inside[player] = nil
 	if player.Character then
@@ -163,6 +176,7 @@ local function onTeamChanged(team: Team)
 		for _, player in SessionService.getPlayers(team) do
 			if not inside[player] then
 				inside[player] = true
+				isUsed = true
 				task.spawn(spawnPlayer, player)
 			end
 		end
@@ -182,6 +196,12 @@ local function onTeamChanged(team: Team)
 	if next(inside) == nil then
 		arrival += 1
 		setDoors(false, 0)
+		if isUsed then
+			isUsed = false
+			for _, listener in resetListeners do
+				listener()
+			end
+		end
 	end
 end
 

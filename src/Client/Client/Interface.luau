@@ -167,6 +167,10 @@ function Interface.setActiveWindow(window: string?)
 	end
 end
 
+function Interface.hasActiveWindow(): boolean
+	return activeWindow ~= nil
+end
+
 function Interface.onActiveWindowChanged(listener: () -> ())
 	table.insert(windowListeners, listener)
 end

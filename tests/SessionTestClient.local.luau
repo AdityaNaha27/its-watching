@@ -84,6 +84,32 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			out.head = body.Head.Position.Y
 		end
 		remote:FireServer("body", out)
+	elseif kind == "hands" then
+		local who = game:GetService("Players"):FindFirstChild((...))
+		local room = workspace.Hotel.TestFloor.Storeroom
+		local out = {
+			ready = game:GetService("Players").LocalPlayer.PlayerGui.Hands.Enabled,
+			lamp = room.Lamp:FindFirstChildOfClass("PointLight").Enabled,
+			leaf = room.Door.Leaf.Position.X,
+			lit = false,
+		}
+		local hand = who and who.Character and who.Character:FindFirstChild("RightHand")
+		if hand then
+			out.hand = hand.Position.Y
+			for _, lens in workspace.Flashlights:GetChildren() do
+				if lens.Name == "Lens" and (lens.Position - hand.Position).Magnitude < 2 then
+					out.lit = lens:FindFirstChildOfClass("SpotLight").Enabled
+					out.aim = lens.CFrame.LookVector.Y
+				end
+			end
+		end
+		remote:FireServer("hands", out)
+	elseif kind == "use" then ReplicatedStorage.InteractionEvent:FireServer((...))
+	elseif kind == "torch" then ReplicatedStorage.FlashlightEvent:FireServer((...))
+	elseif kind == "face" then workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, (...))
+	elseif kind == "badHands" then
+		ReplicatedStorage.InteractionEvent:FireServer("door") ReplicatedStorage.InteractionEvent:FireServer(workspace)
+		ReplicatedStorage.FlashlightEvent:FireServer("on") ReplicatedStorage.LookEvent:FireServer(0 / 0) ReplicatedStorage.LookEvent:FireServer(9999)
 	elseif kind == "crouch" then require(script.Parent.Controllers.MovementController).toggleCrouch()
 	elseif kind == "badStance" then ReplicatedStorage.StanceEvent:FireServer("Fly") ReplicatedStorage.StanceEvent:FireServer({})
 	elseif kind == "leave" then game:GetService("StudioTestService"):LeaveTest() end
@@ -96,5 +122,6 @@ workspace.DescendantAdded:Connect(function(d)
 		if body then _G.stepsHeard[body.Name] = (_G.stepsHeard[body.Name] or 0) + 1 end
 	end
 end)
+ReplicatedStorage:WaitForChild("InteractionEvent").OnClientEvent:Connect(function(action, text) if action == "Say" then remote:FireServer("said", text) end end)
 report()
 remote:FireServer("hello")

@@ -1,0 +1,149 @@
+--!strict
+-- Doors that swing on a hinge, away from whoever opens them. The model's pivot
+-- is the hinge. A Locked attribute names the item that opens it.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Door
+local HotelService = require(script.Parent:WaitForChild("HotelService"))
+local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+local ItemService = require(script.Parent:WaitForChild("ItemService"))
+
+type Door = {
+	model: Model,
+	leaf: BasePart,
+	closed: CFrame,
+	-- Degrees from shut, and where it is heading.
+	angle: number,
+	isOpen: boolean,
+	isMoving: boolean,
+	lock: string?,
+}
+
+local DoorService = {}
+
+local doors: { [Instance]: Door } = {}
+
+local function setAngle(door: Door, degrees: number)
+	door.angle = degrees
+	door.model:PivotTo(door.closed * CFrame.Angles(0, math.rad(degrees), 0))
+end
+
+local function isBlocked(door: Door): boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	local bodies: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(bodies, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = bodies
+	return #workspace:GetPartsInPart(door.leaf, params) > 0
+end
+
+-- Yields until the door has stopped.
+local function swing(door: Door, target: number)
+	door.isMoving = true
+	-- People can pass through it while it moves, so it never pushes or traps.
+	door.leaf.CanCollide = false
+	local start, begun = door.angle, os.clock()
+	while true do
+		local progress = math.min((os.clock() - begun) / Config.Seconds, 1)
+		local eased = TweenService:GetValue(progress, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+		setAngle(door, start + (target - start) * eased)
+		if progress == 1 then
+			break
+		end
+		RunService.Heartbeat:Wait()
+	end
+	door.isMoving = false
+	while not door.isMoving and isBlocked(door) do
+		task.wait(0.1)
+	end
+	if not door.isMoving then
+		door.leaf.CanCollide = true
+	end
+end
+
+local function use(player: Player, object: Instance)
+	local door = doors[object]
+	if not door or door.isMoving then
+		return
+	end
+	if door.lock then
+		if not ItemService.has(door.lock) then
+			InteractionService.playSound("Locked", door.leaf)
+			InteractionService.say(player, "It's locked")
+			return
+		end
+		door.lock = nil
+		InteractionService.playSound("Unlock", door.leaf)
+		InteractionService.sayToAll(`{player.DisplayName} unlocked the {object:GetAttribute("Label") or "door"}`)
+	end
+
+	door.isOpen = not door.isOpen
+	object:SetAttribute("Prompt", if door.isOpen then "Close" else "Open")
+	if door.isOpen then
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		local side = if root and root:IsA("BasePart") then door.closed:PointToObjectSpace(root.Position).Z else 1
+		InteractionService.playSound("DoorOpen", door.leaf)
+		InteractionService.playSound("DoorCreak", door.leaf)
+		swing(door, if side > 0 then Config.OpenDegrees else -Config.OpenDegrees)
+	else
+		task.delay(Config.Seconds - 0.15, InteractionService.playSound, "DoorClose", door.leaf)
+		swing(door, 0)
+	end
+end
+
+local function reset()
+	for object, door in doors do
+		local lock = object:GetAttribute("Locked")
+		door.lock = if type(lock) == "string" then lock else nil
+		door.isOpen = false
+		object:SetAttribute("Prompt", "Open")
+		if not door.isMoving then
+			setAngle(door, 0)
+			door.leaf.CanCollide = true
+		else
+			task.spawn(function()
+				while door.isMoving do
+					task.wait()
+				end
+				if not door.isOpen then
+					setAngle(door, 0)
+				end
+			end)
+		end
+	end
+end
+
+function DoorService.Init()
+	InteractionService.register("Door", use)
+	HotelService.onReset(reset)
+end
+
+function DoorService.Start()
+	for _, object in InteractionService.getAll("Door") do
+		local leaf = object:FindFirstChild("Leaf")
+		if object:IsA("Model") and leaf and leaf:IsA("BasePart") then
+			doors[object] = {
+				model = object,
+				leaf = leaf,
+				closed = object:GetPivot(),
+				angle = 0,
+				isOpen = false,
+				isMoving = false,
+				lock = nil,
+			}
+		else
+			warn(`[Doors] {object:GetFullName()} needs to be a model with a part called Leaf`)
+		end
+	end
+	reset()
+end
+
+return DoorService

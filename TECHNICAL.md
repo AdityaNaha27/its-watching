@@ -70,6 +70,15 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/MovementController` | Running, breath, crouching, head movement and the phone buttons | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/EnergyBarController` | The white running bar. Settings in `HotelConfig.EnergyBar` | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/GuardBodyController` | Footsteps by floor material and the crouched body, for every guard | Tested in Studio |
+| `Server/Services/InteractionService` | Receives every "use", checks reach and walls, and passes it to the right service. Also sends short messages and sounds | Tested in Studio, 3 simulated players |
+| `Server/Services/DoorService` | Hinged doors and locks | Tested in Studio, 3 simulated players |
+| `Server/Services/LightSwitchService` | Wall switches and the lamps on their circuit | Tested in Studio, 3 simulated players |
+| `Server/Services/ItemService` | Pick-ups, shared by the team | Tested in Studio, 3 simulated players |
+| `Server/Services/FlashlightService` | Shares who has a flashlight on and where they look | Tested in Studio, 3 simulated players |
+| `Client/Controllers/HandsController` | Finds what the player looks at, shows the prompt, and the use and flashlight keys | Tested in Studio on PC and phone shapes |
+| `Client/Controllers/FlashlightController` | Draws every beam and raises teammates' arms | Tested in Studio |
+| `Client/HotelSounds` | Plays short sounds from `HotelConfig.Sound.Effects` | Tested in Studio. Not yet judged by ear |
+| `Client/TouchControls` | The phone buttons in the hotel | Tested in Studio on a phone shape |
 | `Client/Controllers/HotelMenuController` | Small menu in the hotel, and the controls shown on arrival | Tested in Studio. Controller needs a real one |
 | `Client/Controllers/LobbyAmbienceController` | Random light faults (tick, stutter, sag, fail) and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio, timing measured over four minutes |
 | `Client/SecurityFeed` | Draws one monitor: a small model corridor, grain and floor label. No uploaded images | Tested in Studio |
@@ -126,6 +135,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `AvatarTest` | 4 | Figures and formation on every screen |
 | `AdmissionTest` | 3 | Several teams on one server: joining, invites, blocking, chat, closing |
 | `TravelTest` | 4 | Going to a run and back, and what happens when a move fails |
+| `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
 
 To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Leave ten seconds between tests, or their results get mixed up. Remove all the copies afterwards. `AdmissionTest` and `TravelTest` take three to five minutes.
@@ -162,6 +172,15 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 - Keys use the Input Action System: `InputContext` objects made in `ReplicatedStorage` by each controller.
 - Footsteps depend on a part's material: Carpet or Fabric, Wood or WoodPlanks, the metals, and hard for everything else.
 - The head movement setting travels between servers with `TeleportService:SetTeleportSetting`. It is forgotten when the player closes Roblox.
+
+### Adding something players can use
+
+1. Give the model the `Interactable` tag and a `Prompt` attribute, such as "Open".
+2. Set its `Kind` attribute:
+   - `Door`: needs a part called `Leaf`, and the model's pivot on the hinge. Optional `Locked` names the item that opens it, and `Label` names the room.
+   - `Switch`: needs a `Circuit`, and parts called `Plate` and `Lever`. `StartsOn` is optional. Lamps on that circuit carry the `Lamp` tag and the same `Circuit`.
+   - `Item`: needs an `Item` name, a `Label`, and a primary part.
+3. For a new kind, call `InteractionService.register` from a new service. Use `HotelService.onReset` to put things back when a run ends.
 
 ## Decisions
 

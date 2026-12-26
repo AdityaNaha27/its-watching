@@ -10,6 +10,8 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig"))
 
+local HotelSounds = require(script.Parent.Parent:WaitForChild("HotelSounds"))
+
 local SoundConfig, View = Config.Sound, Config.View
 
 local SURFACES: { [Enum.Material]: string } = {
@@ -177,6 +179,9 @@ local function preload()
 		for _, id in steps.Ids do
 			table.insert(ids, `rbxassetid://{id}`)
 		end
+	end
+	for _, id in HotelSounds.getIds() do
+		table.insert(ids, `rbxassetid://{id}`)
 	end
 	for _, id in SoundConfig.Breaths do
 		table.insert(ids, `rbxassetid://{id}`)

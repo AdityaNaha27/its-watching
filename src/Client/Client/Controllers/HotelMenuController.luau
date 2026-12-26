@@ -61,11 +61,11 @@ end
 local function describeControls(): string
 	local input = UserInputService.PreferredInput
 	if input == Enum.PreferredInput.Touch then
-		return "Tap RUN to run. Tap CROUCH to get down"
+		return "RUN and CROUCH to move, LIGHT for your flashlight"
 	elseif input == Enum.PreferredInput.Gamepad then
-		return "Hold LT to run. B to crouch. D-pad up for the menu"
+		return "LT to run. B to crouch. Y for your flashlight. D-pad up for the menu"
 	end
-	return "Hold Shift to run. C to crouch. P for the menu"
+	return "Shift to run. C to crouch. F for your flashlight. P for the menu"
 end
 
 local function showHint()

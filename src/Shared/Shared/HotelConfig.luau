@@ -45,6 +45,31 @@ local HotelConfig = {
 		CrouchBobScale = 0.7,
 	},
 
+	Flashlight = {
+		Color = Color3.fromRGB(255, 238, 206),
+		-- A bright centre inside a wide, faint glow.
+		Beam = { Angle = 38, Range = 60, Brightness = 3 },
+		Spill = { Angle = 85, Range = 26, Brightness = 0.7 },
+		-- How quickly the beam catches up with the eyes. Lower lags more.
+		Follow = 14,
+		SwitchSeconds = 0.25,
+		LookSendSeconds = 0.1,
+	},
+
+	Interaction = {
+		-- How far a player can reach, in studs from their eyes.
+		Distance = 7,
+		-- Extra the server allows, because players move while a message travels.
+		ServerSlack = 2.5,
+		CooldownSeconds = 0.25,
+		MessageSeconds = 3.5,
+	},
+
+	Door = {
+		OpenDegrees = 95,
+		Seconds = 1,
+	},
+
 	-- The white bar that shows how much running is left.
 	EnergyBar = {
 		Width = 300,
@@ -75,6 +100,20 @@ local HotelConfig = {
 		BreathVolume = 3.5,
 		-- Breathing can be heard once this little breath is left.
 		BreathBelow = 0.5,
+		-- Placeholders from Pro Sound Effects. Start and Stop pick one moment
+		-- out of a longer recording, in seconds.
+		Effects = {
+			FlashlightOn = { Id = 9126027903, Start = 0.86, Stop = 1.15, Volume = 0.35, Speed = 1.15 },
+			FlashlightOff = { Id = 9126027917, Start = 0.74, Stop = 1.05, Volume = 0.4, Speed = 1 },
+			Switch = { Id = 9120488300, Start = 0.52, Stop = 0.95, Volume = 0.45 },
+			DoorOpen = { Id = 9114829600, Start = 0.34, Stop = 0.68, Volume = 0.8 },
+			DoorCreak = { Id = 9120839599, Start = 0.75, Stop = 2, Volume = 1.6, Speed = 0.9 },
+			DoorClose = { Id = 9114829600, Start = 0.68, Stop = 1.4, Volume = 1 },
+			Locked = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 1.2 },
+			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },
+			-- Very quiet recording.
+			PickUp = { Id = 9116174434, Start = 0.12, Stop = 0.81, Volume = 6 },
+		},
 	},
 }
 

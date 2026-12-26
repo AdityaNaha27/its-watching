@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
+local TouchControls = require(script.Parent.Parent:WaitForChild("TouchControls"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
 local Move, View, SoundConfig = Config.Movement, Config.View, Config.Sound
@@ -18,7 +19,6 @@ local Move, View, SoundConfig = Config.Movement, Config.View, Config.Sound
 local BOB_SETTING = "HeadMovement"
 -- Seconds a tapped run survives standing still.
 local TOUCH_RUN_GRACE = 1
-local TOUCH_BUTTON_TRANSPARENCY = 0.35
 local AFTER_CAMERA = Enum.RenderPriority.Camera.Value + 1
 
 export type Stance = "Stand" | "Sprint" | "Crouch"
@@ -29,7 +29,6 @@ local random = Random.new()
 local stanceEvent: RemoteEvent
 local context: InputContext
 local sprintAction: InputAction
-local touchScreen: ScreenGui
 
 local character: Model? = nil
 local humanoid: Humanoid? = nil
@@ -214,44 +213,28 @@ local function bind(action: InputAction, keys: { Enum.KeyCode })
 	end
 end
 
-local function createTouchButton(
-	name: string,
-	text: string,
-	position: UDim2,
-	onPressed: () -> ()
-)
-	local button = Interface.createButton(name, UDim2.fromOffset(120, 64), 22, touchScreen, function()
-		if context.Enabled then
-			onPressed()
-		end
-	end)
-	-- Never steps into the controller highlight.
-	button.button.Selectable = false
-	button.button.AnchorPoint = Vector2.new(1, 1)
-	button.button.Position = position
-	-- Stays see-through; a tap would otherwise leave it solid.
-	button.button.BackgroundTransparency = TOUCH_BUTTON_TRANSPARENCY
-	button.button:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function()
-		button.button.BackgroundTransparency = TOUCH_BUTTON_TRANSPARENCY
-	end)
-	button.setText(text)
-end
-
 local function refreshTouch()
-	touchScreen.Enabled = HotelController.isInside() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	TouchControls.setVisible(
+		HotelController.isInside() and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	)
 end
 
 function MovementController.Start()
 	stanceEvent = ReplicatedStorage:WaitForChild("StanceEvent") :: RemoteEvent
 	bobAllowed = TeleportService:GetTeleportSetting(BOB_SETTING) ~= false
 
-	touchScreen = Interface.createScreen("TouchControls", 2)
-	touchScreen.Enabled = false
-	createTouchButton("Sprint", "RUN", UDim2.new(1, -28, 1, -36), function()
+	TouchControls.addButton("Sprint", "RUN", 0, 0, function()
+		if not context.Enabled then
+			return
+		end
 		isTouchRunning = not isTouchRunning
 		touchRunEndsAt = os.clock() + TOUCH_RUN_GRACE
 	end)
-	createTouchButton("Crouch", "CROUCH", UDim2.new(1, -164, 1, -36), MovementController.toggleCrouch)
+	TouchControls.addButton("Crouch", "CROUCH", 1, 0, function()
+		if context.Enabled then
+			MovementController.toggleCrouch()
+		end
+	end)
 
 	context = Instance.new("InputContext")
 	context.Name = "Movement"

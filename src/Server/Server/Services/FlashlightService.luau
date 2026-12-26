@@ -1,0 +1,48 @@
+--!strict
+-- Shares each guard's flashlight with the team: whether it is on, and how far
+-- up or down they are looking. Both are attributes on the body, which every
+-- client reads to draw the beam.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Flashlight
+local HotelService = require(script.Parent:WaitForChild("HotelService"))
+
+local FlashlightService = {}
+
+local lastSwitch: { [Player]: number } = {}
+
+function FlashlightService.Init()
+	local switchEvent = Instance.new("RemoteEvent")
+	switchEvent.Name = "FlashlightEvent"
+	switchEvent.Parent = ReplicatedStorage
+	-- Lost messages do not matter, because the next one follows at once.
+	local lookEvent = Instance.new("UnreliableRemoteEvent")
+	lookEvent.Name = "LookEvent"
+	lookEvent.Parent = ReplicatedStorage
+
+	switchEvent.OnServerEvent:Connect(function(player: Player, on: unknown)
+		local character = player.Character
+		if type(on) ~= "boolean" or not character or not HotelService.isInside(player) then
+			return
+		end
+		local now = os.clock()
+		if now - (lastSwitch[player] or 0) < Config.SwitchSeconds * 0.5 then
+			return
+		end
+		lastSwitch[player] = now
+		character:SetAttribute("Flashlight", on)
+	end)
+	lookEvent.OnServerEvent:Connect(function(player: Player, degrees: unknown)
+		local character = player.Character
+		if type(degrees) == "number" and degrees == degrees and character and HotelService.isInside(player) then
+			character:SetAttribute("LookPitch", math.clamp(math.round(degrees), -85, 85))
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		lastSwitch[player] = nil
+	end)
+end
+
+return FlashlightService

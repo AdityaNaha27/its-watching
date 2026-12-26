@@ -524,6 +524,15 @@ The game should include:
 
 ### Interaction system
 
+In the game now:
+
+- Look at something close and a small prompt appears. E, X on a controller, or a tap uses it.
+- Everyone sees the same doors, lights and items.
+- Doors swing away from whoever opens them, and never trap anyone.
+- Items belong to the whole team, so one person cannot leave with the only key.
+- Each guard has a flashlight, off at the start. There are no batteries for now. Teammates see the beam move with their head.
+
+
 Create a reusable interaction framework supporting:
 
 - Doors.
