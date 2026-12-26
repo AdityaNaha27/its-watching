@@ -490,6 +490,17 @@ The main location is the Meridian Hotel.
 - **Main entrance:** large glass doors, locked from 10 pm to 6 am as a house rule. Beyond them is a dark, wet street with street lamps, a parked car and one lit window. Players can see the way out and cannot use it.
 - **Back corridor:** staff room, electrical room, storeroom and the stairs down to the office. It loops, so there is always a second way round. A low gap joins the staff room and the electrical room.
 
+### The first wrong things
+
+Quiet, and never a jump scare. A shift uses three or four of these, picked at random, with long gaps. None takes control away from the player.
+
+- **Office monitors** (only the watcher sees): a figure on floor 7 with its back to the camera; one more person than is really up there; the office itself from behind the watcher, with somebody in the doorway.
+- **Floor 7:** a closed room knocks back; room 704 stands open when they return; light and two feet under a door, which step away; a baby crying behind a door, which stops dead when someone reaches it.
+- **Ground floor:** the pram from the storeroom blocks the corridor, facing them; somebody across the street, gone after a look away (only one player sees).
+- **Anywhere, to someone alone:** every sound stops, then one breath behind them.
+
+Turned down by the overseer: passing footsteps, the desk bell, the staring receptionist, the empty lift, an extra door, and new lines in the journal.
+
 ### The receptionist
 
 A creepy old lady behind the front desk. She stoops, smiles, and slowly turns her head to follow whoever is nearest. She gives the team its first job, checking the office monitors. After that she has only a few set lines: no items, no help, and no part in any puzzle. Her lines are in `Shared/Dialogue`. Nothing she hints at is ever explained.

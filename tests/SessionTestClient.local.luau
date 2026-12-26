@@ -66,6 +66,23 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			stained = gui.Page.Content:FindFirstChild("Stain") ~= nil,
 			busy = require(script.Parent.Interface).hasActiveWindow(),
 		})
+	elseif kind == "scare" then
+		-- What this player could see or hear right now that is not real.
+		local gui = game:GetService("Players").LocalPlayer.PlayerGui
+		local out = { screens = {}, behind = gui:FindFirstChild("OfficeBehind") ~= nil, street = workspace:FindFirstChild("Figure") ~= nil, crying = false }
+		for _, feed in gui:GetChildren() do
+			local view = feed.Name == "OfficeFeed" and feed.Screen:FindFirstChildOfClass("ViewportFrame")
+			local world = view and view:FindFirstChildOfClass("WorldModel")
+			if world then
+				local list = {}
+				for _, m in world:GetChildren() do if m:IsA("Model") then table.insert(list, m.Name) end end
+				out.screens[feed.Adornee.Name] = list
+			end
+		end
+		for _, door in workspace.Hotel.Floor7.Doors:GetChildren() do
+			if door:IsA("Model") and door.Leaf:FindFirstChild("Crying") then out.crying = true end
+		end
+		remote:FireServer("scare", out)
 	elseif kind == "inviteSend" then
 		ReplicatedStorage.InviteEvent:FireServer(...)
 	elseif kind == "notice" then

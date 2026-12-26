@@ -31,6 +31,8 @@ local HotelAmbienceController = {}
 local random = Random.new()
 local failing: { Failing } = {}
 local room: Sound
+local rains: { Sound } = {}
+local quietUntil = 0
 
 local function add(part: Instance)
 	if not part:IsA("BasePart") or not part:IsDescendantOf(Workspace) then
@@ -101,6 +103,27 @@ local function creak()
 	end)
 end
 
+-- Everything goes quiet: the hum, the rain and the building itself.
+function HotelAmbienceController.hush(seconds: number, fadeSeconds: number)
+	quietUntil = os.clock() + seconds
+	local quietened: { [Sound]: number } = { [room] = Config.RoomVolume }
+	for _, rain in rains do
+		if rain.Parent then
+			quietened[rain] = Config.RainVolume
+		end
+	end
+	for sound in quietened do
+		TweenService:Create(sound, TweenInfo.new(fadeSeconds), { Volume = 0 }):Play()
+	end
+	task.delay(seconds, function()
+		if HotelController.isInside() then
+			for sound, volume in quietened do
+				TweenService:Create(sound, TweenInfo.new(2.5), { Volume = volume }):Play()
+			end
+		end
+	end)
+end
+
 function HotelAmbienceController.Start()
 	for _, part in CollectionService:GetTagged("FailingLight") do
 		add(part)
@@ -127,6 +150,7 @@ function HotelAmbienceController.Start()
 		rain.RollOffMinDistance = 8
 		rain.RollOffMaxDistance = Config.RainDistance
 		setPlaying(rain, Config.RainVolume)
+		table.insert(rains, rain)
 	end
 	for _, part in CollectionService:GetTagged("RainHeard") do
 		hearRain(part)
@@ -155,7 +179,7 @@ function HotelAmbienceController.Start()
 	task.spawn(function()
 		while true do
 			task.wait(math.clamp(-math.log(1 - random:NextNumber()) * Config.CreakAverage, 9, 140))
-			if HotelController.isInside() then
+			if HotelController.isInside() and os.clock() > quietUntil then
 				creak()
 			end
 		end

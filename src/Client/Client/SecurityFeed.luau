@@ -231,6 +231,7 @@ function SecurityFeed.new(monitor: BasePart, parent: Instance, name: string?): F
 	label.Parent = screen
 
 	local notice = label:Clone()
+	notice.Text = ""
 	notice.TextSize = 34
 	notice.TextXAlignment = Enum.TextXAlignment.Center
 	notice.Position = UDim2.fromScale(0, 0.4)

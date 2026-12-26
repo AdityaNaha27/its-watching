@@ -6,6 +6,7 @@
 
 local Players = game:GetService("Players")
 
+local Figure = require(script.Parent:WaitForChild("Figure"))
 local SecurityFeed = require(script.Parent:WaitForChild("SecurityFeed"))
 
 export type LiveFeed = {
@@ -14,7 +15,13 @@ export type LiveFeed = {
 	-- Moves the people in the picture. Call this a few times each second.
 	step: () -> (),
 	clear: () -> (),
+	-- Somebody who is not really there. Returns how to take them away.
+	addFigure: (at: CFrame, light: number) -> () -> (),
+	-- A copy of a real person. Follows them at `offset`, or stands at `at`.
+	addTwin: (player: Player, offset: Vector3?, at: CFrame?) -> (() -> ())?,
 }
+
+type Twin = { double: Double, offset: Vector3?, at: CFrame? }
 
 type Double = { character: Model, model: Model, parts: { [BasePart]: BasePart } }
 type Lamp = { position: Vector3, range: number, strength: number }
@@ -37,8 +44,8 @@ local function findLamps(source: Instance): { Lamp }
 	return lamps
 end
 
-local function brightnessAt(lamps: { Lamp }, point: Vector3): number
-	local total = DARK
+local function brightnessAt(lamps: { Lamp }, point: Vector3, darkest: number): number
+	local total = darkest
 	for _, lamp in lamps do
 		local near = 1 - math.min((lamp.position - point).Magnitude / lamp.range, 1)
 		total += near * near * lamp.strength * 1.1
@@ -57,7 +64,7 @@ local function paint(part: BasePart, light: number)
 	part.Material = Enum.Material.SmoothPlastic
 end
 
-local function addCopy(part: BasePart, lamps: { Lamp }, parent: Instance)
+local function addCopy(part: BasePart, lamps: { Lamp }, darkest: number, parent: Instance)
 	local size = part.Size
 	if part.Transparency >= 1 or math.max(size.X, size.Y, size.Z) < SMALLEST then
 		return
@@ -78,7 +85,7 @@ local function addCopy(part: BasePart, lamps: { Lamp }, parent: Instance)
 			copy.Color = Color3.new(1, 1, 1)
 			copy.Material = Enum.Material.Neon
 		else
-			paint(copy, brightnessAt(lamps, copy.Position))
+			paint(copy, brightnessAt(lamps, copy.Position, darkest))
 		end
 		copy.Parent = parent
 	end
@@ -165,7 +172,8 @@ local function createDouble(character: Model, parent: Instance): Double?
 end
 
 -- `source` is the floor, and `eye` is the camera on its wall.
-function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model): LiveFeed
+-- `darkest` is how bright the picture is where no lamp reaches.
+function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkest: number?): LiveFeed
 	local view = feed.view
 	view.Ambient = VIEW
 	view.LightColor = Color3.fromRGB(90, 90, 90)
@@ -175,6 +183,7 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model): LiveF
 	world.Parent = view
 	local scenery: Folder? = nil
 	local doubles: { [Player]: Double } = {}
+	local twins: { Twin } = {}
 
 	local live = {}
 
@@ -194,7 +203,7 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model): LiveF
 		local lamps = findLamps(source)
 		for _, item in source:GetDescendants() do
 			if item:IsA("BasePart") and not item:IsDescendantOf(eye) then
-				addCopy(item, lamps, folder)
+				addCopy(item, lamps, darkest or DARK, folder)
 			end
 		end
 		folder.Parent = world
@@ -232,10 +241,45 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model): LiveF
 				end
 			end
 		end
+		for _, twin in twins do
+			local root = twin.double.character:FindFirstChild("HumanoidRootPart")
+			local move = CFrame.new(twin.offset or Vector3.zero)
+			if twin.at and root and root:IsA("BasePart") then
+				move = twin.at * root.CFrame:Inverse()
+			end
+			for original, copy in twin.double.parts do
+				copy.CFrame = move * original.CFrame
+			end
+		end
 		for player in doubles do
 			if player.Parent ~= Players then
 				remove(player)
 			end
+		end
+	end
+
+	function live.addFigure(at: CFrame, light: number): () -> ()
+		local figure = Figure.build(at, light)
+		figure.Parent = world
+		return function()
+			figure:Destroy()
+		end
+	end
+
+	function live.addTwin(player: Player, offset: Vector3?, at: CFrame?): (() -> ())?
+		local character = player.Character
+		local double = character and createDouble(character, world)
+		if not double then
+			return nil
+		end
+		local twin: Twin = { double = double, offset = offset, at = at }
+		table.insert(twins, twin)
+		return function()
+			local index = table.find(twins, twin)
+			if index then
+				table.remove(twins, index)
+			end
+			double.model:Destroy()
 		end
 	end
 

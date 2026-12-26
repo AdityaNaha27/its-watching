@@ -1,0 +1,124 @@
+--!strict
+-- Every number behind the scares: how many, how often, how far, how long and
+-- how loud. All times are in seconds and all distances in studs.
+
+local ScareConfig = {
+	-- Who may open the test menu in the real game. Always allowed in Studio.
+	Developers = { 755524274 },
+
+	Director = {
+		-- How many scares one shift uses, picked at random.
+		PerShift = NumberRange.new(3, 4),
+		-- Quiet at the start of a shift, and between two scares.
+		FirstAfter = NumberRange.new(75, 130),
+		QuietBetween = NumberRange.new(80, 170),
+		-- How often it looks for a good moment.
+		LookEvery = 2,
+	},
+
+	-- When something may vanish: it has been on screen this long, and then the
+	-- player looks this many degrees away from it.
+	Look = {
+		SeenSeconds = 1.2,
+		SeenDegrees = 32,
+		AwayDegrees = 52,
+		AwaySeconds = 0.25,
+	},
+
+	-- Watching the monitors means standing this close to them.
+	WatchDistance = 11,
+
+	-- 1. A figure with its back to the camera on floor 7.
+	FigureOnCamera = {
+		WaitSeconds = 45,
+		LongestSeconds = 16,
+		-- How far down the corridor it stands. Camera A only sees the near end
+		-- until the far lamps are mended.
+		Distance = { CameraA = 18, CameraB = 25 },
+		-- Pale enough to notice on a bad screen, dark enough to doubt.
+		Light = 1.7,
+		StaticSeconds = 0.45,
+	},
+
+	-- 2. One more person on the screen than is really there.
+	ExtraPerson = {
+		WaitSeconds = 40,
+		LongestSeconds = 22,
+		-- Behind the real teammate, copying every step.
+		Behind = 6,
+		StaticSeconds = 0.35,
+	},
+
+	-- 4. A closed room knocks back.
+	KnockBack = {
+		Distance = NumberRange.new(4, 13),
+	},
+
+	-- 5. Room 704 is open, though nobody opened it. Has no numbers of its own.
+
+	-- 11. A screen shows the office from behind the person watching it.
+	OfficeFromBehind = {
+		WaitSeconds = 45,
+		LongestSeconds = 14,
+		StaticSeconds = 0.4,
+		FramesPerSecond = 8,
+		-- How bright the picture is in the corners.
+		Darkest = 0.5,
+	},
+
+	-- 12. Light under a closed door, and two feet in it.
+	FeetUnderDoor = {
+		Distance = NumberRange.new(13, 36),
+		-- They step away when someone comes this close.
+		LeaveDistance = 8.5,
+		LongestSeconds = 40,
+		Brightness = 1.6,
+	},
+
+	-- 13. The pram has moved.
+	Pram = {
+		-- Someone has to have been this close to it first.
+		SeenDistance = 15,
+		-- And nobody may be this close to where it goes.
+		ClearDistance = 13,
+	},
+
+	-- 14. Somebody across the street.
+	AcrossStreet = {
+		WaitSeconds = 70,
+		LongestSeconds = 14,
+	},
+
+	-- 15. A baby crying behind a door on floor 7.
+	Crying = {
+		SoundId = 9113241290,
+		-- Skips the quiet opening of the recording.
+		StartAt = 9,
+		Volume = 2.2,
+		-- Full volume within this distance.
+		FullDistance = 12,
+		Speed = 0.94,
+		Distance = NumberRange.new(16, 55),
+		HeardDistance = 75,
+		-- It stops dead when someone comes this close to the door.
+		StopDistance = 8,
+		LongestSeconds = 42,
+		-- How much the wall dulls it far away, and right beside the door. In
+		-- decibels, for high sounds.
+		MuffleFar = -26,
+		MuffleNear = -11,
+	},
+
+	-- 16. Every sound stops, then one breath behind you.
+	Silence = {
+		Seconds = 5,
+		FadeSeconds = 0.5,
+		BreathId = 9113586144,
+		BreathVolume = 10,
+		BreathSpeed = 0.62,
+		-- Nobody else may be this close.
+		AloneDistance = 26,
+	},
+}
+
+return table.freeze(ScareConfig)

@@ -177,6 +177,8 @@ local HotelConfig = {
 			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },
 			Paper = { Id = 9118836942, Start = 0.25, Stop = 0.95, Volume = 5 },
 			Knock = { Id = 9114141555, Start = 0.05, Stop = 0.95, Volume = 4 },
+			-- The same knock, slower and from the other side.
+			KnockBack = { Id = 9114141555, Start = 0.05, Stop = 0.95, Volume = 7, Speed = 0.68 },
 			FuseFit = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.6, Speed = 1.5 },
 			LiftDoors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 0.45 },
 			LiftMotor = { Id = 9114533605, Start = 0.95, Stop = 6.2, Volume = 0.9 },

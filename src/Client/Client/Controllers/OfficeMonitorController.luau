@@ -23,6 +23,8 @@ type Screen = {
 	hasSignal: boolean,
 	nextStatic: number,
 	staticUntil: number,
+	-- Something else is using the glass.
+	isCovered: boolean,
 }
 
 local OfficeMonitorController = {}
@@ -65,6 +67,7 @@ local function create(office: Instance, floor: Model)
 			hasSignal = true,
 			nextStatic = os.clock() + pick(Config.StaticEvery),
 			staticUntil = 0,
+			isCovered = false,
 		}
 		local source = LIVE[index]
 		if source then
@@ -109,6 +112,44 @@ local function step(screen: Screen)
 	end
 end
 
+-- A camera on floor 7 that has a picture right now, for things that should
+-- not be on it. Nil while this player is too far away to see the screens.
+function OfficeMonitorController.getLive(cameraName: string): LiveFeed.LiveFeed?
+	for _, screen in screens do
+		if screen.eye and screen.eye.Name == cameraName and screen.hasSignal and screen.feed.gui.Enabled then
+			return screen.live
+		end
+	end
+	return nil
+end
+
+function OfficeMonitorController.getMonitor(cameraName: string): BasePart?
+	for _, screen in screens do
+		if screen.eye and screen.eye.Name == cameraName then
+			return screen.feed.gui.Adornee :: BasePart
+		end
+	end
+	return nil
+end
+
+-- A burst of static, which hides a change in the picture.
+function OfficeMonitorController.disturb(cameraName: string, seconds: number)
+	for _, screen in screens do
+		if screen.eye and screen.eye.Name == cameraName then
+			screen.staticUntil = os.clock() + seconds
+		end
+	end
+end
+
+-- Takes one of the modelled floors off its screen, or puts it back.
+function OfficeMonitorController.setCovered(index: number, isCovered: boolean)
+	local screen = screens[index]
+	if screen then
+		screen.isCovered = isCovered
+		screen.feed.gui.Enabled = not isCovered
+	end
+end
+
 local function run()
 	while not HotelController.isInside() do
 		task.wait(0.5)
@@ -134,7 +175,7 @@ local function run()
 		if shouldShow ~= isOn then
 			isOn = shouldShow
 			for _, screen in screens do
-				screen.feed.gui.Enabled = isOn
+				screen.feed.gui.Enabled = isOn and not screen.isCovered
 				if screen.live and not isOn then
 					screen.live.clear()
 				end

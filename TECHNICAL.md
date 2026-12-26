@@ -81,6 +81,11 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/FirstJobService` | The dead camera on floor 7: sends the team to the receptionist, then the monitors, fuse box, far lamps. The screens follow `CameraLive` on `Floor7.Cameras.CameraB` | Tested in Studio, 3 simulated players |
 | `Shared/Documents` | The words on every paper. Leave an empty line between paragraphs | Tested on PC and phone shapes |
 | `Server/Services/JournalService` | The team's journal: current job, items, papers. Papers are objects of kind `Paper` with a `Paper` attribute from `Documents` | Tested in Studio, 3 simulated players |
+| `Shared/ScareConfig` | Every number behind the scares, and who may open the test menu | Tested in Studio |
+| `Server/Services/ScareService` | Chooses when a scare happens and to whom. 3 or 4 a shift, each at most once, one at a time. Runs the shared ones | Tested in Studio, 3 simulated players |
+| `Client/Controllers/ScareController` | The scares only one player sees or hears. Reports back if they were never seen, so they can return later | Tested in Studio, 3 simulated players |
+| `Client/Controllers/ScareMenuController` | The developer's test menu: K, or TEST on a phone. The server checks who is asking | Tested in Studio. Being hidden from other players needs the live game |
+| `Client/Figure` | The nameless person on cameras and across the street | Tested in Studio |
 | `Client/PaperStain` | The bloody smear on papers marked `IsBloody` in `Documents` | Tested on PC and phone shapes |
 | `Client/Controllers/JournalController` | The page being read, and the journal window. J, D-pad down, or a button on phones | Tested in Studio. Controller not tested |
 | `Client/LiveFeed` | Shows a real floor on a screen: copies it once with its lamps painted on, then moves grey copies of the people in it | Tested in Studio, 3 simulated players |
@@ -150,6 +155,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `AvatarTest` | 4 | Figures and formation on every screen |
 | `AdmissionTest` | 3 | Several teams on one server: joining, invites, blocking, chat, closing |
 | `TravelTest` | 4 | Going to a run and back, and what happens when a move fails |
+| `ScareTest` | 3 | Every scare: who sees it, when it may not happen, and how it ends |
 | `JournalTest` | 3 | Reading, sharing, the job at every step, reaching all six papers, emptying |
 | `FirstJobTest` | 3 | The whole first job, and what the watcher sees |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |

@@ -1,0 +1,312 @@
+--!strict
+-- Shows the scares that only this player sees or hears. The server decides
+-- when. Nothing here moves the camera or takes control away.
+-- Every number is in ScareConfig.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Client = script.Parent.Parent
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig"))
+local Figure = require(Client:WaitForChild("Figure"))
+local LiveFeed = require(Client:WaitForChild("LiveFeed"))
+local SecurityFeed = require(Client:WaitForChild("SecurityFeed"))
+local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
+local HotelController = require(script.Parent:WaitForChild("HotelController"))
+local OfficeMonitorController = require(script.Parent:WaitForChild("OfficeMonitorController"))
+
+local ScareController = {}
+
+local localPlayer = Players.LocalPlayer
+local event: RemoteEvent
+-- Goes up when everything must stop, such as at the end of a shift.
+local current = 0
+local crying: { sound: Sound, muffle: EqualizerSoundEffect, leaf: BasePart }? = nil
+
+local function degreesTo(point: Vector3): number
+	local camera = Workspace.CurrentCamera.CFrame
+	return math.deg(math.acos(math.clamp(camera.LookVector:Dot((point - camera.Position).Unit), -1, 1)))
+end
+
+local function isStopped(this: number): boolean
+	return this ~= current or not HotelController.isInside()
+end
+
+-- Waits until this player is not looking at a point, for a while at most.
+local function waitUntilUnwatched(this: number, point: Vector3, seconds: number)
+	local latest = os.clock() + seconds
+	while not isStopped(this) and os.clock() < latest and degreesTo(point) < Config.Look.AwayDegrees do
+		task.wait(0.1)
+	end
+end
+
+-- Waits until the player has had a proper look and then looked away. Returns
+-- false if they never saw it.
+local function waitUntilSeen(this: number, point: Vector3, waitSeconds: number, longestSeconds: number, isVisible: (() -> boolean)?): boolean
+	local begun, seen, away = os.clock(), 0, 0
+	local firstSeen = 0
+	while not isStopped(this) do
+		local passed = task.wait(0.05)
+		local angle = degreesTo(point)
+		if angle < Config.Look.SeenDegrees and (not isVisible or isVisible()) then
+			seen += passed
+			away = 0
+			if seen >= Config.Look.SeenSeconds and firstSeen == 0 then
+				firstSeen = os.clock()
+			end
+		elseif angle > Config.Look.AwayDegrees then
+			away += passed
+		end
+		if firstSeen > 0 and (away > Config.Look.AwaySeconds or os.clock() - firstSeen > longestSeconds) then
+			return true
+		elseif firstSeen == 0 and os.clock() - begun > waitSeconds then
+			return false
+		end
+	end
+	return firstSeen > 0
+end
+
+-- Still standing at the monitors?
+local function isNear(point: Vector3): () -> boolean
+	return function()
+		return (Workspace.CurrentCamera.CFrame.Position - point).Magnitude < Config.WatchDistance + 6
+	end
+end
+
+local handlers: { [string]: (this: number, ...any) -> boolean } = {}
+
+-- Down the corridor from a camera, on the floor.
+local function getSpotOnFloor7(cameraName: string, distance: number): CFrame
+	local eye = (Workspace :: any).Hotel.Floor7.Cameras[cameraName]:GetAttribute("View") :: CFrame
+	local along = if eye.LookVector.Z > 0 then 1 else -1
+	-- Off centre, with the dark end of the corridor behind it.
+	local at = Vector3.new(along * -0.7, 60.05, eye.Position.Z + along * distance)
+	-- Facing away from the camera.
+	return CFrame.lookAt(at, at + Vector3.new(0, 0, along))
+end
+
+function handlers.FigureOnCamera(this, cameraName)
+	local settings = Config.FigureOnCamera
+	local live, monitor = OfficeMonitorController.getLive(cameraName), OfficeMonitorController.getMonitor(cameraName)
+	if not live or not monitor then
+		return false
+	end
+	waitUntilUnwatched(this, monitor.Position, 6)
+	OfficeMonitorController.disturb(cameraName, settings.StaticSeconds)
+	task.wait(settings.StaticSeconds * 0.4)
+	local remove = live.addFigure(getSpotOnFloor7(cameraName, settings.Distance[cameraName]), settings.Light)
+	local wasSeen = waitUntilSeen(this, monitor.Position, settings.WaitSeconds, settings.LongestSeconds, isNear(monitor.Position))
+	-- If they are still staring, static covers it. If not, it is simply gone.
+	if degreesTo(monitor.Position) < Config.Look.AwayDegrees then
+		OfficeMonitorController.disturb(cameraName, settings.StaticSeconds)
+		task.wait(settings.StaticSeconds * 0.4)
+	end
+	remove()
+	return wasSeen
+end
+
+function handlers.ExtraPerson(this, cameraName, other: Player?)
+	local settings = Config.ExtraPerson
+	local live, monitor = OfficeMonitorController.getLive(cameraName), OfficeMonitorController.getMonitor(cameraName)
+	if not live or not monitor then
+		return false
+	end
+	OfficeMonitorController.disturb(cameraName, settings.StaticSeconds)
+	task.wait(settings.StaticSeconds * 0.4)
+	local remove: (() -> ())? = nil
+	local root = other and other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+	if other and root and root:IsA("BasePart") then
+		-- Further from the camera than they are, unless there is no room.
+		local eye = (Workspace :: any).Hotel.Floor7.Cameras[cameraName]:GetAttribute("View") :: CFrame
+		local along = if eye.LookVector.Z > 0 then settings.Behind else -settings.Behind
+		local z = root.Position.Z + along
+		if z < 947 or z > 1009 then
+			along = -along
+		end
+		remove = live.addTwin(other, Vector3.new(0, 0, along))
+	else
+		remove = live.addTwin(localPlayer, nil, getSpotOnFloor7(cameraName, 20) * CFrame.new(0, 3, 0) * CFrame.Angles(0, math.pi, 0))
+	end
+	if not remove then
+		return false
+	end
+	local wasSeen = waitUntilSeen(this, monitor.Position, settings.WaitSeconds, settings.LongestSeconds, isNear(monitor.Position))
+	if degreesTo(monitor.Position) < Config.Look.AwayDegrees then
+		OfficeMonitorController.disturb(cameraName, settings.StaticSeconds)
+		task.wait(settings.StaticSeconds * 0.4)
+	end
+	remove()
+	return wasSeen
+end
+
+function handlers.OfficeFromBehind(this)
+	local settings = Config.OfficeFromBehind
+	local office = (Workspace :: any).Hotel.Office :: Model
+	local monitor = (office :: any).Monitors.Monitor5 :: BasePart
+	-- High in the far corner, looking back at the desk and the doorway.
+	local eye = Instance.new("Model")
+	eye:SetAttribute("View", CFrame.lookAt(Vector3.new(3, -12.6, 1010), Vector3.new(-4.2, -16.4, 988)))
+
+	waitUntilUnwatched(this, monitor.Position, 6)
+	local feed = SecurityFeed.new(monitor, localPlayer:WaitForChild("PlayerGui"), "OfficeBehind")
+	feed.setLabel("OFFICE")
+	feed.setStatic(1)
+	OfficeMonitorController.setCovered(5, true)
+	feed.setNotice("")
+	local live = LiveFeed.new(feed, office, eye, settings.Darkest)
+	live.rebuild()
+	-- In the doorway, looking at whoever is at the desk.
+	local doorway = Vector3.new(0.3, -19.95, 986.4)
+	local remove = live.addFigure(CFrame.lookAt(doorway, Vector3.new(-8, doorway.Y, 993)), Config.FigureOnCamera.Light)
+	live.step()
+	task.wait(settings.StaticSeconds)
+	feed.setStatic(0)
+
+	local isShowing = true
+	task.spawn(function()
+		while isShowing do
+			live.step()
+			feed.stepGrain()
+			task.wait(1 / settings.FramesPerSecond)
+		end
+	end)
+	local wasSeen = waitUntilSeen(this, monitor.Position, settings.WaitSeconds, settings.LongestSeconds, isNear(monitor.Position))
+	feed.setStatic(1)
+	task.wait(0.25)
+	isShowing = false
+	remove()
+	feed.gui:Destroy()
+	eye:Destroy()
+	OfficeMonitorController.setCovered(5, false)
+	return wasSeen
+end
+
+function handlers.AcrossStreet(this)
+	local settings = Config.AcrossStreet
+	-- On the far pavement, straight across from the doors.
+	local at = Vector3.new(-73, -1.05, 989.5)
+	local chest = at + Vector3.new(0, 4, 0)
+	waitUntilUnwatched(this, chest, 30)
+	if isStopped(this) or degreesTo(chest) < Config.Look.AwayDegrees then
+		return false
+	end
+	local figure = Figure.build(CFrame.lookAt(at, Vector3.new(-20, at.Y, 987)), 1)
+	figure.Parent = Workspace
+
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { localPlayer.Character :: Instance }
+	local function canSee(): boolean
+		-- Through the glass, but not through a wall.
+		local from = Workspace.CurrentCamera.CFrame.Position
+		for _ = 1, 6 do
+			local hit = Workspace:Raycast(from, chest - from, params)
+			if not hit then
+				return true
+			elseif hit.Instance.Transparency < 0.3 then
+				return false
+			end
+			from = hit.Position + (chest - from).Unit * 0.1
+		end
+		return false
+	end
+	local wasSeen = waitUntilSeen(this, chest, settings.WaitSeconds, settings.LongestSeconds, canSee)
+	-- Never vanishes while they are watching.
+	waitUntilUnwatched(this, chest, 60)
+	figure:Destroy()
+	return wasSeen
+end
+
+function handlers.Silence(this)
+	local settings = Config.Silence
+	HotelAmbienceController.hush(settings.Seconds + 1.5, settings.FadeSeconds)
+	task.wait(settings.Seconds)
+	if isStopped(this) then
+		return true
+	end
+	local point = Instance.new("Attachment")
+	point.WorldCFrame = Workspace.CurrentCamera.CFrame * CFrame.new(0.5, 0, 1.6)
+	point.Parent = Workspace.Terrain
+	local breath = Instance.new("Sound")
+	breath.SoundId = `rbxassetid://{settings.BreathId}`
+	breath.Volume = settings.BreathVolume
+	breath.PlaybackSpeed = settings.BreathSpeed
+	breath.RollOffMinDistance = 5
+	breath.RollOffMaxDistance = 20
+	breath.Parent = point
+	breath:Play()
+	-- Stays behind them however they turn, until it is over.
+	local following = RunService.PreRender:Connect(function()
+		point.WorldCFrame = Workspace.CurrentCamera.CFrame * CFrame.new(0.5, 0, 1.6)
+	end)
+	task.wait(6)
+	following:Disconnect()
+	point:Destroy()
+	return true
+end
+
+-- The crying is heard by everyone, so it does not report back.
+local function stopCrying(fadeSeconds: number)
+	local old = crying
+	crying = nil
+	if old then
+		if fadeSeconds > 0 then
+			TweenService:Create(old.sound, TweenInfo.new(fadeSeconds), { Volume = 0 }):Play()
+			task.wait(fadeSeconds)
+		end
+		old.sound:Destroy()
+	end
+end
+
+local function startCrying(leaf: BasePart)
+	stopCrying(0)
+	local settings = Config.Crying
+	local sound = Instance.new("Sound")
+	sound.Name = "Crying"
+	sound.SoundId = `rbxassetid://{settings.SoundId}`
+	sound.Volume = 0
+	sound.PlaybackSpeed = settings.Speed
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = settings.FullDistance
+	sound.RollOffMaxDistance = settings.HeardDistance
+	local muffle = Instance.new("EqualizerSoundEffect")
+	muffle.HighGain = settings.MuffleFar
+	muffle.MidGain = settings.MuffleFar / 3
+	muffle.LowGain = 0
+	muffle.Parent = sound
+	sound.Parent = leaf
+	sound:Play()
+	sound.TimePosition = settings.StartAt
+	TweenService:Create(sound, TweenInfo.new(3), { Volume = settings.Volume }):Play()
+	crying = { sound = sound, muffle = muffle, leaf = leaf }
+	while crying and crying.sound == sound do
+		local away = (Workspace.CurrentCamera.CFrame.Position - leaf.Position).Magnitude
+		local near = 1 - math.clamp((away - settings.StopDistance) / (settings.Distance.Max - settings.StopDistance), 0, 1)
+		local high = settings.MuffleFar + (settings.MuffleNear - settings.MuffleFar) * near
+		muffle.HighGain = high
+		muffle.MidGain = high / 3
+		task.wait(0.1)
+	end
+end
+
+function ScareController.Start()
+	event = ReplicatedStorage:WaitForChild("ScareEvent") :: RemoteEvent
+	event.OnClientEvent:Connect(function(name: string, ...)
+		if name == "Clear" then
+			current += 1
+			stopCrying(0)
+		elseif name == "Crying" then
+			startCrying(...)
+		elseif name == "CryingStop" then
+			local fades: boolean = ...
+			stopCrying(if fades then 3 else 0.04)
+		elseif handlers[name] then
+			local wasSeen = handlers[name](current, ...)
+			event:FireServer(name, wasSeen)
+		end
+	end)
+end
+
+return ScareController

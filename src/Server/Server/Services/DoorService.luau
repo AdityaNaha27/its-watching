@@ -121,6 +121,19 @@ local function reset()
 	end
 end
 
+-- Stands a shut door open without a sound, for when nobody is there to see.
+-- Returns false if it is open, moving or locked.
+function DoorService.openQuietly(object: Instance): boolean
+	local door = doors[object]
+	if not door or door.isOpen or door.isMoving or door.lock then
+		return false
+	end
+	door.isOpen = true
+	object:SetAttribute("Prompt", "Close")
+	setAngle(door, Config.OpenDegrees)
+	return true
+end
+
 function DoorService.Init()
 	InteractionService.register("Door", use)
 	-- Doors that never open, such as the main entrance.
