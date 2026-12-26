@@ -114,6 +114,11 @@ function LobbySounds.Hush(seconds: number, fadeSeconds: number)
 	end)
 end
 
+-- Fades every lobby sound out while the player is in the hotel.
+function LobbySounds.SetActive(active: boolean)
+	TweenService:Create(group, TweenInfo.new(0.6), { Volume = if active then Config.Master else 0 }):Play()
+end
+
 function LobbySounds.PlayStatic(monitor: BasePart, seconds: number)
 	local sound = create(Config.Ids.Static, Config.StaticVolume, monitor)
 	sound.PlaybackSpeed = random:NextNumber(0.85, 1.15)

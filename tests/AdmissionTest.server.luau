@@ -60,6 +60,8 @@ local function leave(p) remote:FireClient(p, "leave") waitFor(function() return 
 local function send(p, ...) remote:FireClient(p, "inviteSend", ...) end
 local function drawn(p) figures[p] = nil remote:FireClient(p, "avatars") waitFor(function() return figures[p] end, 2) return figures[p] and #figures[p] or -1 end
 
+-- Not the real list, which can still hold a test that has just ended.
+require(script.Parent.LobbyDirectory).setTestLobbies({})
 local ok, err = pcall(function()
 	local p1, p2, p3
 	waitFor(function() p1, p2, p3 = Players:FindFirstChild("Player1"), Players:FindFirstChild("Player2"), Players:FindFirstChild("Player3") return p1 and p2 and p3 and hello[p1] and hello[p2] and hello[p3] end, 60)

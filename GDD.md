@@ -509,9 +509,13 @@ The game should include:
 
 ### Player movement
 
-- Walking.
-- Sprinting.
-- Crouching.
+- Walking, slow and heavy.
+- Sprinting, forwards only. After about six seconds the player is out of breath and must recover. There is no bar on screen; the breathing tells them.
+- Crouching, which is slower and much quieter, and fits under low gaps.
+- No jumping.
+- First person only. Teammates see each other's full bodies and can walk through each other.
+- Footsteps change with the floor, and teammates can hear them.
+- A gentle head movement, which each player can turn off.
 - Interacting.
 - Inspecting objects and documents.
 - Opening doors.

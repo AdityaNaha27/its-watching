@@ -4,11 +4,14 @@
 -- lifts on a lobby of their own.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local SessionTypes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
+local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
 
 local ATTRIBUTE = "TurnedAway"
@@ -124,7 +127,13 @@ function NoticeController.Start()
 	Players.LocalPlayer:GetAttributeChangedSignal(ATTRIBUTE):Connect(checkTurnedAway)
 	checkTurnedAway()
 
-	LobbyController.onChanged(reveal)
+	LobbyController.onChanged(function(snapshot: SessionTypes.Snapshot)
+		if snapshot.phase == "Lobby" then
+			reveal()
+		end
+	end)
+	-- Arriving on a run server: dark until they stand in the lift.
+	HotelController.onEntered(reveal)
 end
 
 return NoticeController

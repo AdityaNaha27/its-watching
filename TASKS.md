@@ -2,7 +2,18 @@
 
 Status words: **Implemented** (written), **Reviewed** (read through), **Tested** (run in Studio), **Verified in multiplayer** (run with real players).
 
-## Current milestone: 1 - Foundation and lobby
+## Current milestone: 2 - The first night
+
+| # | Task | Status |
+|---|---|---|
+| 2.1 | Walking: first person, running, crouching, footsteps, lift doors opening on a rough test floor | Tested with 1 to 4 simulated players, and on a phone shape. Feel to be judged by the overseer. Real controller and real players still to test |
+| 2.2 | Flashlight and one interaction system | Not started |
+| 2.3 | Ground floor: rough layout, then dressing once approved | Not started |
+| 2.4 | First job: the camera on floor 7 | Not started |
+| 2.5 | Documents and shared journal | Not started |
+| 2.6 | First wrong things, and the developer menu | Not started |
+
+## Milestone 1 - Foundation and lobby
 
 | # | Task | Status |
 |---|---|---|
@@ -16,11 +27,12 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 1.8 | Final lighting, props, monitors and sound | Done. Light, props, monitors and sound approved. Sounds are placeholders |
 | 1.9 | Several teams on one server, with a private server for each run | Tested with up to 7 simulated players. Not yet verified with real players |
 | 1.9b | Lift ride into the run | Done. Approved. Loading screen still to check in the live game |
-| 1.10 | Full multiplayer test, two to five real players | Next. Needs approval to publish to invited testers |
+| 1.10 | Full multiplayer test, two to five real players | Waiting for testers |
 
 ## Needs the overseer
 
-- Set the place's server size to 30 before the first real-player test. Studio currently reports 60.
+- Publish after approving task 2.1, so the live game has it.
+- Real players for task 1.10.
 
 ## Open questions
 
@@ -30,6 +42,7 @@ None.
 
 - Teleports, messages between servers, and saved block lists cannot run in Studio. They need the live game.
 - Someone who drops out of a run and rejoins the game lands in a new lobby. A way back into the run belongs in Milestone 2.
+- `Workspace.Hotel.TestFloor` is a rough test area. Task 2.3 replaces it.
 - Voice chat is switched off in the place until it can be limited to the team.
 
 

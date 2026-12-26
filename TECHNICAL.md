@@ -64,7 +64,12 @@ A module that fails is reported in the output and skipped.
 | `Client/PosePlayer` | Poses one figure through its joints, adds breathing, sway and glances | Tested in Studio on four avatars, slim and blocky |
 | `Client/Controllers/PoseController` | Matches figures to poses by their `SlotIndex` attribute | Tested in Studio |
 | `Client/Controllers/LobbyInterfaceController` | Sign-in sheet, Ready, Start and entry setting | Tested in Studio, 1 to 3 simulated players |
-| `Client/Controllers/ShiftScreenController` | TEMPORARY "The shift begins" screen. Remove in Milestone 2 | Tested in Studio |
+| `Shared/HotelConfig` | Every value for walking: speeds, breath, crouch, head movement, footsteps, lift arrival | Tested in Studio |
+| `Server/Services/HotelService` | Gives each team member a body in the hotel lift, opens the doors when all are in, brings back anyone who falls, removes bodies afterwards | Tested in Studio, 4 simulated players |
+| `Client/Controllers/HotelController` | Switches one player between lobby and hotel: camera, sounds and darkness | Tested in Studio |
+| `Client/Controllers/MovementController` | Running, breath, crouching, head movement and the phone buttons | Tested in Studio on PC and phone shapes |
+| `Client/Controllers/GuardBodyController` | Footsteps by floor material and the crouched body, for every guard | Tested in Studio |
+| `Client/Controllers/HotelMenuController` | Small menu in the hotel, and the controls shown on arrival | Tested in Studio. Controller needs a real one |
 | `Client/Controllers/LobbyAmbienceController` | Random light faults (tick, stutter, sag, fail) and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio, timing measured over four minutes |
 | `Client/SecurityFeed` | Draws one monitor: a small model corridor, grain and floor label. No uploaded images | Tested in Studio |
 | `Client/Controllers/LobbyMonitorController` | Static, lost signals and the rare wrong corridor. Settings in `LobbyConfig.Monitors` | Tested in Studio on PC and phone shapes |
@@ -120,8 +125,9 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `AvatarTest` | 4 | Figures and formation on every screen |
 | `AdmissionTest` | 3 | Several teams on one server: joining, invites, blocking, chat, closing |
 | `TravelTest` | 4 | Going to a run and back, and what happens when a move fails |
+| `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
 
-To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Remove all the copies afterwards. The last two take three to five minutes.
+To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Leave ten seconds between tests, or their results get mixed up. Remove all the copies afterwards. `AdmissionTest` and `TravelTest` take three to five minutes.
 
 Simulated players have no real avatar. In Studio only, `LobbyAvatarController` uses a player's `TestAvatarUserId` attribute instead of their own id.
 
@@ -148,6 +154,13 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 
 - `LobbyConfig.Travel.RideSeconds` is how long the server waits before moving a team. Keep it longer than the `LiftRide` steps together, or players leave before the doors close.
 - Default voice chat is off in the place (`VoiceChatService.EnableDefaultVoice`), because it is not limited to the team yet.
+
+- `StanceEvent` sits in `ReplicatedStorage`. The client sends `Stand`, `Sprint` or `Crouch`, and the server stores it as the character's `Stance` attribute, which everyone reads. Later, anything that listens for players should use this.
+- Running is checked on the player's own device, so a cheater could run for ever. Accepted for a co-operative game.
+- Players have bodies in the hotel only. `Players.CharacterAutoLoads` stays off, and the lobby has none.
+- Keys use the Input Action System: `InputContext` objects made in `ReplicatedStorage` by each controller.
+- Footsteps depend on a part's material: Carpet or Fabric, Wood or WoodPlanks, the metals, and hard for everything else.
+- The head movement setting travels between servers with `TeleportService:SetTeleportSetting`. It is forgotten when the player closes Roblox.
 
 ## Decisions
 

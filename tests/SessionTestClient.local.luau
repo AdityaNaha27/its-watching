@@ -26,7 +26,7 @@ remote.OnClientEvent:Connect(function(kind, ...)
 	elseif kind == "ui" then
 		local gui = game:GetService("Players").LocalPlayer.PlayerGui
 		local sheet, main = gui.LobbyScreen.SignInSheet, gui.LobbyScreen.MainCorner
-		local t = { `lobby={gui.LobbyScreen.Enabled} shift={gui.ShiftScreen.Enabled}` }
+		local t = { `lobby={gui.LobbyScreen.Enabled} shift={gui.HotelMenu.Enabled}` }
 		for i = 1, 5 do table.insert(t, `{sheet["Name" .. i].Text}:{sheet["Status" .. i].Text}`) end
 		for _, n in { "StartButton", "ReadyButton", "AccessButton" } do
 			local b = if n == "AccessButton" then gui.LobbyScreen.AccessCorner[n] else main[n]
@@ -34,7 +34,7 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		end
 		table.insert(t, `hint={if main.StartButton.Visible then main.StartButton.Note.Text else main.ReadyButton.Note.Text}`)
 		table.insert(t, sheet.Access.Text)
-		table.insert(t, `back={gui.ShiftScreen.Cover.Middle.BackButton.Visible}`)
+		table.insert(t, `back={gui.HotelMenu.Window.EndButton.Visible}`)
 		remote:FireServer("ui", table.concat(t, "|"))
 	elseif kind == "inviteSend" then
 		ReplicatedStorage.InviteEvent:FireServer(...)
@@ -66,8 +66,35 @@ remote.OnClientEvent:Connect(function(kind, ...)
 	elseif kind == "releaseAvatars" then
 		remote:FireServer("held", _G.heldAvatars)
 		_G.releaseAvatars = true
+	elseif kind == "body" then
+		local me = game:GetService("Players").LocalPlayer
+		local who = game:GetService("Players"):FindFirstChild((...))
+		local body, gui = who and who.Character, me.PlayerGui
+		local out = {
+			lobby = gui.LobbyScreen.Enabled, menu = gui.HotelMenu.Enabled,
+			dark = gui.NoticeScreen.Enabled or gui.LiftScreen.Enabled or gui.HotelScreen.Enabled,
+			steps = (_G.stepsHeard or {})[(...)] or 0,
+		}
+		if body and body:FindFirstChild("Head") then
+			local knee = body:FindFirstChild("RightKnee", true)
+			game:GetService("RunService").PostSimulation:Wait()
+			out.eye = (workspace.CurrentCamera.CFrame.Position - body.Head.Position).Magnitude
+			out.knee = knee and math.deg((knee.Transform:ToEulerAnglesXYZ()))
+			out.foot = math.min(body.LeftFoot.Position.Y - body.LeftFoot.Size.Y / 2, body.RightFoot.Position.Y - body.RightFoot.Size.Y / 2)
+			out.head = body.Head.Position.Y
+		end
+		remote:FireServer("body", out)
+	elseif kind == "crouch" then require(script.Parent.Controllers.MovementController).toggleCrouch()
+	elseif kind == "badStance" then ReplicatedStorage.StanceEvent:FireServer("Fly") ReplicatedStorage.StanceEvent:FireServer({})
 	elseif kind == "leave" then game:GetService("StudioTestService"):LeaveTest() end
 end)
 ReplicatedStorage:WaitForChild("InviteEvent").OnClientEvent:Connect(function(action, a, b) remote:FireServer("invite", action, a, b) end)
+_G.stepsHeard = {}
+workspace.DescendantAdded:Connect(function(d)
+	if d.Name == "Step" and d:IsA("Sound") then
+		local body = d:FindFirstAncestorOfClass("Model")
+		if body then _G.stepsHeard[body.Name] = (_G.stepsHeard[body.Name] or 0) + 1 end
+	end
+end)
 report()
 remote:FireServer("hello")

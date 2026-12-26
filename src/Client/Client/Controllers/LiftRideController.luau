@@ -20,6 +20,7 @@ local SessionTypes = require(Shared:WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local LobbySounds = require(script.Parent.Parent:WaitForChild("LobbySounds"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
+local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local LobbyAmbienceController = require(script.Parent:WaitForChild("LobbyAmbienceController"))
 local LobbyCameraController = require(script.Parent:WaitForChild("LobbyCameraController"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
@@ -295,7 +296,7 @@ local function onChanged(snapshot: SessionTypes.Snapshot)
 		end
 	elseif snapshot.phase == "InRun" then
 		if isRiding then
-			-- Stays dark; whatever comes next is drawn over it.
+			-- Stays dark until the player is standing in the hotel's own lift.
 			current += 1
 			cover.BackgroundTransparency = 0
 			screen.Enabled = true
@@ -335,7 +336,7 @@ function LiftRideController.Start()
 	lanternLight.Parent = lantern
 	lantern.Parent = Workspace
 
-	-- Under the shift screen and the notices, over everything else.
+	-- Under the notices, over everything else.
 	screen = Interface.createScreen("LiftScreen", 9)
 	screen.ScreenInsets = Enum.ScreenInsets.None
 	screen.Enabled = false
@@ -356,6 +357,11 @@ function LiftRideController.Start()
 		end)
 	end
 
+	HotelController.onEntered(function()
+		if screen.Enabled then
+			liftCover()
+		end
+	end)
 	LobbyController.onChanged(onChanged)
 end
 
