@@ -16,8 +16,8 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sc
 local Figure = require(Client:WaitForChild("Figure"))
 local LiveFeed = require(Client:WaitForChild("LiveFeed"))
 local Observer = require(Client:WaitForChild("Observer"))
-local ObserverLaugh = require(Client:WaitForChild("ObserverLaugh"))
 local ObserverPoses = require(Client:WaitForChild("ObserverPoses"))
+local ObserverScream = require(Client:WaitForChild("ObserverScream"))
 local SecurityFeed = require(Client:WaitForChild("SecurityFeed"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
@@ -169,61 +169,6 @@ local function waitForStare(this: number, point: Vector3, waitSeconds: number, s
 		end
 	end
 	return "missed"
-end
-
-type Scream = { play: () -> (), destroy: () -> () }
-
--- The scream, loaded and waiting, so nothing holds it up when it is needed.
-local function prepareScream(): Scream
-	local settings = Config.OfficeFromBehind
-	local group = Instance.new("SoundGroup")
-	group.Name = "Scream"
-	group.Volume = settings.ScreamLoudness
-	local tone = Instance.new("EqualizerSoundEffect")
-	tone.LowGain = settings.ScreamLow
-	tone.MidGain = 0
-	tone.HighGain = settings.ScreamHigh
-	tone.Priority = 3
-	tone.Parent = group
-	ObserverLaugh.addEcho(group)
-	-- Keeps them together under one ceiling, so it shocks without hurting.
-	local limit = Instance.new("CompressorSoundEffect")
-	limit.Threshold = -7
-	limit.Ratio = 20
-	limit.Attack = 0.002
-	limit.Release = 0.2
-	limit.GainMakeup = 0
-	limit.Parent = group
-	group.Parent = SoundService
-	local sounds: { Sound } = {}
-	for index, layer in settings.ScreamSounds do
-		local sound = Instance.new("Sound")
-		sound.SoundId = `rbxassetid://{layer.Id}`
-		sound.Volume = layer.Volume
-		sound.PlaybackSpeed = layer.Speed
-		sound.SoundGroup = group
-		sound.Parent = group
-		sounds[index] = sound
-	end
-	local wasPlayed = false
-	local scream = {}
-	function scream.play()
-		wasPlayed = true
-		for index, sound in sounds do
-			sound:Play()
-			sound.TimePosition = settings.ScreamSounds[index].Start
-			-- Cut off with the picture. Only its echo is left to ring.
-			task.delay(settings.ScreamLead + settings.ScreamSeconds, function()
-				TweenService:Create(sound, TweenInfo.new(0.35), { Volume = 0 }):Play()
-			end)
-		end
-	end
-	function scream.destroy()
-		task.delay(if wasPlayed then settings.EchoRings else 0, function()
-			group:Destroy()
-		end)
-	end
-	return scream
 end
 
 type Face = { feed: SecurityFeed.Feed, observer: Observer.Observer }
@@ -403,7 +348,8 @@ function handlers.OfficeFromBehind(this)
 	local stance: LiveFeed.Stance = { stoop = settings.Stoop, look = settings.WatchDegrees, isPale = true, shade = settings.BodyShade }
 	local remove, observer = live.addObserver(CFrame.lookAt(doorway, Vector3.new(-5, doorway.Y, 995)), stance)
 	local faces = prepareFaces((office :: any).Monitors)
-	local scream = prepareScream()
+	-- Cut off with the picture. Only its echo is left to ring.
+	local scream = ObserverScream.prepare(settings.ScreamLead + settings.ScreamSeconds)
 	live.step()
 	task.wait(settings.StaticSeconds)
 	feed.setStatic(0)
@@ -426,7 +372,9 @@ function handlers.OfficeFromBehind(this)
 		stance.isHeld = true
 		local view = eye:GetAttribute("View") :: CFrame
 		local face = snapToCamera(this, live, feed, observer, view)
-		runAtCamera(this, live, feed, observer, doorway, view, face, scream.play)
+		runAtCamera(this, live, feed, observer, doorway, view, face, function()
+			scream.play(1, 0)
+		end)
 		feed.gui.Enabled = false
 		screamOnScreens(this, faces)
 	else

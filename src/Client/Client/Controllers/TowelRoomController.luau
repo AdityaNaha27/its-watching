@@ -19,6 +19,31 @@ local group: SoundGroup
 local tone: EqualizerSoundEffect
 local fires: { Sound } = {}
 local level = 0
+-- How high the fire is burning. 1 is as usual.
+local mood, wantedMood, moodRate = 1, 1, 1
+-- How tall the flames may get, whatever the light does.
+local tallest = 1
+
+-- Blows the smoke away, so it does not hang between him and them, or lets it
+-- gather again.
+function TowelRoomController.setSmoke(isThere: boolean)
+	local hotel = Workspace:FindFirstChild("Hotel")
+	local haze = hotel and hotel:FindFirstChild("Haze", true)
+	if haze and haze:IsA("ParticleEmitter") then
+		haze.Enabled = isThere
+		if not isThere then
+			haze:Clear()
+		end
+	end
+end
+
+-- Makes the fire sink or leap up, over about this many seconds.
+-- `flames` keeps the flames themselves lower than the light.
+function TowelRoomController.setFire(height: number, seconds: number, flames: number?)
+	tallest = flames or 1
+	wantedMood = height
+	moodRate = 3 / math.max(seconds, 0.05)
+end
 
 local function pick(range: NumberRange): number
 	return random:NextNumber(range.Min, range.Max)
@@ -79,7 +104,7 @@ local function setFire(target: number)
 			fire:Play()
 		end
 	end
-	group.Volume = Config.FireVolume * level
+	group.Volume = Config.FireVolume * level * math.min(mood, 1.6)
 	tone.HighGain = Config.FireDullest * (1 - level) + Config.FireSharpest * level
 	tone.MidGain = Config.FireDullest / 3 * (1 - level)
 end
@@ -97,7 +122,18 @@ local function moveFlames(room: Instance)
 	local clock = os.clock()
 	local glow = clearing:FindFirstChild("Glow", true)
 	if glow and glow:IsA("PointLight") then
-		glow.Brightness = Config.Glow * sway(clock, 1)
+		glow.Brightness = Config.Glow * mood * sway(clock, 1)
+	end
+	for _, name in { "Flames", "Licks", "Sparks" } do
+		local flames = clearing:FindFirstChild(name, true)
+		if flames and flames:IsA("ParticleEmitter") then
+			local usual = flames:GetAttribute("Usual")
+			if type(usual) ~= "number" then
+				usual = flames.Rate
+				flames:SetAttribute("Usual", usual)
+			end
+			flames.Rate = (usual :: number) * math.min(mood, tallest)
+		end
 	end
 	local index = 0
 	for _, candle in clearing:GetChildren() do
@@ -137,7 +173,8 @@ function TowelRoomController.Start()
 	local lastSpot: Vector3? = nil
 	local walked, nextCreak = 0, pick(Config.CreakEvery)
 	local nextDrip = 0
-	RunService.Heartbeat:Connect(function()
+	RunService.Heartbeat:Connect(function(passed)
+		mood += (wantedMood - mood) * (1 - math.exp(-moodRate * passed))
 		local here = Workspace.CurrentCamera.CFrame.Position
 		if not HotelController.isInside() or not isInRoom(here) then
 			lastSpot = nil

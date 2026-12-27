@@ -280,6 +280,86 @@ local ScareConfig = {
 		QuietAfter = 25,
 	},
 
+	-- Room 1207. He waits behind the towels until the team is in the opening,
+	-- bursts through the wall, then follows them out at a walk.
+	Room1207 = {
+		-- The opening at the end of the path.
+		Middle = Vector3.new(4, 120, 1030.5),
+		OpeningRadius = 9,
+		-- He waits for the whole team. If somebody hangs back on the path, he
+		-- waits this long, and this long for anyone elsewhere in the hotel. Both
+		-- count from when the first person steps into the opening.
+		StragglerSeconds = 12,
+		ElsewhereSeconds = 25,
+		-- Creaking steps behind anyone still on the path after this long, and
+		-- again this often.
+		NudgeAfter = 3,
+		NudgeEvery = 4.5,
+
+		-- They take the room in first. Then the fire sinks and a towel falls.
+		LookSeconds = 2,
+		HushSeconds = 1.8,
+		HushedFire = 0.22,
+		-- Where he can come through, on the floor. The first with nobody near it
+		-- is used, or else the one furthest from everybody.
+		Holes = {
+			Vector3.new(3.8, 120, 1040.1),
+			Vector3.new(-3.3, 120, 1036.8),
+			Vector3.new(11, 120, 1037.1),
+		},
+		HoleClear = 6.5,
+		HoleRadius = 2.3,
+		-- How much wider the hole is torn in the middle.
+		HoleRagged = 1,
+
+		LungeSeconds = 0.26,
+		-- How far in from the wall he stops to scream, and for how long.
+		LungeDistance = 5.7,
+		ScreamSeconds = 1.5,
+		-- Then he only stands and looks at them, before he starts to walk.
+		StareSeconds = 0.9,
+		-- A little cold light on his face, or the fire behind the body hides it.
+		FaceLight = 2.6,
+		TowelsThrown = 32,
+		-- Its light leaps up once and settles a little brighter than before. The
+		-- flames themselves stay low, so they never hide his face.
+		LowFlames = 0.45,
+		FlareFire = 1.9,
+		SettledFire = 1.2,
+		-- Full loudness this near him, and faint and dull from this far.
+		ScreamFull = 26,
+		ScreamFar = 130,
+		ScreamFarLoudness = 0.16,
+		Burst = {
+			{ Id = 9113524242, Volume = 5, Speed = 0.7, Start = 0.74, Stop = 1.6 },
+			{ Id = 9120828793, Volume = 1.3, Speed = 0.62, Start = 0.15, Stop = 1.6 },
+		},
+		BurstLoudness = 0.5,
+
+		-- Slower than a guard walks (8.5). After a while he loses patience, so
+		-- nobody can lead him round the fire for ever.
+		WalkSpeed = 5.5,
+		ImpatientAfter = 25,
+		ImpatientSpeed = 12,
+		-- One step, in studs.
+		StepLength = 3.6,
+		CatchDistance = 3.4,
+		-- He keeps this far from the middle of the fire.
+		FireRadius = 3.9,
+		-- Whoever is left after this wakes up outside.
+		LongestSeconds = 70,
+		-- The door slams this long after the last one is out.
+		SlamAfter = 1,
+
+		-- Being caught: a black screen, then the corridor.
+		BlackoutSeconds = 2.8,
+		WakeSeconds = 2,
+		WakeSpot = Vector3.new(0, 123, 981),
+		ReportAfter = 3.5,
+		-- No other scare for this long afterwards.
+		QuietAfter = 60,
+	},
+
 	-- 12. Light under a closed door, and two feet in it.
 	FeetUnderDoor = {
 		Distance = NumberRange.new(13, 36),

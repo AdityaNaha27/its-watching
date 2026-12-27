@@ -91,6 +91,27 @@ function ObserverPoses.sprinting(strides: number): Pose
 	return pose
 end
 
+-- A slow, heavy walk, hunched as when he stands. `strides` counts steps taken.
+-- For his hands, use `reach` on the Observer afterwards.
+function ObserverPoses.walking(strides: number, tilt: number, stoop: number, look: number): Pose
+	local pose = ObserverPoses.standing(strides * 1.4, tilt, stoop, look)
+	local turnover = math.sin(strides * math.pi)
+	pose.Hips *= turn(0, 7 * turnover, 2.5 * turnover)
+	pose.Spine2 *= turn(0, -7 * turnover, -3 * turnover)
+	for side = -1, 1, 2 do
+		local s = if side > 0 then "R" else "L"
+		local phase = strides * math.pi + (if side > 0 then 0 else math.pi)
+		local reach, lift = math.sin(phase), math.max(math.cos(phase), 0)
+		local thigh = 14 + 14 * stoop + 25 * reach + 8 * lift
+		local knee = -20 - 22 * stoop - 38 * lift
+		pose["UpperLeg" .. s] = swing(thigh, 2 * side)
+		pose["LowerLeg" .. s] = turn(knee)
+		-- Nearly flat to the floor, dragging a little behind him.
+		pose["Foot" .. s] = turn(-(thigh + knee) * 0.8)
+	end
+	return pose
+end
+
 -- Upright and close against something, head level, fingers spread. For his
 -- hands, use `reach` on the Observer afterwards.
 function ObserverPoses.pressing(seconds: number, tilt: number, look: number): Pose

@@ -21,11 +21,26 @@ type Door = {
 	isOpen: boolean,
 	isMoving: boolean,
 	lock: string?,
+	-- Nobody can use it for now.
+	isHeld: boolean,
 }
 
 local DoorService = {}
 
 local doors: { [Instance]: Door } = {}
+local unlockListeners: { (object: Instance) -> () } = {}
+
+-- Calls the listener when a locked door is unlocked.
+function DoorService.onUnlocked(listener: (object: Instance) -> ())
+	table.insert(unlockListeners, listener)
+end
+
+local function unlock(object: Instance, door: Door)
+	door.lock = nil
+	for _, listener in unlockListeners do
+		task.spawn(listener, object)
+	end
+end
 
 local function setAngle(door: Door, degrees: number)
 	door.angle = degrees
@@ -46,13 +61,13 @@ local function isBlocked(door: Door): boolean
 end
 
 -- Yields until the door has stopped.
-local function swing(door: Door, target: number)
+local function swing(door: Door, target: number, seconds: number?)
 	door.isMoving = true
 	-- People can pass through it while it moves, so it never pushes or traps.
 	door.leaf.CanCollide = false
 	local start, begun = door.angle, os.clock()
 	while true do
-		local progress = math.min((os.clock() - begun) / Config.Seconds, 1)
+		local progress = math.min((os.clock() - begun) / (seconds or Config.Seconds), 1)
 		local eased = TweenService:GetValue(progress, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 		setAngle(door, start + (target - start) * eased)
 		if progress == 1 then
@@ -71,7 +86,7 @@ end
 
 local function use(player: Player, object: Instance)
 	local door = doors[object]
-	if not door or door.isMoving then
+	if not door or door.isMoving or door.isHeld then
 		return
 	end
 	if door.lock then
@@ -80,7 +95,7 @@ local function use(player: Player, object: Instance)
 			InteractionService.say(player, "It's locked")
 			return
 		end
-		door.lock = nil
+		unlock(object, door)
 		InteractionService.playSound("Unlock", door.leaf)
 		InteractionService.sayToAll(`{player.DisplayName} unlocked the {object:GetAttribute("Label") or "door"}`)
 	end
@@ -104,6 +119,7 @@ local function reset()
 		local lock = object:GetAttribute("Locked")
 		door.lock = if type(lock) == "string" then lock else nil
 		door.isOpen = false
+		door.isHeld = false
 		object:SetAttribute("Prompt", "Open")
 		if not door.isMoving then
 			setAngle(door, 0)
@@ -134,6 +150,56 @@ function DoorService.openQuietly(object: Instance): boolean
 	return true
 end
 
+-- Opens it, unlocking it if need be, and keeps anyone from shutting it.
+function DoorService.holdOpen(object: Instance)
+	local door = doors[object]
+	if not door then
+		return
+	end
+	door.isHeld = true
+	if door.lock then
+		unlock(object, door)
+	end
+	while door.isMoving do
+		task.wait()
+	end
+	if not door.isOpen then
+		door.isOpen = true
+		object:SetAttribute("Prompt", "Close")
+		InteractionService.playSound("DoorOpen", door.leaf)
+		swing(door, Config.OpenDegrees)
+	end
+end
+
+-- Lets people use it again.
+function DoorService.release(object: Instance)
+	local door = doors[object]
+	if door then
+		door.isHeld = false
+	end
+end
+
+-- Slams it by itself. With `forGood`, nothing opens it until the shift ends.
+function DoorService.slam(object: Instance, forGood: boolean)
+	local door = doors[object]
+	if not door then
+		return
+	end
+	door.isHeld = true
+	while door.isMoving do
+		task.wait()
+	end
+	door.isOpen = false
+	object:SetAttribute("Prompt", "Open")
+	InteractionService.playSound("DoorCreak", door.leaf)
+	InteractionService.playSound("DoorSlam", door.leaf)
+	if forGood then
+		door.lock = "Nothing"
+	end
+	swing(door, 0, Config.SlamSeconds)
+	door.isHeld = false
+end
+
 function DoorService.Init()
 	InteractionService.register("Door", use)
 	-- Doors that never open, such as the main entrance.
@@ -159,6 +225,7 @@ function DoorService.Start()
 				isOpen = false,
 				isMoving = false,
 				lock = nil,
+				isHeld = false,
 			}
 		else
 			warn(`[Doors] {object:GetFullName()} needs to be a model with a part called Leaf`)
