@@ -56,33 +56,37 @@ function ObserverPoses.standing(seconds: number, tilt: number, stoop: number, lo
 end
 
 -- Running flat out, bent low, arms swinging. `strides` counts steps taken.
+-- Each leg pushes back nearly straight, then folds up and swings through.
 function ObserverPoses.sprinting(strides: number): Pose
-	local swing1 = math.sin(strides * math.pi)
+	local turnover = math.sin(strides * math.pi)
 	local pose: Pose = {
-		Hips = turn(-10, 6 * swing1),
-		Spine1 = turn(-14, -4 * swing1),
-		Spine2 = turn(-18, -5 * swing1),
-		Spine3 = turn(-16, -5 * swing1),
+		Hips = turn(-12, 9 * turnover),
+		Spine1 = turn(-12, -6 * turnover),
+		Spine2 = turn(-15, -7 * turnover),
+		Spine3 = turn(-14, -7 * turnover),
 		Neck1 = turn(4),
-		Neck2 = turn(14),
-		Neck3 = turn(18),
-		Head = turn(24, 4 * swing1, 5 * swing1),
+		Neck2 = turn(14, 4 * turnover),
+		Neck3 = turn(18, 4 * turnover),
+		Head = turn(24, 3 * turnover, 3 * turnover),
 	}
 	for side = -1, 1, 2 do
 		local s = if side > 0 then "R" else "L"
-		local step = swing1 * side
-		pose["Clavicle" .. s] = turn(-4, 0, -6 * side)
-		pose["UpperArm" .. s] = swing(38 - 62 * step, -52 * side)
-		pose["LowerArm" .. s] = swing(46 - 18 * step, -10 * side)
+		-- The two legs are half a cycle apart. `reach` is 1 with the thigh
+		-- furthest forward, and `lift` is 1 as the leg comes through.
+		local phase = strides * math.pi + (if side > 0 then 0 else math.pi)
+		local reach, lift = math.sin(phase), math.max(math.cos(phase), 0)
+		pose["Clavicle" .. s] = turn(-4, -8 * reach * side, -6 * side)
+		pose["UpperArm" .. s] = swing(18 - 58 * reach, -58 * side)
+		pose["LowerArm" .. s] = swing(58 - 22 * reach, -8 * side)
 		for _, finger in FINGERS do
 			for joint = 1, 3 do
 				pose[finger .. joint .. s] = turn(0, 0, 7 * side)
 			end
 		end
-		pose["UpperLeg" .. s] = swing(30 + 46 * step, 2 * side)
-		-- The leg behind him folds up, the one in front reaches out.
-		pose["LowerLeg" .. s] = turn(-44 + 26 * step)
-		pose["Foot" .. s] = turn(12 - 10 * step)
+		pose["UpperLeg" .. s] = swing(26 + 46 * reach, 1 * side)
+		pose["LowerLeg" .. s] = turn(-20 - 88 * lift ^ 1.3)
+		-- Toes point down behind him, and up as the foot comes forward.
+		pose["Foot" .. s] = turn(-8 + 20 * reach)
 	end
 	return pose
 end

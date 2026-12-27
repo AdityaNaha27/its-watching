@@ -251,4 +251,6 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - It is the second half of `OfficeFromBehind`. `ScareController` waits until the watcher has stared for `StareSeconds`. Looking away first ends it quietly.
 - It runs only on the watcher's device. It tells the server when the scream starts, and `ScareService` then sends `FarLaugh` to everyone else in the run, once per scare.
 - Every timing, sound and volume is under `OfficeFromBehind` and `FarLaugh` in `Shared/ScareConfig`. A compressor on the scream limits its loudness.
+- The passage behind him is lit in the picture only (`Backlight`, a `Glow` in `LiveFeed`), and his body is darkened with `BodyShade`, so he stands out as a shape. The real room is unchanged.
+- While he runs, his hips are held at one height with the `drop` argument of `setPose`. Resting them on the lowest foot made each step look like a hop. His steps follow the distance covered, not the clock.
 - The laugh's echo sits on its SoundGroup, not on the sounds, so it rings on after the voices stop.

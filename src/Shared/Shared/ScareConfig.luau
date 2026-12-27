@@ -66,8 +66,18 @@ local ScareConfig = {
 		FramesPerSecond = 8,
 		-- How bright the picture is in the corners.
 		Darkest = 0.5,
+		-- The passage behind him is lit, in the picture only, so his dark shape
+		-- stands out in the doorway. Raise Light to see him better.
+		Backlight = {
+			From = Vector3.new(-6, -21, 930),
+			To = Vector3.new(6, -10, 986.45),
+			Light = 1.3,
+			Ending = Color3.fromRGB(125, 138, 138),
+		},
+		-- How dark his body is there, from 0 (black) to 1.
+		BodyShade = 0.4,
 		-- Smaller is closer.
-		FieldOfView = 54,
+		FieldOfView = 42,
 		-- How low he bends to fit the doorway, from 0 to 1.
 		Stoop = 0.7,
 		-- How far his head turns, to face the camera.
@@ -78,9 +88,10 @@ local ScareConfig = {
 		-- simply gone.
 		StareSeconds = 2.2,
 		-- He goes stiff, then runs.
-		TenseSeconds = 0.3,
-		RunSeconds = 0.95,
-		StridesPerSecond = 6.5,
+		TenseSeconds = 0.2,
+		RunSeconds = 0.4,
+		-- Steps he takes on the way.
+		Strides = 3,
 		-- How far from the glass his face stops.
 		FaceDistance = 0.78,
 		ScreamSeconds = 1.25,

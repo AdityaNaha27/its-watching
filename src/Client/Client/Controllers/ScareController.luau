@@ -246,7 +246,12 @@ local function runAtCamera(this: number, live: LiveFeed.LiveFeed, feed: Security
 	local settings = Config.OfficeFromBehind
 	local toward = Vector3.new(eye.Position.X - from.X, 0, eye.Position.Z - from.Z).Unit
 	local facing = CFrame.lookAt(Vector3.zero, toward)
-	observer.setPose(ObserverPoses.sprinting(0))
+	-- His hips stay level, or every step looks like a hop.
+	local drop = -math.huge
+	for step = 0, 1, 0.05 do
+		drop = math.max(drop, observer.getDrop(ObserverPoses.sprinting(step)))
+	end
+	observer.setPose(ObserverPoses.sprinting(0), drop)
 	observer.moveTo(CFrame.new(from) * facing)
 	-- Where his feet must be for his face to end up against the glass.
 	local reach = observer.getHead().Position - from
@@ -255,9 +260,9 @@ local function runAtCamera(this: number, live: LiveFeed.LiveFeed, feed: Security
 	while not isStopped(this) do
 		local seconds = os.clock() - begun
 		local part = math.min(seconds / settings.RunSeconds, 1)
-		-- Slow for the first step, then very fast.
-		local along = part ^ 1.7
-		observer.setPose(ObserverPoses.sprinting(seconds * settings.StridesPerSecond))
+		-- He bursts forward. His steps keep pace with the floor.
+		local along = part ^ 1.3
+		observer.setPose(ObserverPoses.sprinting(along * settings.Strides), drop)
 		observer.moveTo(CFrame.new(from:Lerp(last, along)) * facing)
 		live.step()
 		feed.stepGrain()
@@ -304,7 +309,7 @@ function handlers.OfficeFromBehind(this)
 	local monitor = (office :: any).Monitors.Monitor5 :: BasePart
 	-- High in the far corner, looking back at the desk and the doorway.
 	local eye = Instance.new("Model")
-	eye:SetAttribute("View", CFrame.lookAt(Vector3.new(3, -12.6, 1010), Vector3.new(-4.2, -16.4, 988)))
+	eye:SetAttribute("View", CFrame.lookAt(Vector3.new(3, -12.6, 1010), Vector3.new(-3.4, -15.8, 988)))
 
 	waitUntilUnwatched(this, monitor.Position, 6)
 	local feed = SecurityFeed.new(monitor, localPlayer:WaitForChild("PlayerGui"), "OfficeBehind")
@@ -312,13 +317,18 @@ function handlers.OfficeFromBehind(this)
 	feed.setStatic(1)
 	OfficeMonitorController.setCovered(5, true)
 	feed.setNotice("")
-	local live = LiveFeed.new(feed, office, eye, settings.Darkest)
+	local live = LiveFeed.new(feed, office, eye, settings.Darkest, {
+		from = settings.Backlight.From,
+		to = settings.Backlight.To,
+		light = settings.Backlight.Light,
+		ending = settings.Backlight.Ending,
+	})
 	feed.camera.FieldOfView = settings.FieldOfView
 	live.rebuild()
 	-- Stooping in the doorway behind whoever is at the desk, but with his face
 	-- turned to the camera.
 	local doorway = Vector3.new(0.6, -19.95, 987)
-	local stance: LiveFeed.Stance = { stoop = settings.Stoop, look = settings.LookDegrees, isPale = true }
+	local stance: LiveFeed.Stance = { stoop = settings.Stoop, look = settings.LookDegrees, isPale = true, shade = settings.BodyShade }
 	local remove, observer = live.addObserver(CFrame.lookAt(doorway, Vector3.new(-5, doorway.Y, 995)), stance)
 	local faces = prepareFaces((office :: any).Monitors)
 	live.step()

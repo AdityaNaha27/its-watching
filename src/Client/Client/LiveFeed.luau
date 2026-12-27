@@ -25,10 +25,15 @@ export type LiveFeed = {
 
 -- `stoop` (0 to 1) bends him under a low ceiling, and `look` turns his head by
 -- some degrees. He is a black shape, or `isPale` where his face matters.
--- With `isHeld`, somebody else is moving him.
-export type Stance = { stoop: number, look: number, isPale: boolean, isHeld: boolean? }
+-- With `isHeld`, somebody else is moving him. `shade` (0 to 1) darkens his
+-- body but not his face.
+export type Stance = { stoop: number, look: number, isPale: boolean, isHeld: boolean?, shade: number? }
 
 type Twin = { double: Double, offset: Vector3?, at: CFrame? }
+
+-- A space lit evenly, in the picture only, so someone dark stands out there.
+-- `ending` is the color where the space leaves the picture.
+export type Glow = { from: Vector3, to: Vector3, light: number, ending: Color3 }
 
 type Double = { character: Model, model: Model, parts: { [BasePart]: BasePart } }
 type Lamp = { position: Vector3, range: number, strength: number }
@@ -60,6 +65,10 @@ local function brightnessAt(lamps: { Lamp }, point: Vector3, darkest: number): n
 	return math.min(total, BRIGHTEST)
 end
 
+local function isInside(point: Vector3, from: Vector3, to: Vector3): boolean
+	return point:Min(from:Min(to)) == from:Min(to) and point:Max(from:Max(to)) == from:Max(to)
+end
+
 local function paint(part: BasePart, light: number)
 	local color = part.Color
 	-- Old cameras barely see color.
@@ -71,7 +80,7 @@ local function paint(part: BasePart, light: number)
 	part.Material = Enum.Material.SmoothPlastic
 end
 
-local function addCopy(part: BasePart, lamps: { Lamp }, darkest: number, parent: Instance)
+local function addCopy(part: BasePart, lamps: { Lamp }, darkest: number, parent: Instance, glow: Glow?)
 	local size = part.Size
 	if part.Transparency >= 1 or math.max(size.X, size.Y, size.Z) < SMALLEST then
 		return
@@ -92,7 +101,11 @@ local function addCopy(part: BasePart, lamps: { Lamp }, darkest: number, parent:
 			copy.Color = Color3.new(1, 1, 1)
 			copy.Material = Enum.Material.Neon
 		else
-			paint(copy, brightnessAt(lamps, copy.Position, darkest))
+			local light = brightnessAt(lamps, copy.Position, darkest)
+			if glow and isInside(copy.Position, glow.from, glow.to) then
+				light = math.max(light, glow.light)
+			end
+			paint(copy, light)
 		end
 		copy.Parent = parent
 	end
@@ -179,12 +192,17 @@ local function createDouble(character: Model, parent: Instance): Double?
 end
 
 -- `source` is the floor, and `eye` is the camera on its wall.
--- `darkest` is how bright the picture is where no lamp reaches.
-function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkest: number?): LiveFeed
+-- `darkest` is how bright the picture is where no lamp reaches. `glow` lights
+-- one part of the picture.
+function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkest: number?, glow: Glow?): LiveFeed
 	local view = feed.view
 	view.Ambient = VIEW
 	view.LightColor = Color3.fromRGB(90, 90, 90)
 	feed.camera.FieldOfView = 74
+	if glow then
+		view.BackgroundColor3 = glow.ending
+		view.BackgroundTransparency = 0
+	end
 
 	local world = Instance.new("WorldModel")
 	world.Parent = view
@@ -211,7 +229,7 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkes
 		local lamps = findLamps(source)
 		for _, item in source:GetDescendants() do
 			if item:IsA("BasePart") and not item:IsDescendantOf(eye) then
-				addCopy(item, lamps, darkest or DARK, folder)
+				addCopy(item, lamps, darkest or DARK, folder, glow)
 			end
 		end
 		folder.Parent = world
@@ -274,6 +292,11 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkes
 	function live.addObserver(at: CFrame, stance: Stance): (() -> (), Observer.Observer)
 		local watcher = Observer.build(at, stance.isPale)
 		watcher.setPose(ObserverPoses.standing(os.clock(), 0, stance.stoop, stance.look))
+		for _, skin in watcher.model:GetChildren() do
+			if stance.shade and skin:IsA("MeshPart") and skin.Name ~= "HeadSkin" then
+				skin.Color = Color3.new():Lerp(skin.Color, stance.shade)
+			end
+		end
 		watcher.model.Parent = world
 		watchers[watcher] = stance
 		return function()

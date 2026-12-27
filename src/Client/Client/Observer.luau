@@ -9,7 +9,10 @@ local ObserverPoses = require(script.Parent:WaitForChild("ObserverPoses"))
 
 export type Observer = {
 	model: Model,
-	setPose: (pose: ObserverPoses.Pose) -> (),
+	-- `drop` holds his hips at one height, or his feet are kept on the floor.
+	setPose: (pose: ObserverPoses.Pose, drop: number?) -> (),
+	-- How far a pose lowers his hips, as a negative number.
+	getDrop: (pose: ObserverPoses.Pose) -> number,
 	-- Where his head is now.
 	getHead: () -> CFrame,
 	-- Where his feet are, and which way he faces.
@@ -91,7 +94,11 @@ function Observer.build(at: CFrame, isPale: boolean): Observer
 		return still.Position.Y - bent.Position.Y
 	end
 
-	function observer.setPose(pose: ObserverPoses.Pose)
+	function observer.getDrop(pose: ObserverPoses.Pose): number
+		return math.max(getLegDrop(pose, "L"), getLegDrop(pose, "R"))
+	end
+
+	function observer.setPose(pose: ObserverPoses.Pose, drop: number?)
 		for name, bone in bones do
 			if name ~= "Root" then
 				-- Moving the joint itself, not its Transform, also works on
@@ -99,7 +106,7 @@ function Observer.build(at: CFrame, isPale: boolean): Observer
 				bone.CFrame = rest[name] * (pose[name] or CFrame.identity)
 			end
 		end
-		bones.Root.CFrame = rest.Root * CFrame.new(0, math.max(getLegDrop(pose, "L"), getLegDrop(pose, "R")), 0)
+		bones.Root.CFrame = rest.Root * CFrame.new(0, drop or observer.getDrop(pose), 0)
 	end
 
 	function observer.getHead(): CFrame
