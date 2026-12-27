@@ -146,6 +146,46 @@ local HotelConfig = {
 		CreakVolume = NumberRange.new(0.5, 1.2),
 	},
 
+	-- Room 1207 on floor 12. Its walls and path are in the place.
+	TowelRoom = {
+		Box = { Min = Vector3.new(-18, 118, 992.6), Max = Vector3.new(16, 131, 1041) },
+		-- The middle of the path, from the door to the fire.
+		Path = {
+			Vector3.new(0, 0, 993),
+			Vector3.new(0, 0, 1002),
+			Vector3.new(-12, 0, 1002),
+			Vector3.new(-12, 0, 1011),
+			Vector3.new(4, 0, 1011),
+			Vector3.new(4, 0, 1027),
+		},
+		-- A crackling fire, with a deep rumble under it.
+		Fires = {
+			{ Id = 9112906396, Volume = 2.2 },
+			{ Id = 9112822944, Volume = 0.35 },
+		},
+		FireVolume = 0.5,
+		-- How much of it is heard at the door, and how late it swells.
+		FireAtDoor = 0.05,
+		FireCurve = 1.7,
+		-- In decibels, for high sounds at the door.
+		FireDullest = -40,
+		-- And how much sharper it crackles right beside it.
+		FireSharpest = 7,
+		Glow = 2.6,
+		-- Studs walked between creaks.
+		CreakEvery = NumberRange.new(3, 6.5),
+		Creaks = {
+			{ Id = 9114493757, Start = 0, Stop = 1.6, Volume = 0.5 },
+			{ Id = 9114493757, Start = 1.6, Stop = 3.3, Volume = 0.5 },
+			{ Id = 9114494715, Start = 0, Stop = 1.6, Volume = 0.5 },
+			{ Id = 9114494715, Start = 1.6, Stop = 3.3, Volume = 0.5 },
+		},
+		DripEvery = NumberRange.new(1.2, 3.6),
+		Drips = {
+			{ Id = 9126193148, Start = 0.2, Stop = 1.2, Volume = 0.12 },
+		},
+	},
+
 	Door = {
 		OpenDegrees = 95,
 		Seconds = 1,
