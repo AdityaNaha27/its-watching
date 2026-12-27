@@ -525,7 +525,7 @@ Asked for by the overseer on 27 December 2026. It grows out of the office monito
 2. If they keep staring, the security camera zooms in on him. His head snaps round to it, he stares into it for half a second, then he runs at it.
 3. His face fills all six screens, head tilted, jaw and eyes far too wide, with a scream.
 4. All six screens lose signal for four seconds. Then they work again and he is gone.
-5. Everyone else hears his high, breathless laugh, echoing as if in a huge empty place. It is the same laugh as on the roof of floor 12. The watcher does not.
+5. Everyone else hears a slow, echoing laugh from far away. The watcher does not.
 
 Their view and movement are never taken over. There is no fast flashing.
 

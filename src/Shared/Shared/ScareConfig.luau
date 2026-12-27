@@ -120,44 +120,68 @@ local ScareConfig = {
 		ScreamLead = 0.1,
 		-- Every screen is dead for this long afterwards.
 		DeadSeconds = 4,
-		-- All at once: a slowed animal scream, a roar, and a hit on piano strings.
+		-- All at once: an animal scream at two speeds, a roar, and a hit on piano
+		-- strings. Pitched to match his laugh, and echoing like it.
 		-- Volumes are well under the loudest Roblox allows, and then limited.
 		-- `Start` skips the quiet beginning of each one, in seconds of the clip.
 		ScreamSounds = {
-			{ Id = 9113793916, Speed = 0.62, Volume = 7, Start = 0.04 },
-			{ Id = 9113985604, Speed = 1.1, Volume = 5, Start = 0.14 },
-			{ Id = 9117322696, Speed = 0.7, Volume = 4.5, Start = 0.09 },
+			{ Id = 9113793916, Speed = 1.02, Volume = 7, Start = 0.04 },
+			{ Id = 9113793916, Speed = 1.38, Volume = 6, Start = 0.04 },
+			{ Id = 9113985604, Speed = 1.5, Volume = 6, Start = 0.14 },
+			{ Id = 9117322696, Speed = 1, Volume = 4.5, Start = 0.09 },
 		},
+		ScreamLoudness = 0.42,
+		-- In decibels: less rumble, more edge.
+		ScreamLow = -6,
+		ScreamHigh = 3,
+		-- The echo rings on over the dead screens for this long.
+		EchoRings = 7,
 	},
 
-	-- His laugh, the same everywhere: from the roof after the window, and for
-	-- everyone else after the scream on the monitors. Chosen by the overseer
-	-- from twelve versions, so ask before changing it.
+	-- What everyone else hears during that scream: a slow laugh, far away.
+	FarLaugh = {
+		-- One laugh, then a deeper one over the end of it.
+		Sounds = {
+			{ Id = 9116452672, Speed = 0.55, Volume = 2, After = 0 },
+			{ Id = 9116452494, Speed = 0.46, Volume = 2.2, After = 3.6 },
+		},
+		-- Heard this far off, in the direction of the office.
+		Distance = 45,
+		-- How much the building dulls it. In decibels, for high sounds.
+		Muffle = -14,
+	},
+
+	-- His laugh on the roof after the window scare, and nowhere else. The
+	-- overseer chose it from twelve versions, so ask before changing it.
 	Laugh = {
 		-- One breathless cackle at three speeds, so the voices drift apart.
 		-- They are pushed far over `Limit` on purpose. That is what blurs them
-		-- together. How loud he really is comes from `Volume`.
+		-- together. How loud he really is comes from `Volume`. `Fade` is how
+		-- slowly each one joins in: the shrill one leads, because the others
+		-- sound like a man if they start it.
 		Layers = {
-			{ Id = 9116453058, Speed = 1.02, Volume = 9, After = 0 },
-			{ Id = 9116453058, Speed = 1.38, Volume = 8, After = 0.05 },
-			{ Id = 9116453058, Speed = 0.68, Volume = 3.5, After = 0.03 },
+			{ Id = 9116453058, Speed = 1.02, Volume = 9, Fade = 1.2 },
+			{ Id = 9116453058, Speed = 1.38, Volume = 8 },
+			{ Id = 9116453058, Speed = 0.68, Volume = 3.5, Fade = 1.4 },
 		},
-		Volume = 0.27,
+		Volume = 0.32,
+		-- It swells out of its own echo over this long, with no first "ha".
+		RiseSeconds = 1,
+		ClearSeconds = 1.3,
 		-- In decibels.
 		Low = -3,
 		Mid = 9,
 		High = 11,
 		Limit = -12,
-		EchoSeconds = 0.36,
-		EchoFeedback = 0.52,
-		EchoLevel = -4,
-		ReverbSeconds = 6.5,
-		ReverbLevel = -2,
 	},
 
-	-- How loud it is for everyone else during that scream, from 0 to 1.
-	FarLaugh = {
-		Loudness = 0.8,
+	-- The huge empty place that his laugh and his scream on the monitors ring in.
+	Echo = {
+		Seconds = 0.36,
+		Feedback = 0.52,
+		Level = -4,
+		ReverbSeconds = 6.5,
+		ReverbLevel = -2,
 	},
 
 	-- The Observer at the bathroom window on floor 12, once the key is taken.

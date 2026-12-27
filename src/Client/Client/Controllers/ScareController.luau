@@ -178,7 +178,15 @@ local function prepareScream(): Scream
 	local settings = Config.OfficeFromBehind
 	local group = Instance.new("SoundGroup")
 	group.Name = "Scream"
-	-- Keeps the three together under one ceiling, so it shocks without hurting.
+	group.Volume = settings.ScreamLoudness
+	local tone = Instance.new("EqualizerSoundEffect")
+	tone.LowGain = settings.ScreamLow
+	tone.MidGain = 0
+	tone.HighGain = settings.ScreamHigh
+	tone.Priority = 3
+	tone.Parent = group
+	ObserverLaugh.addEcho(group)
+	-- Keeps them together under one ceiling, so it shocks without hurting.
 	local limit = Instance.new("CompressorSoundEffect")
 	limit.Threshold = -7
 	limit.Ratio = 20
@@ -197,19 +205,23 @@ local function prepareScream(): Scream
 		sound.Parent = group
 		sounds[index] = sound
 	end
+	local wasPlayed = false
 	local scream = {}
 	function scream.play()
+		wasPlayed = true
 		for index, sound in sounds do
 			sound:Play()
 			sound.TimePosition = settings.ScreamSounds[index].Start
-			-- Cut off with the picture, not left to ring.
+			-- Cut off with the picture. Only its echo is left to ring.
 			task.delay(settings.ScreamLead + settings.ScreamSeconds, function()
 				TweenService:Create(sound, TweenInfo.new(0.35), { Volume = 0 }):Play()
 			end)
 		end
 	end
 	function scream.destroy()
-		group:Destroy()
+		task.delay(if wasPlayed then settings.EchoRings else 0, function()
+			group:Destroy()
+		end)
 	end
 	return scream
 end
@@ -510,6 +522,60 @@ local function stopCrying(fadeSeconds: number)
 	end
 end
 
+-- Somebody else has just been screamed at. A slow laugh, from far off.
+local function playFarLaugh()
+	local settings = Config.FarLaugh
+	local ear = Workspace.CurrentCamera.CFrame.Position
+	local office = Vector3.new(-8, -14, 990) - ear
+	local point = Instance.new("Attachment")
+	point.WorldPosition = ear + (if office.Magnitude > 1 then office.Unit else Vector3.zAxis) * settings.Distance
+	point.Parent = Workspace.Terrain
+	-- The echo belongs to the group, so it rings on after the voice has stopped.
+	local group = Instance.new("SoundGroup")
+	group.Name = "FarLaugh"
+	local muffle = Instance.new("EqualizerSoundEffect")
+	muffle.HighGain = settings.Muffle
+	muffle.MidGain = settings.Muffle / 4
+	muffle.LowGain = 2
+	muffle.Priority = 3
+	muffle.Parent = group
+	local echo = Instance.new("EchoSoundEffect")
+	echo.Delay = 0.42
+	echo.Feedback = 0.48
+	echo.WetLevel = -4
+	echo.DryLevel = 0
+	echo.Priority = 2
+	echo.Parent = group
+	local hall = Instance.new("ReverbSoundEffect")
+	hall.DecayTime = 6
+	hall.Density = 1
+	hall.Diffusion = 1
+	hall.WetLevel = -4
+	hall.DryLevel = -4
+	hall.Priority = 1
+	hall.Parent = group
+	group.Parent = SoundService
+	for _, voice in settings.Sounds do
+		local sound = Instance.new("Sound")
+		sound.SoundId = `rbxassetid://{voice.Id}`
+		sound.Volume = voice.Volume
+		sound.PlaybackSpeed = voice.Speed
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		sound.RollOffMinDistance = settings.Distance
+		sound.RollOffMaxDistance = settings.Distance * 4
+		sound.SoundGroup = group
+		sound.Parent = point
+		task.delay(voice.After, function()
+			sound:Play()
+		end)
+	end
+	-- Long enough for the last echo.
+	task.delay(18, function()
+		point:Destroy()
+		group:Destroy()
+	end)
+end
+
 local function startCrying(leaf: BasePart)
 	stopCrying(0)
 	local settings = Config.Crying
@@ -546,6 +612,9 @@ function ScareController.Start()
 	task.spawn(function()
 		local sounds = {}
 		local ids = {}
+		for _, voice in Config.FarLaugh.Sounds do
+			table.insert(ids, voice.Id)
+		end
 		for _, layer in Config.OfficeFromBehind.ScreamSounds do
 			table.insert(ids, layer.Id)
 		end
@@ -565,8 +634,7 @@ function ScareController.Start()
 		elseif name == "Crying" then
 			startCrying(...)
 		elseif name == "FarLaugh" then
-			-- Somebody else has just been screamed at.
-			ObserverLaugh.play("FarLaugh", Config.FarLaugh.Loudness)
+			playFarLaugh()
 		elseif name == "CryingStop" then
 			local fades: boolean = ...
 			stopCrying(if fades then 3 else 0.04)
