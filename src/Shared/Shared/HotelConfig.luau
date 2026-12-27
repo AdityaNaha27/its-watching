@@ -182,7 +182,8 @@ local HotelConfig = {
 		-- Breathing can be heard once this little breath is left.
 		BreathBelow = 0.5,
 		-- Placeholders from Pro Sound Effects. Start and Stop pick one moment
-		-- out of a longer recording, in seconds.
+		-- out of a longer recording, in seconds. Boost, in decibels, is for
+		-- recordings too quiet for Volume alone.
 		Effects = {
 			FlashlightOn = { Id = 9126027903, Start = 0.86, Stop = 1.15, Volume = 0.35, Speed = 1.15 },
 			FlashlightOff = { Id = 9126027917, Start = 0.74, Stop = 1.05, Volume = 0.4, Speed = 1 },
@@ -209,7 +210,7 @@ local HotelConfig = {
 			PipeGroan = { Id = 9126147232, Start = 4.2, Stop = 5.8, Volume = 5, Speed = 0.5 },
 			Drain = { Id = 9118908924, Start = 1, Stop = 5.6, Volume = 1.1, Speed = 0.75 },
 			DrainEnd = { Id = 9114167662, Start = 14.5, Stop = 24.5, Volume = 1.6 },
-			GlassTap = { Id = 9119918881, Start = 0.28, Stop = 2, Volume = 9 },
+			GlassTap = { Id = 9119918881, Start = 0.28, Stop = 2, Volume = 9, Boost = 15 },
 			GlassDrag = { Id = 9120336263, Start = 0.1, Stop = 0.95, Volume = 2, Speed = 1.2 },
 			-- Heard by the whole team at any distance. Very quiet recording.
 			Found = { Id = 9116174434, Start = 0.12, Stop = 0.81, Volume = 6 },

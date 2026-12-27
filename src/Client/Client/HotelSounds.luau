@@ -5,7 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Sound
 
-type Effect = { Id: number, Start: number, Stop: number, Volume: number, Speed: number? }
+type Effect = { Id: number, Start: number, Stop: number, Volume: number, Speed: number?, Boost: number? }
 
 local effects: { [string]: Effect } = Config.Effects
 
@@ -37,6 +37,18 @@ function HotelSounds.play(name: string, parent: Instance)
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered
 	sound.RollOffMinDistance = 8
 	sound.RollOffMaxDistance = Config.HearingDistance
+	-- For recordings too quiet for Volume alone. One equalizer adds at most
+	-- 10 decibels, so it can take several.
+	local boost = effect.Boost or 0
+	while boost > 0 do
+		local gain = math.min(boost, 10)
+		local louder = Instance.new("EqualizerSoundEffect")
+		louder.LowGain = gain
+		louder.MidGain = gain
+		louder.HighGain = gain
+		louder.Parent = sound
+		boost -= gain
+	end
 	sound.Parent = parent
 	sound.Ended:Once(function()
 		sound:Destroy()
