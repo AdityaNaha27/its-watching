@@ -253,4 +253,6 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - Every timing, sound and volume is under `OfficeFromBehind` and `FarLaugh` in `Shared/ScareConfig`. A compressor on the scream limits its loudness.
 - The passage behind him is lit in the picture only (`Backlight`, a `Glow` in `LiveFeed`), and his body is darkened with `BodyShade`, so he stands out as a shape. The real room is unchanged.
 - While he runs, his hips are held at one height with the `drop` argument of `setPose`. Resting them on the lowest foot made each step look like a hop. His steps follow the distance covered, not the clock.
+- The zoom (`zoomOnFace`) moves only the camera inside the picture, never the player's view.
+- The scream is built and loaded when the scare begins, and starts `ScreamLead` before his face appears. `Start` skips the quiet beginning of each clip. Creating the sounds at the last moment made them about 0.4 seconds late in a recording.
 - The laugh's echo sits on its SoundGroup, not on the sounds, so it rings on after the voices stop.

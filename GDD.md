@@ -507,8 +507,8 @@ Turned down by the overseer: passing footsteps, the desk bell, the staring recep
 
 Asked for by the overseer on 27 December 2026. It grows out of the office monitor scare, so it can happen once a shift at most, and only to whoever is watching.
 
-1. The Observer stoops in the doorway behind the watcher, seen only on the office screen. If they look away in time, he is simply gone.
-2. If they keep staring, he snaps his head to the camera and runs at it.
+1. The Observer stoops in the doorway, looking at the watcher's back, seen only on the office screen. If they look away in time, he is simply gone.
+2. If they keep staring, the security camera zooms in on him. His head snaps round to it, he stares into it for half a second, then he runs at it.
 3. His face fills all six screens, head tilted, jaw and eyes far too wide, with a scream.
 4. All six screens lose signal for four seconds. Then they work again and he is gone.
 5. Everyone else hears a slow, echoing laugh from far away. The watcher does not.

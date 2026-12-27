@@ -170,7 +170,11 @@ local function waitForStare(this: number, point: Vector3, waitSeconds: number, s
 	return "missed"
 end
 
-local function playScream()
+type Scream = { play: () -> (), destroy: () -> () }
+
+-- The scream, loaded and waiting, so nothing holds it up when it is needed.
+local function prepareScream(): Scream
+	local settings = Config.OfficeFromBehind
 	local group = Instance.new("SoundGroup")
 	group.Name = "Scream"
 	-- Keeps the three together under one ceiling, so it shocks without hurting.
@@ -182,23 +186,31 @@ local function playScream()
 	limit.GainMakeup = 0
 	limit.Parent = group
 	group.Parent = SoundService
-	for _, layer in Config.OfficeFromBehind.ScreamSounds do
+	local sounds: { Sound } = {}
+	for index, layer in settings.ScreamSounds do
 		local sound = Instance.new("Sound")
 		sound.SoundId = `rbxassetid://{layer.Id}`
 		sound.Volume = layer.Volume
 		sound.PlaybackSpeed = layer.Speed
 		sound.SoundGroup = group
 		sound.Parent = group
-		sound:Play()
-		sound.TimePosition = layer.Start
-		-- Cut off with the picture, not left to ring.
-		task.delay(Config.OfficeFromBehind.ScreamSeconds, function()
-			TweenService:Create(sound, TweenInfo.new(0.35), { Volume = 0 }):Play()
-		end)
+		sounds[index] = sound
 	end
-	task.delay(Config.OfficeFromBehind.ScreamSeconds + 1, function()
+	local scream = {}
+	function scream.play()
+		for index, sound in sounds do
+			sound:Play()
+			sound.TimePosition = settings.ScreamSounds[index].Start
+			-- Cut off with the picture, not left to ring.
+			task.delay(settings.ScreamLead + settings.ScreamSeconds, function()
+				TweenService:Create(sound, TweenInfo.new(0.35), { Volume = 0 }):Play()
+			end)
+		end
+	end
+	function scream.destroy()
 		group:Destroy()
-	end)
+	end
+	return scream
 end
 
 type Face = { feed: SecurityFeed.Feed, observer: Observer.Observer }
@@ -241,8 +253,50 @@ local function drawFaces(faces: { Face }, seconds: number)
 	end
 end
 
--- He runs from the doorway straight into the camera.
-local function runAtCamera(this: number, live: LiveFeed.LiveFeed, feed: SecurityFeed.Feed, observer: Observer.Observer, from: Vector3, eye: CFrame)
+-- The security camera's own zoom, not the player's view. 0 is the whole room
+-- and 1 is his face.
+local function zoomOnFace(feed: SecurityFeed.Feed, eye: CFrame, face: Vector3, amount: number)
+	local settings = Config.OfficeFromBehind
+	local smooth = amount * amount * (3 - 2 * amount)
+	feed.camera.FieldOfView = settings.FieldOfView + (settings.ZoomFieldOfView - settings.FieldOfView) * smooth
+	feed.camera.CFrame = eye:Lerp(CFrame.lookAt(eye.Position, face), smooth)
+end
+
+-- The camera closes in on him, his head whips round from the person at the
+-- desk, and he stares. Returns where his face was.
+local function snapToCamera(this: number, live: LiveFeed.LiveFeed, feed: SecurityFeed.Feed, observer: Observer.Observer, eye: CFrame): Vector3
+	local settings = Config.OfficeFromBehind
+	local begun = os.clock()
+	-- A little below his head, to show his shoulders too.
+	local face = observer.getHead().Position - Vector3.new(0, 0.7, 0)
+	while not isStopped(this) do
+		local seconds = os.clock() - begun
+		local part = math.clamp((seconds - settings.ZoomSeconds) / settings.SnapSeconds, 0, 1)
+		local function between(from: number, to: number): number
+			return from + (to - from) * part
+		end
+		observer.setPose(
+			ObserverPoses.standing(
+				begun,
+				between(0, settings.LookTilt),
+				between(settings.Stoop, settings.LookStoop),
+				between(settings.WatchDegrees, settings.LookDegrees)
+			)
+		)
+		zoomOnFace(feed, eye, face, math.min(seconds / settings.ZoomSeconds, 1))
+		live.step()
+		feed.stepGrain()
+		if seconds >= settings.ZoomSeconds + settings.SnapSeconds + settings.HoldSeconds then
+			break
+		end
+		RunService.PreRender:Wait()
+	end
+	return face
+end
+
+-- He runs from the doorway straight into the camera. `onNear` is called just
+-- before he gets there.
+local function runAtCamera(this: number, live: LiveFeed.LiveFeed, feed: SecurityFeed.Feed, observer: Observer.Observer, from: Vector3, eye: CFrame, face: Vector3, onNear: () -> ())
 	local settings = Config.OfficeFromBehind
 	local toward = Vector3.new(eye.Position.X - from.X, 0, eye.Position.Z - from.Z).Unit
 	local facing = CFrame.lookAt(Vector3.zero, toward)
@@ -257,9 +311,16 @@ local function runAtCamera(this: number, live: LiveFeed.LiveFeed, feed: Security
 	local reach = observer.getHead().Position - from
 	local last = eye.Position + eye.LookVector * 1.5 - reach
 	local begun = os.clock()
+	local isNearNow = false
 	while not isStopped(this) do
 		local seconds = os.clock() - begun
 		local part = math.min(seconds / settings.RunSeconds, 1)
+		if not isNearNow and seconds >= settings.RunSeconds - settings.ScreamLead then
+			isNearNow = true
+			onNear()
+		end
+		-- The camera pulls back as he starts.
+		zoomOnFace(feed, eye, face, 1 - math.min(part / 0.5, 1))
 		-- He bursts forward. His steps keep pace with the floor.
 		local along = part ^ 1.3
 		observer.setPose(ObserverPoses.sprinting(along * settings.Strides), drop)
@@ -281,7 +342,6 @@ local function screamOnScreens(this: number, faces: { Face })
 		face.feed.gui.Enabled = true
 	end
 	event:FireServer("Scream")
-	playScream()
 	local begun = os.clock()
 	while not isStopped(this) and os.clock() - begun < settings.ScreamSeconds do
 		drawFaces(faces, os.clock() - begun)
@@ -325,12 +385,12 @@ function handlers.OfficeFromBehind(this)
 	})
 	feed.camera.FieldOfView = settings.FieldOfView
 	live.rebuild()
-	-- Stooping in the doorway behind whoever is at the desk, but with his face
-	-- turned to the camera.
+	-- Stooping in the doorway, watching whoever is at the desk.
 	local doorway = Vector3.new(0.6, -19.95, 987)
-	local stance: LiveFeed.Stance = { stoop = settings.Stoop, look = settings.LookDegrees, isPale = true, shade = settings.BodyShade }
+	local stance: LiveFeed.Stance = { stoop = settings.Stoop, look = settings.WatchDegrees, isPale = true, shade = settings.BodyShade }
 	local remove, observer = live.addObserver(CFrame.lookAt(doorway, Vector3.new(-5, doorway.Y, 995)), stance)
 	local faces = prepareFaces((office :: any).Monitors)
+	local scream = prepareScream()
 	live.step()
 	task.wait(settings.StaticSeconds)
 	feed.setStatic(0)
@@ -350,12 +410,10 @@ function handlers.OfficeFromBehind(this)
 	end)
 	local result = waitForStare(this, monitor.Position, settings.WaitSeconds, settings.StareSeconds, isNear(monitor.Position))
 	if result == "caught" then
-		-- His head snaps straight, and then he comes.
 		stance.isHeld = true
-		observer.setPose(ObserverPoses.standing(0, 0, 1, settings.LookDegrees))
-		live.step()
-		task.wait(settings.TenseSeconds)
-		runAtCamera(this, live, feed, observer, doorway, eye:GetAttribute("View") :: CFrame)
+		local view = eye:GetAttribute("View") :: CFrame
+		local face = snapToCamera(this, live, feed, observer, view)
+		runAtCamera(this, live, feed, observer, doorway, view, face, scream.play)
 		feed.gui.Enabled = false
 		screamOnScreens(this, faces)
 	else
@@ -363,6 +421,7 @@ function handlers.OfficeFromBehind(this)
 		task.wait(0.25)
 	end
 	isShowing = false
+	scream.destroy()
 	remove()
 	for index, face in faces do
 		face.observer.destroy()

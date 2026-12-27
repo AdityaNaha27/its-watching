@@ -80,29 +80,42 @@ local ScareConfig = {
 		FieldOfView = 42,
 		-- How low he bends to fit the doorway, from 0 to 1.
 		Stoop = 0.7,
-		-- How far his head turns, to face the camera.
-		LookDegrees = 33,
+		-- Which way his head turns, to his left if above 0. First he watches the
+		-- person at the desk, then he snaps round to the camera.
+		WatchDegrees = -45,
+		LookDegrees = 50,
+		-- How low he bends once he has seen the camera, and how his head leans.
+		LookStoop = 0.4,
+		LookTilt = 0.35,
 
 		-- The one jump scare. If they keep watching him for this long, he runs at
 		-- the camera and screams on every screen. If they look away first, he is
 		-- simply gone.
 		StareSeconds = 2.2,
-		-- He goes stiff, then runs.
-		TenseSeconds = 0.2,
+		-- The security camera zooms in on him, his head snaps round to it, he
+		-- stares into it, then he runs.
+		ZoomSeconds = 0.3,
+		ZoomFieldOfView = 13,
+		SnapSeconds = 0.1,
+		HoldSeconds = 0.5,
 		RunSeconds = 0.4,
 		-- Steps he takes on the way.
 		Strides = 3,
 		-- How far from the glass his face stops.
 		FaceDistance = 0.78,
 		ScreamSeconds = 1.25,
+		-- The scream starts this long before his face fills the screens, because
+		-- sounds take a moment to be heard.
+		ScreamLead = 0.1,
 		-- Every screen is dead for this long afterwards.
 		DeadSeconds = 4,
 		-- All at once: a slowed animal scream, a roar, and a hit on piano strings.
 		-- Volumes are well under the loudest Roblox allows, and then limited.
+		-- `Start` skips the quiet beginning of each one, in seconds of the clip.
 		ScreamSounds = {
-			{ Id = 9113793916, Speed = 0.62, Volume = 7, Start = 0 },
-			{ Id = 9113985604, Speed = 1.1, Volume = 5, Start = 0 },
-			{ Id = 9117322696, Speed = 0.7, Volume = 4.5, Start = 0 },
+			{ Id = 9113793916, Speed = 0.62, Volume = 7, Start = 0.04 },
+			{ Id = 9113985604, Speed = 1.1, Volume = 5, Start = 0.14 },
+			{ Id = 9117322696, Speed = 0.7, Volume = 4.5, Start = 0.09 },
 		},
 	},
 
