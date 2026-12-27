@@ -8,7 +8,7 @@ local ScareConfig = {
 
 	Director = {
 		-- How many scares one shift uses, picked at random.
-		PerShift = NumberRange.new(3, 4),
+		PerShift = NumberRange.new(5, 7),
 		-- Quiet at the start of a shift, and between two scares.
 		FirstAfter = NumberRange.new(75, 130),
 		QuietBetween = NumberRange.new(80, 170),
