@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Arrival = require(Shared:WaitForChild("HotelConfig")).Arrival
 local LobbyConfig = require(Shared:WaitForChild("LobbyConfig"))
 local SessionTypes = require(Shared:WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
@@ -359,6 +360,7 @@ function LiftRideController.Start()
 
 	HotelController.onEntered(function()
 		if screen.Enabled then
+			task.wait(Arrival.DarkSeconds)
 			liftCover()
 		end
 	end)

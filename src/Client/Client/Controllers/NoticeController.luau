@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Arrival = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Arrival
 local Opening = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig")).Opening
 local SessionTypes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
@@ -193,7 +194,12 @@ function NoticeController.Start()
 		end
 	end)
 	-- Arriving on a run server: dark until they stand in the lift.
-	HotelController.onEntered(reveal)
+	HotelController.onEntered(function()
+		if screen.Enabled then
+			task.wait(Arrival.DarkSeconds)
+			reveal()
+		end
+	end)
 end
 
 return NoticeController

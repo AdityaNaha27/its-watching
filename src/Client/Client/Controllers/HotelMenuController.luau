@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local Arrival = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Arrival
 local SessionTypes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
@@ -74,6 +75,8 @@ local function showHint()
 		return
 	end
 	hasSeenHint = true
+	-- Once the lift can be seen.
+	task.wait(Arrival.DarkSeconds)
 	hint.Text = describeControls()
 	-- Clear of the buttons under a phone player's thumbs.
 	if UserInputService.PreferredInput == Enum.PreferredInput.Touch then
@@ -109,7 +112,9 @@ local function create()
 	hint = Interface.createText("Hint", 24, Theme.Bone, screen)
 	hint.AnchorPoint = Vector2.new(0.5, 1)
 	hint.Position = UDim2.new(0.5, 0, 0.86, 0)
-	hint.Size = UDim2.fromOffset(1300, 40)
+	-- Two lines rather than running off a narrow screen.
+	hint.Size = UDim2.fromOffset(720, 72)
+	hint.TextWrapped = true
 	hint.TextXAlignment = Enum.TextXAlignment.Center
 	hint.TextTransparency = 1
 	hint.TextStrokeTransparency = 1

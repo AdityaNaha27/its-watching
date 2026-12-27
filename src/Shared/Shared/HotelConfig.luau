@@ -5,8 +5,11 @@ local HotelConfig = {
 	Arrival = {
 		-- The doors wait for the whole team, but not for ever.
 		MaxWaitSeconds = 15,
-		-- A breath in the closed lift before they open.
-		PauseSeconds = 1.6,
+		-- The screen stays dark this long after a player lands in the lift, because
+		-- Roblox needs about 3 seconds to draw the lights in a new place.
+		DarkSeconds = 3.4,
+		-- That, and then a breath in the closed lift, before the doors open.
+		PauseSeconds = 5,
 		RespawnSeconds = 4,
 	},
 
