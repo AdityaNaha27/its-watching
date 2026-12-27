@@ -1,6 +1,6 @@
 --!strict
 -- Decides when something wrong happens, and to whom. A shift uses only a few
--- scares, each at most once, with long quiet stretches between them.
+-- scares, each only as often as its limit, with long quiet stretches between.
 -- What only one player sees is shown by ScareController on their own screen.
 -- What everyone sees or hears happens here. Every number is in ScareConfig.
 --
@@ -36,7 +36,9 @@ local scares: { [string]: Scare } = {}
 -- The order they were added in, for the test menu.
 local names: { string } = {}
 
-local used: { [string]: boolean } = {}
+-- How often each has happened this shift, and how often to each player.
+local uses: { [string]: number } = {}
+local usesByPlayer: { [string]: { [number]: number } } = {}
 local usedCount = 0
 local limit = 0
 local nextAt = math.huge
@@ -44,6 +46,8 @@ local isPaused = false
 -- One at a time. Cleared when the scare is over.
 local activeName: string? = nil
 local activeSince = 0
+-- The one happening now counts toward the limits. Test menu ones do not.
+local isCounted = false
 -- Who has been sent a scare of their own, and must report back.
 local waitingFor: Player? = nil
 -- He has already laughed for the others during this scare.
@@ -149,11 +153,38 @@ local function getLeaf(door: Model): BasePart
 	return door:FindFirstChild("Leaf") :: BasePart
 end
 
+-- Limits ---------------------------------------------------------------------
+
+local function getUsesBy(name: string, player: Player): number
+	local list = usesByPlayer[name]
+	return list and list[player.UserId] or 0
+end
+
+-- `amount` is 1, or -1 to take back one that nobody saw.
+local function countUse(name: string, player: Player?, amount: number)
+	usedCount += amount
+	uses[name] = (uses[name] or 0) + amount
+	if player then
+		local list = usesByPlayer[name] or {}
+		usesByPlayer[name] = list
+		list[player.UserId] = (list[player.UserId] or 0) + amount
+	end
+end
+
+-- Those counted by player are checked by the scare itself, when it picks one.
+local function isUsedUp(name: string): boolean
+	if Config.MostPerPlayer[name] then
+		return false
+	end
+	return (uses[name] or 0) >= (Config.MostPerShift[name] or 1)
+end
+
 -- Starting and ending --------------------------------------------------------
 
 local function begin(name: string)
 	activeName = name
 	activeSince = os.clock()
+	isCounted = false
 end
 
 local function finish(name: string)
@@ -472,8 +503,8 @@ add("Silence", {
 	label = "16. Silence, then a breath",
 	hint = "Stand anywhere quiet",
 	try = function(tester)
-		for _, person in pickPeople(tester, function()
-			return true
+		for _, person in pickPeople(tester, function(someone)
+			return tester ~= nil or getUsesBy("Silence", someone.player) < Config.MostPerPlayer.Silence
 		end) do
 			local isAlone = true
 			for _, other in getPeople() do
@@ -507,11 +538,20 @@ local function lookForMoment()
 	if isPaused or activeName or usedCount >= limit or os.clock() < nextAt then
 		return
 	end
+	local fresh, repeats = {}, {}
 	for _, name in shuffle(table.clone(names)) do
-		if not used[name] and scares[name].try(nil) then
-			used[name] = true
-			usedCount += 1
-			return
+		if not isUsedUp(name) then
+			table.insert(if (uses[name] or 0) == 0 then fresh else repeats, name)
+		end
+	end
+	-- Something new comes before anything they have already met.
+	for _, list in { fresh, repeats } do
+		for _, name in list do
+			if scares[name].try(nil) then
+				countUse(name, waitingFor, 1)
+				isCounted = true
+				return
+			end
 		end
 	end
 end
@@ -536,7 +576,8 @@ end
 
 local function reset()
 	run += 1
-	table.clear(used)
+	table.clear(uses)
+	table.clear(usesByPlayer)
 	usedCount = 0
 	nextAt = math.huge
 	activeName = nil
@@ -570,9 +611,8 @@ local function onReport(player: Player, name: unknown, wasSeen: unknown)
 	if type(name) ~= "string" or name ~= activeName or player ~= waitingFor then
 		return
 	end
-	if wasSeen ~= true and used[name] then
-		used[name] = nil
-		usedCount -= 1
+	if wasSeen ~= true and isCounted then
+		countUse(name, player, -1)
 	end
 	finish(name)
 end
@@ -610,6 +650,11 @@ end
 -- For the automatic tests.
 function ScareService.getActive(): string?
 	return activeName
+end
+
+-- For the automatic tests: how often each has happened, and to whom.
+function ScareService.getUses(): ({ [string]: number }, { [string]: { [number]: number } })
+	return uses, usesByPlayer
 end
 
 -- Holds back the random ones until the shift ends.

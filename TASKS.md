@@ -11,9 +11,9 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.3 | Ground floor, staff level and working lift: rough layout, then dressing once approved | Layout and look approved. Hotel now open for business, with a receptionist and a lift bell. Tested in Studio with 1 to 4 simulated players. Phone performance not yet tested on a real device |
 | 2.4 | First job: the camera on floor 7 | Approved. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
 | 2.5 | Documents and shared journal | Approved. Tested in Studio with 1 and 3 simulated players, and on a simulated phone. Controller not tested |
-| 2.6 | First wrong things, and the developer menu | Built: ten scares, waiting for approval. Tested in Studio with 1 and 3 simulated players. How scary the sounds are has not been judged by ear, and real phones are not tested |
+| 2.6 | First wrong things, and the developer menu | Approved by the overseer on 27 December 2026, with limits: baby three times a shift, breath once per player, feet once. Limits tested in Studio with 3 simulated players. Not tested on a real phone or with real players |
 | 2.7 | The Observer: model, skin, skeleton, and his place on two cameras | Approved by the overseer on 27 December 2026. Tested in Studio with 1 player. No behaviour yet, waiting for its description |
-| 2.8 | The jumpscare on the office monitors, and the far laugh for everyone else | Approved by the overseer on 27 December 2026, on six screens and with the camera zoom. Tested in Studio with 1 and 3 simulated players, the final version with 1. Not tested on a real phone or with real players |
+| 2.8 | The jumpscare on the office monitors, and the far laugh for everyone else | Approved by the overseer on 27 December 2026, on six screens and with the camera zoom. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone or with real players |
 
 ## Milestone 1 - Foundation and lobby
 

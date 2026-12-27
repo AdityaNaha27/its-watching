@@ -494,7 +494,7 @@ The main location is the Meridian Hotel.
 
 ### The first wrong things
 
-Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without the overseer's approval. A shift uses three or four of these, picked at random, with long gaps. None takes control away from the player.
+Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without the overseer's approval. A shift uses three or four of these, picked at random, with long gaps. In one shift the baby may cry up to three times, each player may hear the breath once, and everything else, including the feet under a door, happens once at most. Something new always comes before a repeat. None takes control away from the player.
 
 - **Office monitors** (only the watcher sees): a figure on floor 7 with its back to the camera; one more person than is really up there; the office itself from behind the watcher, with somebody in the doorway.
 - **Floor 7:** a closed room knocks back; room 704 stands open when they return; light and two feet under a door, which step away; a baby crying behind a door, which stops dead when someone reaches it.

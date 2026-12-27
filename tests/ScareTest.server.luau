@@ -162,6 +162,32 @@ local ok, err = pcall(function()
 	check("left alone, it uses two scares and no more", count == 2, count)
 	remote:FireClient(a, "send", "CancelRun")
 	task.wait(3)
+
+	-- A third shift with no cap on the total, to reach every limit.
+	Settings.Director.PerShift = NumberRange.new(99, 99)
+	Settings.Director.LookEvery = 0.2
+	Settings.Crying.LongestSeconds = 1
+	Settings.FeetUnderDoor.LongestSeconds = 1
+	waitFor(function() for _, p in list do if p.Character then return false end end return true end, 20)
+	task.wait(3)
+	for i, p in list do if i > 1 then remote:FireClient(p, "send", "SetReady", true) end end
+	waitFor(function() return Real.checkStart(a) == nil end, 20)
+	remote:FireClient(a, "send", "StartRun")
+	waitFor(function() for _, p in list do if not placed(p) then return false end end return true end, 40)
+	at(c, 0, 63.1, 958, 0, 1000) at(b, 24, 3.1, 942) at(a, 47, 3.1, 983)
+	local uses, byPlayer = Scares.getUses()
+	local function breaths(p) return byPlayer.Silence and byPlayer.Silence[p.UserId] or 0 end
+	waitFor(function() return (uses.Crying or 0) >= 3 and (uses.FeetUnderDoor or 0) >= 1 and breaths(a) + breaths(b) + breaths(c) >= 3 end, 90)
+	-- Time enough to go over, if anything could.
+	task.wait(20)
+	check("the baby cries three times and no more", uses.Crying == 3, uses.Crying)
+	check("feet under a door once and no more", uses.FeetUnderDoor == 1, uses.FeetUnderDoor)
+	check("one breath for each player and no more", breaths(a) == 1 and breaths(b) == 1 and breaths(c) == 1, `{breaths(a)} {breaths(b)} {breaths(c)}`)
+	for name, count in uses do
+		if name ~= "Crying" and name ~= "Silence" then check(`{name} no more than once`, count <= 1, count) end
+	end
+	remote:FireClient(a, "send", "CancelRun")
+	task.wait(3)
 end)
 if not ok then check("test ran to the end", false, err) end
 if fails > 0 then

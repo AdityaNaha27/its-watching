@@ -82,7 +82,7 @@ A module that fails is reported in the output and skipped.
 | `Shared/Documents` | The words on every paper. Leave an empty line between paragraphs | Tested on PC and phone shapes |
 | `Server/Services/JournalService` | The team's journal: current job, items, papers. Papers are objects of kind `Paper` with a `Paper` attribute from `Documents` | Tested in Studio, 3 simulated players |
 | `Shared/ScareConfig` | Every number behind the scares, and who may open the test menu | Tested in Studio |
-| `Server/Services/ScareService` | Chooses when a scare happens and to whom. 3 or 4 a shift, each at most once, one at a time. Runs the shared ones | Tested in Studio, 3 simulated players |
+| `Server/Services/ScareService` | Chooses when a scare happens and to whom. 3 or 4 a shift, one at a time. Each has its own limit, in `MostPerShift` and `MostPerPlayer` in `ScareConfig`. Runs the shared ones | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareController` | The scares only one player sees or hears. Reports back if they were never seen, so they can return later | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareMenuController` | The developer's test menu: K, or TEST on a phone. The server checks who is asking | Tested in Studio. Being hidden from other players needs the live game |
 | `Client/Figure` | The nameless person across the street | Tested in Studio |

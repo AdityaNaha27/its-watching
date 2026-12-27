@@ -16,6 +16,17 @@ local ScareConfig = {
 		LookEvery = 2,
 	},
 
+	-- The most times each scare may happen in one shift. Any scare not listed
+	-- happens once. PerShift above still caps them all together.
+	MostPerShift = {
+		Crying = 3,
+		FeetUnderDoor = 1,
+	},
+	-- These are counted for each player instead of for the whole team.
+	MostPerPlayer = {
+		Silence = 1,
+	},
+
 	-- When something may vanish: it has been on screen this long, and then the
 	-- player looks this many degrees away from it.
 	Look = {
