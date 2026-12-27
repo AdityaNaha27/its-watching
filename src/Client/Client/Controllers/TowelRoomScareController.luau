@@ -42,6 +42,8 @@ type Grab = { player: Player, him: CFrame, begun: number, view: CFrame, hasShrie
 local grab: Grab? = nil
 -- This player's view is being held.
 local isHeld = false
+-- How low he is bent, from 0 to 1. The towels over the path are lower than he is.
+local stoop = 0
 -- Undoes everything done to the room, in this player's copy of it.
 local undo: { () -> () } = {}
 
@@ -204,6 +206,12 @@ local function ease(part: number): number
 	return 1 - (1 - math.clamp(part, 0, 1)) ^ 3
 end
 
+-- Ducks a little before he reaches the path, because his head goes first.
+local function updateStoop(at: Vector3, passed: number)
+	local isUnderTowels = at.Z < Config.Middle.Z - Config.OpeningRadius + 2.6
+	stoop += ((if isUnderTowels then 1 else 0.05) - stoop) * (1 - math.exp(-7 * passed))
+end
+
 -- Both hands around whoever he holds.
 local function holdBody(body: Observer.Observer, at: CFrame, point: Vector3, part: number)
 	for side = -1, 1, 2 do
@@ -228,8 +236,7 @@ local function drawGrab(body: Observer.Observer, now: Grab, at: CFrame)
 	local shaking = if sinceShriek > 0 then 1 else 0
 	-- His head rolls over slowly while he looks at them.
 	local tilt = 0.5 * math.clamp((seconds - settings.LiftSeconds * 0.6) / settings.HoldSeconds, 0, 1) * (1 - 0.6 * math.clamp(sinceShriek / 0.09, 0, 1))
-	local isInTunnel = ((at.Position - Config.Middle) * FLAT).Magnitude > Config.OpeningRadius
-	local pose = ObserverPoses.walking(0, tilt, if isInTunnel then 0.25 else 0.1, math.sin(seconds * 47) * 3.5 * shaking)
+	local pose = ObserverPoses.walking(0, tilt, stoop, math.sin(seconds * 47) * 3.5 * shaking)
 	body.setPose(ObserverPoses.scream(pose, open * (1 - 0.06 * shaking * (1 + math.sin(seconds * 61)))))
 	body.moveTo(at)
 
@@ -286,6 +293,7 @@ local function appear(this: number, body: Observer.Observer, hole: Vector3, inwa
 	local first = CFrame.lookAt(hole, hole + inward)
 	local at = first
 	local strides, lastStep = 0, 0
+	stoop = 0.05
 	local lamp = Instance.new("Attachment")
 	lamp.Parent = Workspace.Terrain
 	local light = Instance.new("PointLight")
@@ -300,6 +308,7 @@ local function appear(this: number, body: Observer.Observer, hole: Vector3, inwa
 		local now = grab
 		if now then
 			at = at:Lerp(now.him, 1 - math.exp(-16 * passed))
+			updateStoop(at.Position, passed)
 			drawGrab(body, now, at)
 			-- Cold light on his face, from just beside their eyes.
 			lamp.WorldPosition = body.getHead().Position + at:VectorToWorldSpace(Vector3.new(0.7, 1, -2.4))
@@ -342,8 +351,8 @@ local function appear(this: number, body: Observer.Observer, hole: Vector3, inwa
 		end
 		local shaking = if seconds < shout then 0.07 else 0
 		local tilt = 0.32 * math.clamp((seconds - 0.3) / 0.8, 0, 1)
-		local isInTunnel = ((at.Position - Config.Middle) * FLAT).Magnitude > Config.OpeningRadius
-		local pose = ObserverPoses.walking(strides, tilt, if isInTunnel then 0.25 else 0.05, look + math.sin(seconds * 47) * shaking * 60)
+		updateStoop(at.Position, passed)
+		local pose = ObserverPoses.walking(strides, tilt, stoop, look + math.sin(seconds * 47) * shaking * 60)
 		body.setPose(ObserverPoses.scream(pose, open * (1 - shaking + shaking * math.sin(seconds * 60))))
 		body.moveTo(at)
 		local reach = math.clamp(seconds / 0.12, 0, 1)
