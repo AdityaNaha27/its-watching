@@ -143,6 +143,53 @@ local ScareConfig = {
 		Muffle = -14,
 	},
 
+	-- The Observer at the bathroom window on floor 12, once the key is taken.
+	-- Part of the story, so it does not count toward the scares of a shift.
+	Window = {
+		-- After the key is taken.
+		After = 1.6,
+		-- He lowers himself into view.
+		ArriveSeconds = 0.8,
+		TapEvery = 3.4,
+		-- If nobody looks, he leaves by himself after this long.
+		LongestSeconds = 25,
+		-- A proper look: this long, this near the middle of the view.
+		SeenSeconds = 0.3,
+		SeenDegrees = 38,
+		SightDistance = 26,
+		-- He stares back, then he is gone.
+		StareSeconds = 0.5,
+		FleeSeconds = 0.42,
+		-- How high his face is, from the middle of the glass.
+		FaceHeight = 0.35,
+		MoonOnHim = 1.2,
+		-- Crossing the roof, over the bedroom and down the corridors.
+		RoofRoute = {
+			Vector3.new(70, 131, 1037),
+			Vector3.new(60, 131, 1022),
+			Vector3.new(50, 131, 1000),
+			Vector3.new(34, 131, 988),
+			Vector3.new(0, 131, 988),
+		},
+		Steps = 13,
+		StepSeconds = NumberRange.new(0.2, 0.42),
+		StepId = 9113525391,
+		StepVolume = 1.9,
+		-- In decibels, for high sounds.
+		RoofMuffle = -13,
+		-- Full volume this near. Heard faintly up to six times as far.
+		HeardFully = 70,
+		-- The laugh starts this far across, from 0 to 1. The same voice as
+		-- after the jumpscare.
+		LaughAt = 0.75,
+		Laugh = {
+			{ Id = 9116452672, Speed = 0.6, Volume = 8, After = 0 },
+			{ Id = 9116452494, Speed = 0.5, Volume = 8, After = 3.2 },
+		},
+		-- No other scare for this long afterwards.
+		QuietAfter = 25,
+	},
+
 	-- 12. Light under a closed door, and two feet in it.
 	FeetUnderDoor = {
 		Distance = NumberRange.new(13, 36),

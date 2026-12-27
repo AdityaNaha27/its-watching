@@ -160,7 +160,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `ScareTest` | 3 | Every scare: who sees it, when it may not happen, and how it ends |
 | `JournalTest` | 3 | Reading, sharing, the job at every step, reaching all six papers, emptying |
 | `FirstJobTest` | 3 | The whole first job, and what the watcher sees |
-| `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, and the reset |
+| `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, the Observer at the window, and the reset |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
@@ -256,6 +256,9 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - Lift doors carry their seam, edges and panels as unanchored `Trim` parts welded to each door, so they move with it.
 - The bath is a union, so its water is a union too and only its height changes. The water cannot be hit by rays, so the key can be aimed at through it.
 - Behind room 1207's door is only a stack of towels until step 4.
+- `WindowScareService` brings the Observer to the glass once `Key1207` is found. The server decides when he comes and goes, and `WindowScareController` draws him on each device. The first player to get a proper look sends him away for everyone, over the remote `WindowEvent`. Unseen, he leaves after `LongestSeconds`. Then every device plays the roof steps and laugh. Numbers are under `Window` in `ScareConfig`.
+- `ScareService.keepQuiet(seconds)` holds back the random scares, for moments in the story.
+- `Observer.reach` puts a hand on a point with the palm turned to a surface. It bends the arm at an elbow.
 - Services add their own buttons to the test menu (K) with `ScareService.addShortcut`.
 - `isOnFloor7` in `ScareService` is limited in height, so floor 7's scares stay there.
 

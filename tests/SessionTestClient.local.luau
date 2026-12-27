@@ -85,6 +85,8 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			if door:IsA("Model") and door.Leaf:FindFirstChild("Crying") then out.crying = true end
 		end
 		remote:FireServer("scare", out)
+	elseif kind == "window" then
+		remote:FireServer("window", { him = workspace:FindFirstChild("Observer") ~= nil, roof = game:GetService("SoundService"):FindFirstChild("Roof") ~= nil })
 	elseif kind == "inviteSend" then
 		ReplicatedStorage.InviteEvent:FireServer(...)
 	elseif kind == "notice" then

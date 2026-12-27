@@ -543,6 +543,11 @@ local function attempt(name: string): boolean
 	return true
 end
 
+-- Holds back the random ones for a while, when the story needs the moment.
+function ScareService.keepQuiet(seconds: number)
+	nextAt = math.max(nextAt, os.clock() + seconds)
+end
+
 -- Something in the story makes a good moment for one of them. It still keeps
 -- to its limit, but not to the quiet gaps or the total.
 function ScareService.offer(name: string): boolean

@@ -13,6 +13,10 @@ export type Observer = {
 	setPose: (pose: ObserverPoses.Pose, drop: number?) -> (),
 	-- How far a pose lowers his hips, as a negative number.
 	getDrop: (pose: ObserverPoses.Pose) -> number,
+	-- Lays a hand flat against something, on top of the last pose. `side` is
+	-- "L" or "R", `wrist` and `elbow` are places, `fingers` and `palm` are the
+	-- ways they point.
+	reach: (side: string, wrist: Vector3, elbow: Vector3, fingers: Vector3, palm: Vector3) -> (),
 	-- Where his head is now.
 	getHead: () -> CFrame,
 	-- Where his feet are, and which way he faces.
@@ -107,6 +111,43 @@ function Observer.build(at: CFrame, isPale: boolean): Observer
 			end
 		end
 		bones.Root.CFrame = rest.Root * CFrame.new(0, drop or observer.getDrop(pose), 0)
+	end
+
+	-- Turns a joint so that the next one lies toward a point.
+	local function aim(bone: Bone, child: Bone, point: Vector3)
+		local from = bone.WorldPosition
+		local now, want = (child.WorldPosition - from).Unit, (point - from).Unit
+		local axis = now:Cross(want)
+		if axis.Magnitude > 1e-4 then
+			local angle = math.acos(math.clamp(now:Dot(want), -1, 1))
+			bone.WorldCFrame = CFrame.new(from) * CFrame.fromAxisAngle(axis.Unit, angle) * bone.WorldCFrame.Rotation
+		end
+	end
+
+	function observer.reach(side: string, wrist: Vector3, elbow: Vector3, fingers: Vector3, palm: Vector3)
+		local upper, lower, hand = bones["UpperArm" .. side], bones["LowerArm" .. side], bones["Hand" .. side]
+		local shoulder = upper.WorldPosition
+		local a, b = rest["LowerArm" .. side].Position.Magnitude, rest["Hand" .. side].Position.Magnitude
+		local away = wrist - shoulder
+		local length = math.clamp(away.Magnitude, math.abs(a - b) + 0.05, a + b - 0.02)
+		local toward = away.Unit
+		-- The elbow bends toward `elbow`, wherever the two bones allow.
+		local along = (a * a - b * b + length * length) / (2 * length)
+		local bend = elbow - shoulder
+		bend = (bend - toward * bend:Dot(toward)).Unit
+		local joint = shoulder + toward * along + bend * math.sqrt(math.max(a * a - along * along, 0))
+		aim(upper, lower, joint)
+		aim(lower, hand, shoulder + toward * length)
+		local middle = bones["Middle1" .. side]
+		aim(hand, middle, hand.WorldPosition + fingers)
+		-- Then roll the hand until the palm faces the right way.
+		local line = (middle.WorldPosition - hand.WorldPosition).Unit
+		local across = bones["Index1" .. side].WorldPosition - bones["Pinky1" .. side].WorldPosition
+		local facing = if side == "R" then across:Cross(line) else line:Cross(across)
+		facing = (facing - line * facing:Dot(line)).Unit
+		local want = (palm - line * palm:Dot(line)).Unit
+		local angle = math.atan2(facing:Cross(want):Dot(line), facing:Dot(want))
+		hand.WorldCFrame = CFrame.new(hand.WorldPosition) * CFrame.fromAxisAngle(line, angle) * hand.WorldCFrame.Rotation
 	end
 
 	function observer.getHead(): CFrame

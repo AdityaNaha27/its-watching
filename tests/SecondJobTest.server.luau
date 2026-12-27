@@ -17,7 +17,7 @@ local feeds = {}
 local results, fails, helloed, seen = {}, 0, 0, {}
 local said = setmetatable({}, { __index = function(t, p) t[p] = {} return t[p] end })
 remote.OnServerEvent:Connect(function(p, kind, a)
-	if kind == "hello" then helloed += 1 elseif kind == "hands" then seen[p] = a elseif kind == "feeds" then feeds[p] = a elseif kind == "said" then table.insert(said[p], a) end
+	if kind == "hello" then helloed += 1 elseif kind == "hands" then seen[p] = a elseif kind == "feeds" then feeds[p] = a elseif kind == "window" then feeds[p] = a elseif kind == "said" then table.insert(said[p], a) end
 end)
 local function waitFor(f, t) local e = os.clock() + (t or 15) while not f() and os.clock() < e do task.wait(0.05) end return f() end
 local function check(name, ok, detail)
@@ -99,6 +99,18 @@ local ok, err = pcall(function()
 	use(b, key)
 	check("everyone hears about the key", key.Parent == nil and all("found the key to room 1207"))
 	at(c, 0, 123, 988.5) use(c, twelve.Doors.Room1207)
+	-- The Observer at the window. B is looking the other way at first.
+	local Window = require(script.Parent.Services.WindowScareService)
+	local function see(p) feeds[p] = nil remote:FireClient(p, "window") waitFor(function() return feeds[p] end, 6) return feeds[p] or {} end
+	local function eyes(p, x, y, z) remote:FireClient(p, "face", Vector3.new(x, y, z)) task.wait(0.3) end
+	at(b, 64, 123, 1036) eyes(b, 60, 125, 1036)
+	check("he comes to the window once the key is taken", waitFor(function() return see(b).him end, 8))
+	task.wait(3)
+	check("and waits to be seen", Window.isThere() and see(b).him and not see(b).roof)
+	eyes(b, 71.6, 125.7, 1037)
+	check("being seen sends him away", waitFor(function() return not Window.isThere() end, 5))
+	check("everyone hears him on the roof", waitFor(function() return see(a).roof and see(b).roof and see(c).roof end, 5))
+	check("and he is gone from every screen", not see(a).him and not see(b).him and not see(c).him)
 	check("a teammate can open room 1207 with it", waitFor(function() return twelve.Doors.Room1207:GetAttribute("Prompt") == "Close" end, 4))
 
 	remote:FireClient(a, "send", "CancelRun")

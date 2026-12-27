@@ -91,6 +91,31 @@ function ObserverPoses.sprinting(strides: number): Pose
 	return pose
 end
 
+-- Upright and close against something, head level, fingers spread. For his
+-- hands, use `reach` on the Observer afterwards.
+function ObserverPoses.pressing(seconds: number, tilt: number, look: number): Pose
+	local breath = math.sin(seconds * 2 * math.pi / 5)
+	local pose: Pose = {
+		Hips = turn(-2),
+		Spine1 = turn(-6 - 0.4 * breath),
+		Spine2 = turn(-8 - 0.5 * breath),
+		Spine3 = turn(-10 + 0.8 * breath),
+		Neck1 = turn(-4),
+		Neck2 = turn(8, 0, 9 * tilt),
+		Neck3 = turn(10, 0, 13 * tilt),
+		Head = turn(12, -5 * tilt + look, 20 * tilt),
+	}
+	for side = -1, 1, 2 do
+		local s = if side > 0 then "R" else "L"
+		for index, finger in { "Index", "Middle", "Ring", "Pinky" } do
+			pose[finger .. 1 .. s] = turn(0, (index - 2.5) * -9 * side, 0)
+		end
+		pose["UpperLeg" .. s] = swing(8, 2 * side)
+		pose["LowerLeg" .. s] = turn(-14)
+	end
+	return pose
+end
+
 -- Opens his mouth and eyes far too wide, on top of any pose. `amount` is 0 to 1.
 function ObserverPoses.scream(pose: Pose, amount: number): Pose
 	pose.Jaw = CFrame.new(0, -0.114 * amount, -0.026 * amount) * turn(-30 * amount)
