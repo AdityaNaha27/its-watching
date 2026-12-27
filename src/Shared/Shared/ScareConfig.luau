@@ -148,8 +148,13 @@ local ScareConfig = {
 	Window = {
 		-- After the key is taken.
 		After = 1.6,
-		-- He lowers himself into view.
-		ArriveSeconds = 0.8,
+		-- He never lets anyone see him arrive. While somebody has the window in
+		-- view he stays out of sight, for up to `WatchedSeconds`. If they are
+		-- still staring then, he drops in with a bang and shrieks at once.
+		WatchedDegrees = 62,
+		WatchedSeconds = 3.5,
+		ArriveSeconds = 0.15,
+		DropSeconds = 0.12,
 		TapEvery = 2.8,
 		-- Claws on glass: clinks from real glasses, one at each of these
 		-- seconds. `LowCut` takes out the knock that made it sound like wood.
@@ -213,9 +218,9 @@ local ScareConfig = {
 		Steps = 15,
 		StepSeconds = NumberRange.new(0.19, 0.34),
 		StepId = 9113525391,
-		StepVolume = 4,
+		StepVolume = 1.1,
 		-- Boards bending under him, on some steps.
-		RoofCreakVolume = 1.4,
+		RoofCreakVolume = 0.12,
 		RoofCreaks = {
 			{ Id = 9126263691, Gain = 2.2 },
 			{ Id = 9120839010, Gain = 3 },
@@ -229,13 +234,23 @@ local ScareConfig = {
 		HeardFully = 14,
 		HeardUpTo = 170,
 		-- The laugh starts this far across, from 0 to 1. A dry, breathless
-		-- rasp, with the same voice much lower underneath it.
+		-- cackle, with the same voice higher over it and lower under it. They
+		-- share one speed, so each breath stays together. `Pitch` 2 is an octave up.
 		LaughAt = 0.8,
 		Laugh = {
-			{ Id = 9116453058, Speed = 0.74, Volume = 9, After = 0 },
-			{ Id = 9116453058, Speed = 0.5, Volume = 7, After = 0.06 },
+			{ Id = 9116453058, Speed = 0.92, Pitch = 1.3, Volume = 7 },
+			{ Id = 9116453058, Speed = 0.92, Pitch = 1.75, Volume = 6.5 },
+			{ Id = 9116453058, Speed = 0.92, Pitch = 0.75, Volume = 2 },
 		},
-		LaughBoost = 8,
+		LaughBoost = 9,
+		-- Extra for the high part of his voice, in decibels.
+		LaughShrill = 7,
+		-- It repeats, fading, and rings on as if in a huge empty place.
+		EchoSeconds = 0.46,
+		EchoFeedback = 0.52,
+		EchoLevel = -5,
+		ReverbSeconds = 5,
+		ReverbLevel = -9,
 		-- No other scare for this long afterwards.
 		QuietAfter = 25,
 	},

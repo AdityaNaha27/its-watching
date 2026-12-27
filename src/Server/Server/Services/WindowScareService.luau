@@ -22,27 +22,54 @@ local glass: BasePart
 local run = 0
 local isThere = false
 local wasSeen = false
+-- Who has the window in view at this moment, by their own device's word.
+local watching: { [Player]: boolean } = {}
 
 -- For the automatic tests.
 function WindowScareService.isThere(): boolean
 	return isThere
 end
 
-local function visit()
+local function isWatched(): boolean
+	for player in watching do
+		if player.Parent and HotelService.isInside(player) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Also for the automatic tests.
+function WindowScareService.visit()
 	if isThere then
 		return
 	end
 	local this = run
 	isThere = true
 	wasSeen = false
+	table.clear(watching)
+	event:FireAllClients("Watch", glass)
 	-- Nothing else may steal the moment.
 	ScareService.keepQuiet(Config.LongestSeconds + Config.QuietAfter)
 	task.wait(Config.After)
 	if run ~= this then
 		return
 	end
-	event:FireAllClients("Arrive", glass)
-	task.wait(Config.ArriveSeconds)
+	local patience = os.clock() + Config.WatchedSeconds
+	while run == this and isWatched() and os.clock() < patience do
+		task.wait(0.05)
+	end
+	if run ~= this then
+		return
+	end
+	local isDrop = isWatched()
+	event:FireAllClients("Arrive", glass, isDrop)
+	if isDrop then
+		wasSeen = true
+		task.wait(Config.DropSeconds)
+	else
+		task.wait(Config.ArriveSeconds)
+	end
 	local latest = os.clock() + Config.LongestSeconds
 	local nextTap = 0
 	while run == this and not wasSeen and os.clock() < latest do
@@ -62,7 +89,11 @@ local function visit()
 	end
 end
 
-local function onSeen(player: Player)
+local function onEvent(player: Player, action: any, isLooking: any)
+	if action == "Looking" then
+		watching[player] = if isLooking == true then true else nil
+		return
+	end
 	local character = player.Character
 	if not isThere or not character or not HotelService.isInside(player) then
 		return
@@ -79,11 +110,14 @@ function WindowScareService.Init()
 	event = Instance.new("RemoteEvent")
 	event.Name = "WindowEvent"
 	event.Parent = ReplicatedStorage
-	event.OnServerEvent:Connect(onSeen)
+	event.OnServerEvent:Connect(onEvent)
 	ItemService.onFound(function(item)
 		if item == KEY then
-			visit()
+			WindowScareService.visit()
 		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		watching[player] = nil
 	end)
 	HotelService.onReset(function()
 		run += 1
@@ -93,7 +127,7 @@ function WindowScareService.Init()
 			event:FireAllClients("Clear")
 		end
 	end)
-	ScareService.addShortcut("Window", "Observer at the window", visit)
+	ScareService.addShortcut("Window", "Observer at the window", WindowScareService.visit)
 end
 
 return WindowScareService

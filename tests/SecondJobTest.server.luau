@@ -103,7 +103,7 @@ local ok, err = pcall(function()
 	local Window = require(script.Parent.Services.WindowScareService)
 	local function see(p) feeds[p] = nil remote:FireClient(p, "window") waitFor(function() return feeds[p] end, 6) return feeds[p] or {} end
 	local function eyes(p, x, y, z) remote:FireClient(p, "face", Vector3.new(x, y, z)) task.wait(0.3) end
-	at(b, 64, 123, 1036) eyes(b, 60, 125, 1036)
+	eyes(a, 40, 125, 1036) eyes(c, 40, 125, 1036) at(b, 64, 123, 1036) eyes(b, 60, 125, 1036)
 	check("he comes to the window once the key is taken", waitFor(function() return see(b).him end, 8))
 	task.wait(3)
 	check("and waits to be seen", Window.isThere() and see(b).him and not see(b).roof)
@@ -112,6 +112,13 @@ local ok, err = pcall(function()
 	check("everyone hears him on the roof", waitFor(function() return see(a).roof and see(b).roof and see(c).roof end, 5))
 	task.wait(0.5)
 	check("and he is gone from every screen", not see(a).him and not see(b).him and not see(c).him)
+	-- Again, with B staring at the empty window.
+	at(b, 64, 123, 1036) eyes(b, 71.6, 125.7, 1037)
+	task.spawn(Window.visit)
+	task.wait(3)
+	check("he stays away while somebody watches the window", Window.isThere() and not see(b).him and not see(a).him)
+	check("then he drops in on them", waitFor(function() return see(b).him end, 5))
+	check("and leaves", waitFor(function() return not Window.isThere() and not see(b).him end, 6))
 	check("a teammate can open room 1207 with it", waitFor(function() return twelve.Doors.Room1207:GetAttribute("Prompt") == "Close" end, 4))
 
 	remote:FireClient(a, "send", "CancelRun")

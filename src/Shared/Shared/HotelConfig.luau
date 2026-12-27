@@ -211,6 +211,7 @@ local HotelConfig = {
 			Drain = { Id = 9118908924, Start = 1, Stop = 5.6, Volume = 1.1, Speed = 0.75 },
 			DrainEnd = { Id = 9114167662, Start = 14.5, Stop = 24.5, Volume = 1.6 },
 			WallGrab = { Id = 9113525391, Start = 0.05, Stop = 0.4, Volume = 1.6, Speed = 1.05 },
+			GlassBang = { Id = 9119918881, Start = 0.28, Stop = 0.62, Volume = 9, Speed = 0.72, Boost = 17 },
 			GlassDrag = { Id = 9120336263, Start = 0.1, Stop = 0.95, Volume = 2, Speed = 1.2 },
 			-- Heard by the whole team at any distance. Very quiet recording.
 			Found = { Id = 9116174434, Start = 0.12, Stop = 0.81, Volume = 6 },

@@ -32,9 +32,9 @@ local function degreesTo(point: Vector3): number
 	return math.deg(math.acos(math.clamp(camera.LookVector:Dot((point - camera.Position).Unit), -1, 1)))
 end
 
-local function canSee(point: Vector3, glass: BasePart): boolean
+local function canSee(point: Vector3, glass: BasePart, degrees: number): boolean
 	local from = Workspace.CurrentCamera.CFrame.Position
-	if (point - from).Magnitude > Config.SightDistance or degreesTo(point) > Config.SeenDegrees then
+	if (point - from).Magnitude > Config.SightDistance or degreesTo(point) > degrees then
 		return false
 	end
 	local params = RaycastParams.new()
@@ -48,6 +48,20 @@ local function canSee(point: Vector3, glass: BasePart): boolean
 	-- Up to just inside the glass, so he cannot block it himself.
 	local inside = Vector3.new(glass.Position.X - 0.7, point.Y, point.Z)
 	return Workspace:Raycast(from, inside - from, params) == nil
+end
+
+-- Tells the server whenever the window comes into view or leaves it, until he
+-- arrives.
+local function watchWindow(this: number, glass: BasePart)
+	local wasLooking = false
+	while this == current and HotelController.isInside() do
+		local isLooking = canSee(glass.Position, glass, Config.WatchedDegrees)
+		if isLooking ~= wasLooking then
+			wasLooking = isLooking
+			event:FireServer("Looking", isLooking)
+		end
+		task.wait()
+	end
 end
 
 type Place = { attachment: Attachment, play: (id: number, volume: number, speed: number, from: number, to: number?) -> Sound }
@@ -232,20 +246,40 @@ local function crossRoof(this: number)
 	local boards = makeGroup("RoofBoards")
 	addEqualizer(boards, 2, -4, -22)
 	local voice = makeGroup("RoofVoice")
-	addEqualizer(voice, Config.LaughBoost, Config.LaughBoost, Config.LaughBoost - 8)
+	addEqualizer(voice, Config.LaughBoost - 12, Config.LaughBoost, Config.LaughBoost + Config.LaughShrill - 5)
 	addLimit(voice, -12)
 	local hall = Instance.new("ReverbSoundEffect")
-	hall.DecayTime = 2.4
-	hall.WetLevel = -10
+	hall.DecayTime = Config.ReverbSeconds
+	hall.WetLevel = Config.ReverbLevel
 	hall.DryLevel = 0
 	hall.Priority = 1
 	hall.Parent = voice
+	local echo = Instance.new("EchoSoundEffect")
+	echo.Delay = Config.EchoSeconds
+	echo.Feedback = Config.EchoFeedback
+	echo.WetLevel = Config.EchoLevel
+	echo.DryLevel = 0
+	echo.Priority = 2
+	echo.Parent = voice
 
-	local places: { Attachment } = {}
-	local function at(position: Vector3, group: SoundGroup, nearest: number): Place
-		local place = placeAt(position, group, nearest, Config.HeardUpTo)
-		table.insert(places, place.attachment)
-		return place
+	-- These have no place in the world. Placed ones can be silent while the
+	-- camera is still, and straight above has no left or right anyway. Each is
+	-- as loud as its distance makes it: full up to `nearest`, then fading.
+	local function playAt(position: Vector3, group: SoundGroup, nearest: number, id: number, volume: number, speed: number, to: number?): Sound
+		local distance = (Workspace.CurrentCamera.CFrame.Position - position).Magnitude
+		local loudness = nearest / math.max(distance, nearest) * math.clamp((Config.HeardUpTo - distance) / Config.HeardUpTo, 0, 1)
+		local sound = Instance.new("Sound")
+		sound.SoundId = `rbxassetid://{id}`
+		sound.Volume = volume * loudness
+		sound.PlaybackSpeed = speed
+		if to then
+			sound.PlaybackRegionsEnabled = true
+			sound.PlaybackRegion = NumberRange.new(0.05, to)
+		end
+		sound.SoundGroup = group
+		sound.Parent = group
+		sound:Play()
+		return sound
 	end
 
 	-- Which floor this player is on decides where he goes.
@@ -267,21 +301,20 @@ local function crossRoof(this: number)
 		local along = step / Config.Steps
 		local spot = if along < 0.45 then from:Lerp(over, along / 0.45) else over:Lerp(to, (along - 0.45) / 0.55)
 		local weight = if step == 0 then 1.6 else 0.85 + math.random() * 0.3
-		at(spot, steps, Config.HeardFully).play(Config.StepId, Config.StepVolume * weight * scale, (if step == 0 then 0.5 else 0.66) + math.random() * 0.06, 0.05, 0.6)
+		playAt(spot, steps, Config.HeardFully, Config.StepId, Config.StepVolume * weight * scale, (if step == 0 then 0.5 else 0.66) + math.random() * 0.06, 0.6)
 		if step % 3 == 0 then
 			local creak = Config.RoofCreaks[math.random(#Config.RoofCreaks)]
-			at(spot, boards, 8).play(creak.Id, Config.RoofCreakVolume * creak.Gain * scale, 0.9 + math.random() * 0.3, 0, 1.4)
+			playAt(spot, boards, Config.HeardFully, creak.Id, Config.RoofCreakVolume * creak.Gain * scale, 0.9 + math.random() * 0.3, 1.4)
 		end
 		if isBelow then
 			dropDust(spot, if step == 0 then 70 else 36)
 		end
 		if step == math.floor(Config.Steps * Config.LaughAt) then
 			for _, layer in Config.Laugh do
-				task.delay(layer.After, function()
-					if this == current then
-						at(spot, voice, 45).play(layer.Id, layer.Volume * scale, layer.Speed, 0)
-					end
-				end)
+				local sound = playAt(spot, voice, 45, layer.Id, layer.Volume * scale, layer.Speed)
+				local pitch = Instance.new("PitchShiftSoundEffect")
+				pitch.Octave = layer.Pitch
+				pitch.Parent = sound
 			end
 		end
 		task.wait(if step == 0 then 0.6 else gap)
@@ -289,9 +322,6 @@ local function crossRoof(this: number)
 		gap = math.max(gap * 0.93, Config.StepSeconds.Min)
 	end
 	task.delay(16, function()
-		for _, place in places do
-			place:Destroy()
-		end
 		for _, group in { steps, boards, voice } do
 			group:Destroy()
 		end
@@ -336,8 +366,13 @@ local function getHold(since: number, isRight: boolean): (number, number)
 	return held, 0
 end
 
-local function visit(this: number, glass: BasePart)
+-- `isDrop` when somebody would not look away: he comes down in one go.
+local function visit(this: number, glass: BasePart, isDrop: boolean)
 	isFleeing = false
+	local arrive = if isDrop then Config.DropSeconds else Config.ArriveSeconds
+	if isDrop then
+		HotelSounds.play("GlassBang", glass)
+	end
 	-- He is outside, so he faces the way the glass faces into the room.
 	local inward = -Vector3.xAxis
 	local observer = Observer.build(CFrame.lookAt(glass.Position + Vector3.new(2, -10, 0), glass.Position + Vector3.new(0, -10, 0)), false)
@@ -377,9 +412,9 @@ local function visit(this: number, glass: BasePart)
 		local height, back, across, roll = 0, 0, 0, 0
 		local pose: ObserverPoses.Pose
 		local climbing = -1
-		-- He lowers himself into view.
-		if seconds < Config.ArriveSeconds then
-			height = (1 - math.sin(seconds / Config.ArriveSeconds * math.pi / 2)) * 6
+		-- Down into view.
+		if seconds < arrive then
+			height = (1 - math.sin(seconds / arrive * math.pi / 2)) * 6
 		end
 		if fledAt then
 			local since = os.clock() - fledAt
@@ -448,11 +483,11 @@ local function visit(this: number, glass: BasePart)
 		end
 		light.Brightness = Config.MoonOnHim * math.clamp(1 - height / 14, 0, 1)
 
-		if not hasReported and seconds > Config.ArriveSeconds then
-			seen = if canSee(face, glass) then seen + passed else 0
+		if not hasReported and seconds > arrive then
+			seen = if canSee(face, glass, Config.SeenDegrees) then seen + passed else 0
 			if seen >= Config.SeenSeconds then
 				hasReported = true
-				event:FireServer()
+				event:FireServer("Seen")
 			end
 		end
 	end
@@ -483,12 +518,15 @@ function WindowScareController.Start()
 		ContentProvider:PreloadAsync(sounds)
 	end)
 	event = ReplicatedStorage:WaitForChild("WindowEvent") :: RemoteEvent
-	event.OnClientEvent:Connect(function(action: string, glass: BasePart?)
+	event.OnClientEvent:Connect(function(action: string, glass: BasePart?, isDrop: boolean?)
 		if action == "Clear" then
 			current += 1
+		elseif action == "Watch" and glass then
+			current += 1
+			watchWindow(current, glass)
 		elseif action == "Arrive" and glass then
 			current += 1
-			visit(current, glass)
+			visit(current, glass, isDrop == true)
 		elseif action == "Tap" and glass then
 			tap(current, glass)
 		elseif action == "Flee" then
