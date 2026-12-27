@@ -57,7 +57,7 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/InvitePreferences` | Blocked players and the invites on or off switch, saved in a data store | Tested in Studio. Saving needs the live game |
 | `Client/InviteWindow` | Draws the invite window and slip | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/InviteController` | Runs the window, friends list and slips | Tested in Studio |
-| `Client/Controllers/NoticeController` | Dark arrival screen and rejection message | Tested in Studio |
+| `Client/Controllers/NoticeController` | Opening screen, dark arrival screen and rejection message | Tested in Studio |
 | `Client/Theme` | Interface colours, font and scale limits | Tested in Studio |
 | `Client/Interface` | Shared paper panels, buttons, scaling and controller highlight | Tested in Studio |
 | `Client/Poses` | The pose for each lobby position, and the idle movement settings | All five tested in Studio |
@@ -141,6 +141,8 @@ Flicker rule: never more than three flashes a second, for players with photosens
 | `SessionEvent` | Server to client | The snapshot of the player's own team, on every change and after `GetState` |
 
 `InviteEvent` sits directly in `ReplicatedStorage`. `InviteService` lists its actions at the top of the file.
+
+Roblox draws no lights for the first few seconds after joining, and gives no sign of when it is ready. In Studio the room was black for 4 to 5 seconds whatever the lighting settings or the size of the map. `NoticeController` therefore keeps an opening screen up for `Opening.DarkSeconds` (in `LobbyConfig`), then lifts it while the ceiling light struggles on. On a slower device the lights may still come later. The same screen covers arriving on a run server.
 
 A turned-away player is marked with the `TurnedAway` attribute, which holds the message to show. Clearing it lets the dark screen lift once their own lobby arrives.
 

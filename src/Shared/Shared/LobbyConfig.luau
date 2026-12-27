@@ -89,6 +89,28 @@ local LobbyConfig = {
 		DriftSeconds = 24,
 	},
 
+	-- Roblox draws no lights for the first few seconds after joining, and gives no
+	-- sign of when it is ready. So a dark opening screen covers that, and then
+	-- the ceiling light struggles on.
+	Opening = {
+		-- From when the game starts on this device. In Studio the lights came on
+		-- after 6 to 7 seconds of this.
+		DarkSeconds = 7.5,
+		Title = "MERIDIAN HOTEL",
+		Line = "Night shift. 10 pm to 6 am.",
+		-- The light catching: how bright, and for how long. Falls are at least
+		-- 0.36 seconds apart, like every flicker here.
+		Catches = {
+			{ Level = 0, Seconds = 0.5 },
+			{ Level = 0.45, Seconds = 0.14 },
+			{ Level = 0.04, Seconds = 0.55 },
+			{ Level = 0.7, Seconds = 0.22 },
+			{ Level = 0.12, Seconds = 0.4 },
+			-- Then steady for a while, so the room is seen properly first.
+			{ Level = 0.99, Seconds = 8 },
+		},
+	},
+
 	Flicker = {
 		-- Average seconds between disturbances. The real gap varies wildly:
 		-- sometimes two come close together, sometimes nothing for a long time.

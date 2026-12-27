@@ -1,17 +1,20 @@
 --!strict
 -- The dark screen a player sees before they are let into a lobby, and the
 -- unsettling message shown when they are turned away. Afterwards the screen
--- lifts on a lobby of their own.
+-- lifts on a lobby of their own. On first joining it is also the opening screen,
+-- which stays until Roblox has had time to draw the lights.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Opening = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig")).Opening
 local SessionTypes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
+local LobbyAmbienceController = require(script.Parent:WaitForChild("LobbyAmbienceController"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
 
 local ATTRIBUTE = "TurnedAway"
@@ -27,6 +30,12 @@ local home: UDim2
 local isTurnedAway = false
 local trembling: RBXScriptConnection? = nil
 local fade: Tween? = nil
+-- When this device started, and the words shown until the lights are ready.
+local begun = os.clock()
+local title: TextLabel
+local line: TextLabel
+local isOpening = true
+local isWaiting = false
 
 -- Types the message out, then lets it tremble and stutter.
 local function haunt(message: string)
@@ -68,10 +77,45 @@ local function cancelFade()
 	end
 end
 
+local function setOpeningWords(transparency: number, seconds: number)
+	for _, words in { title, line } do
+		TweenService:Create(words, TweenInfo.new(seconds), { TextTransparency = transparency }):Play()
+	end
+end
+
+-- The lobby's ceiling light struggles on as the screen lifts.
+local function catchLight()
+	for _, step in Opening.Catches do
+		LobbyAmbienceController.SetOverride(step.Level)
+		task.wait(step.Seconds)
+		-- The lift ride has taken the light over.
+		if LobbyAmbienceController.GetOverride() ~= step.Level then
+			return
+		end
+	end
+	LobbyAmbienceController.SetOverride(nil)
+end
+
 -- Lifts the dark screen once the player has a lobby to look at.
 local function reveal()
-	if isTurnedAway or not screen.Enabled or fade then
+	if isTurnedAway or not screen.Enabled or fade or isWaiting then
 		return
+	end
+	if isOpening then
+		isWaiting = true
+		local left = Opening.DarkSeconds - (os.clock() - begun)
+		if left > 0 then
+			task.wait(left)
+		end
+		setOpeningWords(1, 0.5)
+		task.wait(0.5)
+		isWaiting = false
+		isOpening = false
+		if isTurnedAway then
+			LobbyAmbienceController.SetOverride(nil)
+			return
+		end
+		task.spawn(catchLight)
 	end
 	local current = TweenService:Create(cover, TweenInfo.new(FADE_SECONDS), { BackgroundTransparency = 1 })
 	fade = current
@@ -89,6 +133,7 @@ local function checkTurnedAway()
 	calm()
 	if type(message) == "string" then
 		isTurnedAway = true
+		setOpeningWords(1, 0.05)
 		cancelFade()
 		Interface.setActiveWindow("Notice")
 		cover.BackgroundTransparency = 0
@@ -123,6 +168,21 @@ function NoticeController.Start()
 	label.TextWrapped = true
 	Interface.scaleWithScreen(label)
 	home = label.Position
+
+	title = Interface.createText("Title", 46, Theme.Bone, cover)
+	line = Interface.createText("Line", 26, Theme.PaperWorn, cover)
+	for index, words in { title, line } do
+		words.AnchorPoint = Vector2.new(0.5, 0.5)
+		words.Position = UDim2.fromScale(0.5, if index == 1 then 0.47 else 0.545)
+		words.Size = UDim2.fromOffset(1200, 60)
+		words.TextXAlignment = Enum.TextXAlignment.Center
+		words.TextTransparency = 1
+		Interface.scaleWithScreen(words)
+	end
+	title.Text = Opening.Title
+	line.Text = Opening.Line
+	setOpeningWords(0, 1.2)
+	LobbyAmbienceController.SetOverride(0)
 
 	Players.LocalPlayer:GetAttributeChangedSignal(ATTRIBUTE):Connect(checkTurnedAway)
 	checkTurnedAway()

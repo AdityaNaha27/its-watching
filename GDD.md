@@ -363,7 +363,7 @@ The lobby is extremely important.
 
 I do not want a generic Roblox menu or a bright, conventional waiting room.
 
-The game should begin in an atmospheric, abandoned-looking security office connected to a dark corridor.
+The game should begin in an atmospheric, abandoned-looking security office connected to a dark corridor. It opens on a black screen with the hotel's name and the hours of the shift, and then the office light stutters on.
 
 It is a back room of the old hotel: brown wallpaper, dark wood panelling and a dusty red carpet that runs on down the corridor.
 

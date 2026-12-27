@@ -25,6 +25,10 @@ function LobbyAmbienceController.GetLightLevel(): number
 	return override or getLevel()
 end
 
+function LobbyAmbienceController.GetOverride(): number?
+	return override
+end
+
 -- Holds the light at a level, or hands it back with nil.
 function LobbyAmbienceController.SetOverride(value: number?)
 	override = value
