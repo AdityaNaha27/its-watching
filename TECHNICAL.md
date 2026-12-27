@@ -252,6 +252,8 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - In the place, not in Git: `Hotel.Floor12` and its lift cab `Hotel.LiftFloor12`, 60 studs above floor 7. Built from copies of floor 7's doors, lamps and room 704, so change both if the look changes.
 - `SecondJobService` runs from the second look at the monitors to the key: the phone, the lift stop `Floor12`, the bath, the valve and the item `Key1207`. Its numbers are under `SecondJob` in `HotelConfig`, and the call is `Dialogue.Phone`.
 - After the second look it offers the jumpscare through `ScareService.offer`, which keeps to its limit but not to the gaps or the total. The phone rings once that is over, or after `RingLatest`.
+- Room 1204's bathroom is a second room behind the door `Room1204Bathroom`. The bath, key and window are in there.
+- Lift doors carry their seam, edges and panels as unanchored `Trim` parts welded to each door, so they move with it.
 - The bath is a union, so its water is a union too and only its height changes. The water cannot be hit by rays, so the key can be aimed at through it.
 - Behind room 1207's door is only a stack of towels until step 4.
 - Services add their own buttons to the test menu (K) with `ScareService.addShortcut`.

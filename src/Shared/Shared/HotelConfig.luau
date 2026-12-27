@@ -102,7 +102,7 @@ local HotelConfig = {
 		-- 0 is solid black. Higher shows more of the key.
 		WaterTransparency = 0.35,
 		-- With the valve open, the water waits for someone this close.
-		BathDistance = 12,
+		BathDistance = 8,
 	},
 
 	-- The screens in the office that show the real corridor.
