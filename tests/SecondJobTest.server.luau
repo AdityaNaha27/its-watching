@@ -91,6 +91,7 @@ local ok, err = pcall(function()
 	check("the plug does not help, and everyone is told", heard(b, "drain valve must be shut") and all("won't drain"))
 	at(c, -57, 123, 988) use(c, valve)
 	check("the valve empties the bath for everyone", all("opened the drain valve"))
+	check("it drains at once if somebody is waiting there", waitFor(function() return bath.Water.Size.Y < 1.2 end, 3), bath.Water.Size.Y)
 	task.wait(5)
 	local middle = bath.Water.Size.Y
 	check("the water goes down slowly", middle < 1.15 and middle > 0.3 and not key:HasTag("Interactable"), middle)

@@ -101,7 +101,7 @@ local HotelConfig = {
 		DrainSeconds = 16,
 		-- 0 is solid black. Higher shows more of the key.
 		WaterTransparency = 0.35,
-		-- If the valve was opened first, the bath waits for someone this close.
+		-- With the valve open, the water waits for someone this close.
 		BathDistance = 12,
 	},
 
