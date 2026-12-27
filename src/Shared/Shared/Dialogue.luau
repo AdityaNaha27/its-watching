@@ -36,4 +36,16 @@ local Dialogue: { [string]: Speaker } = {
 	},
 }
 
+-- The office phone, after the first job. All of it is said in one call.
+Dialogue.Phone = {
+	Name = "Receptionist",
+	Lines = {
+		{
+			"It's only me, dear. The gentleman in 1207 isn't answering his telephone. Do look in on him.",
+			"His door will be locked. The guard before you lost the key on his rounds, somewhere on floor 12. You'll have to find it.",
+		},
+	},
+	Repeats = { "Run along now." },
+}
+
 return Dialogue

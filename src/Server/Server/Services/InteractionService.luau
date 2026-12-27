@@ -7,6 +7,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Interaction
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
@@ -67,6 +68,11 @@ end
 -- Plays a sound from HotelConfig.Sound.Effects where everyone nearby hears it.
 function InteractionService.playSound(name: string, at: BasePart)
 	event:FireAllClients("Sound", name, at)
+end
+
+-- The same, but it comes from nowhere and everyone hears it.
+function InteractionService.playEverywhere(name: string)
+	event:FireAllClients("Sound", name, SoundService)
 end
 
 local function getParts(object: Instance): { BasePart }

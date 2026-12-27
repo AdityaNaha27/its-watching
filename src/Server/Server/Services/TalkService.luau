@@ -45,7 +45,7 @@ local function sayAloud(object: Model, name: string, line: string)
 end
 
 -- Yields until they have finished.
-local function talk(_: Player, object: Instance)
+function TalkService.talk(_: Player, object: Instance)
 	local who = object:GetAttribute("Who")
 	local speaker = if type(who) == "string" then Dialogue[who] else nil
 	if not speaker or type(who) ~= "string" or busy[who] then
@@ -75,7 +75,7 @@ local function talk(_: Player, object: Instance)
 end
 
 function TalkService.Init()
-	InteractionService.register("Talk", talk)
+	InteractionService.register("Talk", TalkService.talk)
 	HotelService.onReset(function()
 		run += 1
 		table.clear(spoken)

@@ -494,11 +494,11 @@ The main location is the Meridian Hotel.
 
 ### Floor 12: the lost key (approved 27 December 2026)
 
-Opens once the fuse on floor 7 is fitted. Same look as floor 7. Aims for 6 to 8 minutes.
+Opens after the phone call in step 1. Same look as floor 7. Aims for 6 to 8 minutes.
 
 1. After the fuse, the team goes back to the office once to check camera B. The office phone rings: the receptionist says nobody answers in room 1207, and the last guard lost its key on patrol up there. After that, nobody needs the cameras.
 2. Several rooms are unlocked and must be searched. 1204 is hard to find: around a dark corner, with its number fallen on the floor.
-3. In 1204 a bath is full of black water, with the key at the bottom. Players see it, reach in, try the plug, and learn that the drain valve is shut. The valve is in the hydro room at the other end of the floor. Turning it makes the water sink slowly.
+3. In 1204 a bath under the window is full of black water, with the key glinting at the bottom. Players see it, reach in, try the plug, and learn that the drain valve is shut. The valve is in the hydro room at the other end of the floor. Turning it makes the water sink slowly. If someone finds the valve first, the bath waits and drains when somebody is there to see.
 4. When someone takes the key, there is a tap on the glass. The Observer is outside the window with both hands on it, looking in. Half a second after he is seen he shoots upwards. Everyone hears footsteps on the roof and his laugh.
 5. Room 1207 is packed to the ceiling with wet towels, with a dark path between them. The floor creaks and the sound of fire grows. In a clearing lies a black, charred shape in flames, with no blood or flesh, inside a ring of 13 candles and a strange symbol of our own. It is never explained.
 6. When it is seen, the Observer bursts out of the smoke: the second approved jumpscare. Players keep control of their view, are told to escape, and he follows at a slow walk. He never kills. Someone who stands still blacks out and wakes in the corridor.

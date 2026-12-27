@@ -18,7 +18,6 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sc
 local DoorService = require(script.Parent:WaitForChild("DoorService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
-local LiftService = require(script.Parent:WaitForChild("LiftService"))
 
 type Scare = {
 	-- Shown in the test menu, with where to stand for it.
@@ -535,6 +534,24 @@ local function noticeThings()
 	end
 end
 
+local function attempt(name: string): boolean
+	if not scares[name].try(nil) then
+		return false
+	end
+	countUse(name, waitingFor, 1)
+	isCounted = true
+	return true
+end
+
+-- Something in the story makes a good moment for one of them. It still keeps
+-- to its limit, but not to the quiet gaps or the total.
+function ScareService.offer(name: string): boolean
+	if isPaused or activeName or isUsedUp(name) then
+		return false
+	end
+	return attempt(name)
+end
+
 local function lookForMoment()
 	if isPaused or activeName or usedCount >= limit or os.clock() < nextAt then
 		return
@@ -548,9 +565,7 @@ local function lookForMoment()
 	-- Something new comes before anything they have already met.
 	for _, list in { fresh, repeats } do
 		for _, name in list do
-			if scares[name].try(nil) then
-				countUse(name, waitingFor, 1)
-				isCounted = true
+			if attempt(name) then
 				return
 			end
 		end
@@ -620,14 +635,12 @@ end
 
 -- The test menu --------------------------------------------------------------
 
--- Saves playing the first job every time. Opens the lift stop as well, so the
--- way back works.
-local SHORTCUT = "GoToFloor12"
-local function goToFloor12(player: Player)
-	LiftService.setLocked("Floor12", false)
-	if player.Character then
-		player.Character:PivotTo(CFrame.lookAt(Vector3.new(0, 123, 948), Vector3.new(0, 123, 990)))
-	end
+type Shortcut = { name: string, label: string, act: (player: Player) -> () }
+local shortcuts: { Shortcut } = {}
+
+-- A button in the test menu that jumps to a later part of the night.
+function ScareService.addShortcut(name: string, label: string, act: (player: Player) -> ())
+	table.insert(shortcuts, { name = name, label = label, act = act })
 end
 
 function ScareService.isDeveloper(player: Player): boolean
@@ -638,6 +651,14 @@ local function onTest(player: Player, action: unknown, name: unknown)
 	if not ScareService.isDeveloper(player) then
 		return
 	end
+	if action == "Trigger" and HotelService.isInside(player) then
+		for _, shortcut in shortcuts do
+			if shortcut.name == name then
+				shortcut.act(player)
+				return
+			end
+		end
+	end
 	if action == "Ask" then
 		testEvent:FireClient(player, "Allowed")
 	elseif action == "Open" then
@@ -645,13 +666,13 @@ local function onTest(player: Player, action: unknown, name: unknown)
 		for _, scareName in names do
 			table.insert(list, { name = scareName, label = scares[scareName].label })
 		end
-		table.insert(list, { name = SHORTCUT, label = "Go to floor 12" })
+		for _, shortcut in shortcuts do
+			table.insert(list, { name = shortcut.name, label = shortcut.label })
+		end
 		testEvent:FireClient(player, "List", list, isPaused)
 	elseif action == "Pause" then
 		ScareService.setPaused(not isPaused)
 		InteractionService.say(player, if isPaused then "Random scares are off until the shift ends" else "Random scares are on")
-	elseif action == "Trigger" and name == SHORTCUT and HotelService.isInside(player) then
-		goToFloor12(player)
 	elseif action == "Trigger" and type(name) == "string" and scares[name] and HotelService.isInside(player) then
 		if activeName then
 			InteractionService.say(player, `{scares[activeName].label} is still going`)

@@ -160,6 +160,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `ScareTest` | 3 | Every scare: who sees it, when it may not happen, and how it ends |
 | `JournalTest` | 3 | Reading, sharing, the job at every step, reaching all six papers, emptying |
 | `FirstJobTest` | 3 | The whole first job, and what the watcher sees |
+| `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, and the reset |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
@@ -249,9 +250,11 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 ## Floor 12
 
 - In the place, not in Git: `Hotel.Floor12` and its lift cab `Hotel.LiftFloor12`, 60 studs above floor 7. Built from copies of floor 7's doors, lamps and room 704, so change both if the look changes.
-- `FirstJobService` keeps the lift stop `Floor12` locked until the fuse is fitted.
-- Room 1207 needs the item `Key1207`, which does not exist yet. Nothing is behind its door yet.
-- The test menu (K) has "Go to floor 12", which also opens the lift stop.
+- `SecondJobService` runs from the second look at the monitors to the key: the phone, the lift stop `Floor12`, the bath, the valve and the item `Key1207`. Its numbers are under `SecondJob` in `HotelConfig`, and the call is `Dialogue.Phone`.
+- After the second look it offers the jumpscare through `ScareService.offer`, which keeps to its limit but not to the gaps or the total. The phone rings once that is over, or after `RingLatest`.
+- The bath is a union, so its water is a union too and only its height changes. The water cannot be hit by rays, so the key can be aimed at through it.
+- Behind room 1207's door is only a stack of towels until step 4.
+- Services add their own buttons to the test menu (K) with `ScareService.addShortcut`.
 - `isOnFloor7` in `ScareService` is limited in height, so floor 7's scares stay there.
 
 ## The jumpscare

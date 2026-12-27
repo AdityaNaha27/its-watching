@@ -88,6 +88,23 @@ local HotelConfig = {
 		OrdersLatest = 12,
 	},
 
+	-- The second job: the phone call, and the key in the bath on floor 12.
+	SecondJob = {
+		-- After someone checks camera B. First the jumpscare may happen, then
+		-- the phone rings once that is over.
+		ScareAfter = 2,
+		RingAfter = 9,
+		RingLatest = 25,
+		RingEvery = 3.6,
+		ValveSeconds = 2.8,
+		ValveDegrees = 420,
+		DrainSeconds = 16,
+		-- 0 is solid black. Higher shows more of the key.
+		WaterTransparency = 0.35,
+		-- If the valve was opened first, the bath waits for someone this close.
+		BathDistance = 12,
+	},
+
 	-- The screens in the office that show the real corridor.
 	Monitors = {
 		-- Old cameras are slow. This also keeps the cost down.
@@ -184,6 +201,14 @@ local HotelConfig = {
 			LiftMotor = { Id = 9114533605, Start = 0.95, Stop = 6.2, Volume = 0.9 },
 			LiftDing = { Id = 9114132512, Start = 0, Stop = 3.5, Volume = 0.45, Speed = 0.9 },
 			LiftClunk = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.35 },
+			PhoneRing = { Id = 9117304268, Start = 0, Stop = 1.75, Volume = 2.4 },
+			PhoneUp = { Id = 9114544104, Start = 0.08, Stop = 0.6, Volume = 0.35, Speed = 1.7 },
+			WaterReach = { Id = 9119293555, Start = 0.05, Stop = 1.1, Volume = 3 },
+			PlugPull = { Id = 9120306743, Start = 0.25, Stop = 0.95, Volume = 1.2, Speed = 0.85 },
+			ValveTurn = { Id = 9113969002, Start = 0.6, Stop = 3, Volume = 0.9, Speed = 0.85 },
+			PipeGroan = { Id = 9126147232, Start = 4.2, Stop = 5.8, Volume = 5, Speed = 0.5 },
+			Drain = { Id = 9118908924, Start = 1, Stop = 5.6, Volume = 1.1, Speed = 0.75 },
+			DrainEnd = { Id = 9114167662, Start = 14.5, Stop = 24.5, Volume = 1.6 },
 			-- Heard by the whole team at any distance. Very quiet recording.
 			Found = { Id = 9116174434, Start = 0.12, Stop = 0.81, Volume = 6 },
 		},

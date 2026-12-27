@@ -32,13 +32,14 @@ local LED_ON = Color3.fromRGB(220, 40, 26)
 local GUIDE = "Receptionist"
 -- Closed until the monitors are checked, so nobody wanders ahead.
 local STOP = "Floor7"
--- Closed until the fuse is fitted.
-local NEXT_STOP = "Floor12"
 
 local isFixed = false
 local isChecked = false
 local isGreeted = false
 local isBoxSeen = false
+-- The screens were looked at again after the fuse, which ends this job.
+local isRechecked = false
+local listeners: { () -> () } = {}
 -- Goes up at every reset, so an old wait knows to stop.
 local run = 0
 
@@ -47,9 +48,13 @@ local monitors: Instance
 
 -- Keeps the journal on the step the team has reached.
 local function updateJob()
+	-- The next job writes in the journal from here on.
+	if isRechecked then
+		return
+	end
 	local job
 	if isFixed then
-		job = "Camera B is working again. Keep an eye on the monitors."
+		job = "Camera B is working again. Go back to the office and check it on the monitors."
 	elseif isChecked and ItemService.has(FUSE) then
 		job = "Take the spare fuse up to floor 7 and fit it in the fuse box at the far end of the corridor."
 	elseif isBoxSeen then
@@ -86,9 +91,22 @@ function FirstJobService.isFixed(): boolean
 	return isFixed
 end
 
-local function useMonitors(_, object: Instance)
+-- Calls the listener when someone has looked at the working camera.
+function FirstJobService.onRechecked(listener: () -> ())
+	table.insert(listeners, listener)
+end
+
+local function useMonitors(player: Player, object: Instance)
 	-- Once checked, nothing on screen should cover the pictures.
 	object:RemoveTag("Interactable")
+	if isFixed then
+		isRechecked = true
+		InteractionService.say(player, "Camera B is back. Nothing up there")
+		for _, listener in listeners do
+			task.spawn(listener)
+		end
+		return
+	end
 	isChecked = true
 	LiftService.setLocked(STOP, false)
 	updateJob()
@@ -102,10 +120,11 @@ local function useFuseBox(player: Player, object: Instance)
 		InteractionService.say(player, "All three fuses are good")
 	elseif ItemService.has(FUSE) then
 		setFixed(true)
-		LiftService.setLocked(NEXT_STOP, false)
 		updateJob()
 		InteractionService.playSound("FuseFit", (object :: Model).PrimaryPart :: BasePart)
 		InteractionService.announce(`{player.DisplayName} fitted the fuse. Camera B is working again`)
+		InteractionService.announce("Go back to the office and check it on the monitors")
+		monitors:AddTag("Interactable")
 	elseif not isBoxSeen then
 		isBoxSeen = true
 		updateJob()
@@ -154,8 +173,8 @@ local function reset()
 	isChecked = false
 	isGreeted = false
 	isBoxSeen = false
+	isRechecked = false
 	LiftService.setLocked(STOP, true)
-	LiftService.setLocked(NEXT_STOP, true)
 	setFixed(false)
 	monitors:AddTag("Interactable")
 end
