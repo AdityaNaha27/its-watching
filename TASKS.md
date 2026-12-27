@@ -16,7 +16,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.8 | The jumpscare on the office monitors, and the far laugh for everyone else | Approved by the overseer on 27 December 2026, on six screens and with the camera zoom. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone or with real players |
 | 2.9a | Floor 12: corridors, rooms and lift stop | Approved by the overseer on 27 December 2026. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
 | 2.9b | Floor 12: office phone call, bath, hydro room and key | Approved by the overseer on 27 December 2026. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
-| 2.9c | Floor 12: the Observer at the window | Changed after the overseer's first review: glass clinks, shriek, climb, laugh and roof steps. Second round: shriller, echoing laugh, and nobody sees him arrive. Waiting for approval. Tested in Studio with 1 and 3 simulated players. Sounds not judged by ear. Not tested on a real phone |
+| 2.9c | Floor 12: the Observer at the window | Approved by the overseer on 27 December 2026, with laugh number 2 of twelve. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
 | 2.9d | Floor 12: room 1207 and the slow chase | Plan approved, not started. The receptionist's answer afterwards is still to be decided |
 | 2.9e | Floor 12: slamming doors | Plan approved, not started |
 

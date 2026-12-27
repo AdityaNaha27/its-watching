@@ -16,6 +16,7 @@ local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Window
 local HotelSounds = require(Client:WaitForChild("HotelSounds"))
 local Observer = require(Client:WaitForChild("Observer"))
+local ObserverLaugh = require(Client:WaitForChild("ObserverLaugh"))
 local ObserverPoses = require(Client:WaitForChild("ObserverPoses"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
@@ -245,22 +246,6 @@ local function crossRoof(this: number)
 	addLimit(steps, -9)
 	local boards = makeGroup("RoofBoards")
 	addEqualizer(boards, 2, -4, -22)
-	local voice = makeGroup("RoofVoice")
-	addEqualizer(voice, Config.LaughBoost - 12, Config.LaughBoost, Config.LaughBoost + Config.LaughShrill - 5)
-	addLimit(voice, -12)
-	local hall = Instance.new("ReverbSoundEffect")
-	hall.DecayTime = Config.ReverbSeconds
-	hall.WetLevel = Config.ReverbLevel
-	hall.DryLevel = 0
-	hall.Priority = 1
-	hall.Parent = voice
-	local echo = Instance.new("EchoSoundEffect")
-	echo.Delay = Config.EchoSeconds
-	echo.Feedback = Config.EchoFeedback
-	echo.WetLevel = Config.EchoLevel
-	echo.DryLevel = 0
-	echo.Priority = 2
-	echo.Parent = voice
 
 	-- These have no place in the world. Placed ones can be silent while the
 	-- camera is still, and straight above has no left or right anyway. Each is
@@ -310,19 +295,14 @@ local function crossRoof(this: number)
 			dropDust(spot, if step == 0 then 70 else 36)
 		end
 		if step == math.floor(Config.Steps * Config.LaughAt) then
-			for _, layer in Config.Laugh do
-				local sound = playAt(spot, voice, 45, layer.Id, layer.Volume * scale, layer.Speed)
-				local pitch = Instance.new("PitchShiftSoundEffect")
-				pitch.Octave = layer.Pitch
-				pitch.Parent = sound
-			end
+			ObserverLaugh.play("RoofVoice", scale)
 		end
 		task.wait(if step == 0 then 0.6 else gap)
 		-- Faster and faster.
 		gap = math.max(gap * 0.93, Config.StepSeconds.Min)
 	end
 	task.delay(16, function()
-		for _, group in { steps, boards, voice } do
+		for _, group in { steps, boards } do
 			group:Destroy()
 		end
 	end)
@@ -497,6 +477,7 @@ local function visit(this: number, glass: BasePart, isDrop: boolean)
 end
 
 function WindowScareController.Start()
+	task.spawn(ObserverLaugh.preload)
 	task.spawn(function()
 		-- Kept, not thrown away, or each one would load again when it is needed.
 		local sounds = {}
@@ -504,7 +485,7 @@ function WindowScareController.Start()
 		kept.Name = "WindowSounds"
 		kept.Parent = SoundService
 		local ids = { Config.StepId }
-		for _, list in { Config.TapClinks, Config.Shriek, Config.Laugh, Config.RoofCreaks } :: { any } do
+		for _, list in { Config.TapClinks, Config.Shriek, Config.RoofCreaks } :: { any } do
 			for _, layer in list do
 				table.insert(ids, layer.Id)
 			end

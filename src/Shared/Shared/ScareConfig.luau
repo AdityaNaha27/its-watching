@@ -130,17 +130,34 @@ local ScareConfig = {
 		},
 	},
 
-	-- What everyone else hears during that scream: a slow laugh, far away.
-	FarLaugh = {
-		-- One laugh, then a deeper one over the end of it.
-		Sounds = {
-			{ Id = 9116452672, Speed = 0.55, Volume = 2, After = 0 },
-			{ Id = 9116452494, Speed = 0.46, Volume = 2.2, After = 3.6 },
+	-- His laugh, the same everywhere: from the roof after the window, and for
+	-- everyone else after the scream on the monitors. Chosen by the overseer
+	-- from twelve versions, so ask before changing it.
+	Laugh = {
+		-- One breathless cackle at three speeds, so the voices drift apart.
+		-- They are pushed far over `Limit` on purpose. That is what blurs them
+		-- together. How loud he really is comes from `Volume`.
+		Layers = {
+			{ Id = 9116453058, Speed = 1.02, Volume = 9, After = 0 },
+			{ Id = 9116453058, Speed = 1.38, Volume = 8, After = 0.05 },
+			{ Id = 9116453058, Speed = 0.68, Volume = 3.5, After = 0.03 },
 		},
-		-- Heard this far off, in the direction of the office.
-		Distance = 45,
-		-- How much the building dulls it. In decibels, for high sounds.
-		Muffle = -14,
+		Volume = 0.27,
+		-- In decibels.
+		Low = -3,
+		Mid = 9,
+		High = 11,
+		Limit = -12,
+		EchoSeconds = 0.36,
+		EchoFeedback = 0.52,
+		EchoLevel = -4,
+		ReverbSeconds = 6.5,
+		ReverbLevel = -2,
+	},
+
+	-- How loud it is for everyone else during that scream, from 0 to 1.
+	FarLaugh = {
+		Loudness = 0.8,
 	},
 
 	-- The Observer at the bathroom window on floor 12, once the key is taken.
@@ -233,24 +250,8 @@ local ScareConfig = {
 		-- Loudest right overhead. Heard faintly up to this far.
 		HeardFully = 14,
 		HeardUpTo = 170,
-		-- The laugh starts this far across, from 0 to 1. A dry, breathless
-		-- cackle, with the same voice higher over it and lower under it. They
-		-- share one speed, so each breath stays together. `Pitch` 2 is an octave up.
+		-- The laugh starts this far across, from 0 to 1.
 		LaughAt = 0.8,
-		Laugh = {
-			{ Id = 9116453058, Speed = 0.92, Pitch = 1.3, Volume = 7 },
-			{ Id = 9116453058, Speed = 0.92, Pitch = 1.75, Volume = 6.5 },
-			{ Id = 9116453058, Speed = 0.92, Pitch = 0.75, Volume = 2 },
-		},
-		LaughBoost = 9,
-		-- Extra for the high part of his voice, in decibels.
-		LaughShrill = 7,
-		-- It repeats, fading, and rings on as if in a huge empty place.
-		EchoSeconds = 0.46,
-		EchoFeedback = 0.52,
-		EchoLevel = -5,
-		ReverbSeconds = 5,
-		ReverbLevel = -9,
 		-- No other scare for this long afterwards.
 		QuietAfter = 25,
 	},

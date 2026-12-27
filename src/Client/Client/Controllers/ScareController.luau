@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sc
 local Figure = require(Client:WaitForChild("Figure"))
 local LiveFeed = require(Client:WaitForChild("LiveFeed"))
 local Observer = require(Client:WaitForChild("Observer"))
+local ObserverLaugh = require(Client:WaitForChild("ObserverLaugh"))
 local ObserverPoses = require(Client:WaitForChild("ObserverPoses"))
 local SecurityFeed = require(Client:WaitForChild("SecurityFeed"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
@@ -509,60 +510,6 @@ local function stopCrying(fadeSeconds: number)
 	end
 end
 
--- Somebody else has just been screamed at. A slow laugh, from far off.
-local function playFarLaugh()
-	local settings = Config.FarLaugh
-	local ear = Workspace.CurrentCamera.CFrame.Position
-	local office = Vector3.new(-8, -14, 990) - ear
-	local point = Instance.new("Attachment")
-	point.WorldPosition = ear + (if office.Magnitude > 1 then office.Unit else Vector3.zAxis) * settings.Distance
-	point.Parent = Workspace.Terrain
-	-- The echo belongs to the group, so it rings on after the voice has stopped.
-	local group = Instance.new("SoundGroup")
-	group.Name = "FarLaugh"
-	local muffle = Instance.new("EqualizerSoundEffect")
-	muffle.HighGain = settings.Muffle
-	muffle.MidGain = settings.Muffle / 4
-	muffle.LowGain = 2
-	muffle.Priority = 3
-	muffle.Parent = group
-	local echo = Instance.new("EchoSoundEffect")
-	echo.Delay = 0.42
-	echo.Feedback = 0.48
-	echo.WetLevel = -4
-	echo.DryLevel = 0
-	echo.Priority = 2
-	echo.Parent = group
-	local hall = Instance.new("ReverbSoundEffect")
-	hall.DecayTime = 6
-	hall.Density = 1
-	hall.Diffusion = 1
-	hall.WetLevel = -4
-	hall.DryLevel = -4
-	hall.Priority = 1
-	hall.Parent = group
-	group.Parent = SoundService
-	for _, voice in settings.Sounds do
-		local sound = Instance.new("Sound")
-		sound.SoundId = `rbxassetid://{voice.Id}`
-		sound.Volume = voice.Volume
-		sound.PlaybackSpeed = voice.Speed
-		sound.RollOffMode = Enum.RollOffMode.InverseTapered
-		sound.RollOffMinDistance = settings.Distance
-		sound.RollOffMaxDistance = settings.Distance * 4
-		sound.SoundGroup = group
-		sound.Parent = point
-		task.delay(voice.After, function()
-			sound:Play()
-		end)
-	end
-	-- Long enough for the last echo.
-	task.delay(18, function()
-		point:Destroy()
-		group:Destroy()
-	end)
-end
-
 local function startCrying(leaf: BasePart)
 	stopCrying(0)
 	local settings = Config.Crying
@@ -599,9 +546,6 @@ function ScareController.Start()
 	task.spawn(function()
 		local sounds = {}
 		local ids = {}
-		for _, voice in Config.FarLaugh.Sounds do
-			table.insert(ids, voice.Id)
-		end
 		for _, layer in Config.OfficeFromBehind.ScreamSounds do
 			table.insert(ids, layer.Id)
 		end
@@ -621,7 +565,8 @@ function ScareController.Start()
 		elseif name == "Crying" then
 			startCrying(...)
 		elseif name == "FarLaugh" then
-			playFarLaugh()
+			-- Somebody else has just been screamed at.
+			ObserverLaugh.play("FarLaugh", Config.FarLaugh.Loudness)
 		elseif name == "CryingStop" then
 			local fades: boolean = ...
 			stopCrying(if fades then 3 else 0.04)
