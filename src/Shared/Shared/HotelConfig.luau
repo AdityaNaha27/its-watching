@@ -171,7 +171,7 @@ local HotelConfig = {
 		FireDullest = -40,
 		-- And how much sharper it crackles right beside it.
 		FireSharpest = 7,
-		Glow = 2.6,
+		Glow = 3,
 		-- Studs walked between creaks.
 		CreakEvery = NumberRange.new(3, 6.5),
 		Creaks = {
