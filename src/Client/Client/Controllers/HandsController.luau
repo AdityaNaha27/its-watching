@@ -151,6 +151,10 @@ local function drawPrompt()
 		return
 	end
 	shownText = text
+	-- The office monitors ask for their words lower down, off the screens.
+	local isLow = target ~= nil and target:GetAttribute("PromptLow") == true
+	prompt.Position = UDim2.fromScale(0.5, if isLow then 0.9 else 0.56)
+	tapButton.button.Position = UDim2.fromScale(0.5, if isLow then 0.82 else 0.55)
 	dot.Visible = text ~= ""
 	prompt.Text = if isTouch then "" else text
 	tapButton.setVisible(isTouch and text ~= "")
