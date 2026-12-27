@@ -1,9 +1,11 @@
 --!strict
 -- Draws what TowelRoomService decides in room 1207: the fire sinking, the wall
 -- of towels bursting, the Observer screaming, and his slow walk after everyone.
--- Nothing here moves the camera or takes control away.
+-- The one time the game moves a player's view is here: while he holds them up to
+-- his face, for about two seconds.
 
 local ContentProvider = game:GetService("ContentProvider")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -34,6 +36,12 @@ local current = 0
 local isWalking = false
 local scream: ObserverScream.Scream? = nil
 local observer: Observer.Observer? = nil
+-- The next shriek into somebody's face, loaded and waiting.
+local grabScream: ObserverScream.Scream? = nil
+type Grab = { player: Player, him: CFrame, begun: number, view: CFrame, hasShrieked: boolean }
+local grab: Grab? = nil
+-- This player's view is being held.
+local isHeld = false
 -- Undoes everything done to the room, in this player's copy of it.
 local undo: { () -> () } = {}
 
@@ -188,6 +196,89 @@ local function placeHands(body: Observer.Observer, at: CFrame, strides: number, 
 	end
 end
 
+local function getGrabSeconds(): number
+	return Config.Grab.LiftSeconds + Config.Grab.HoldSeconds + Config.Grab.ShriekSeconds
+end
+
+local function ease(part: number): number
+	return 1 - (1 - math.clamp(part, 0, 1)) ^ 3
+end
+
+-- Both hands around whoever he holds.
+local function holdBody(body: Observer.Observer, at: CFrame, point: Vector3, part: number)
+	for side = -1, 1, 2 do
+		local hanging = at * Vector3.new(side * 1.75, 3.15, -1.5)
+		local around = point + at:VectorToWorldSpace(Vector3.new(side * 0.95, -1, 0.15))
+		local wrist = hanging:Lerp(around, part)
+		local elbow = at * Vector3.new(side * 3.6, 5, 0.4)
+		local fingers = at:VectorToWorldSpace(Vector3.new(-side * 0.15, 0.35, -1))
+		local palm = at:VectorToWorldSpace(Vector3.new(-side, 0, -0.1))
+		body.reach(if side > 0 then "R" else "L", wrist, elbow, fingers.Unit, palm.Unit)
+	end
+end
+
+-- He lifts them, looks at them in silence, and then shrieks into their face.
+-- The one he holds sees nothing else. Everyone else sees them hanging there.
+local function drawGrab(body: Observer.Observer, now: Grab, at: CFrame)
+	local settings = Config.Grab
+	local seconds = os.clock() - now.begun
+	local lifted = ease(seconds / settings.LiftSeconds)
+	local sinceShriek = seconds - settings.LiftSeconds - settings.HoldSeconds
+	local open = 0.3 + 0.7 * math.clamp(sinceShriek / 0.09, 0, 1)
+	local shaking = if sinceShriek > 0 then 1 else 0
+	-- His head rolls over slowly while he looks at them.
+	local tilt = 0.5 * math.clamp((seconds - settings.LiftSeconds * 0.6) / settings.HoldSeconds, 0, 1) * (1 - 0.6 * math.clamp(sinceShriek / 0.09, 0, 1))
+	local isInTunnel = ((at.Position - Config.Middle) * FLAT).Magnitude > Config.OpeningRadius
+	local pose = ObserverPoses.walking(0, tilt, if isInTunnel then 0.25 else 0.1, math.sin(seconds * 47) * 3.5 * shaking)
+	body.setPose(ObserverPoses.scream(pose, open * (1 - 0.06 * shaking * (1 + math.sin(seconds * 61)))))
+	body.moveTo(at)
+
+	-- Lower as the mouth opens, to keep all of his face in view.
+	local face = body.getHead() * Vector3.new(0, 0.02 - 0.12 * open, -0.3)
+	local drawn = math.clamp((seconds - settings.LiftSeconds * 0.8) / settings.HoldSeconds, 0, 1)
+	local distance = settings.HeldAt - (settings.HeldAt - settings.DrawnTo) * drawn * drawn * (3 - 2 * drawn)
+	distance -= (settings.DrawnTo - settings.ShriekAt) * ease(sinceShriek / 0.1)
+	-- He keeps pushing closer until it is over.
+	distance -= 0.1 * math.clamp(sinceShriek / settings.ShriekSeconds, 0, 1)
+	local eyes = face + at.LookVector * distance - Vector3.yAxis * 0.1
+	if now.player == Players.LocalPlayer then
+		isHeld = true
+		local jolt = Vector3.new(math.noise(seconds * 17, 1), math.noise(seconds * 17, 9), 0) * 0.07 * shaking
+		local camera = Workspace.CurrentCamera
+		camera.CameraType = Enum.CameraType.Scriptable
+		camera.CFrame = now.view:Lerp(CFrame.lookAt(eyes + jolt, face), lifted)
+		eyes = camera.CFrame.Position
+	else
+		local character = now.player.Character
+		local head = character and character:FindFirstChild("Head")
+		eyes = if head and head:IsA("BasePart") then head.Position else eyes
+	end
+	holdBody(body, at, eyes, ease(seconds / 0.16))
+
+	if sinceShriek > -0.05 and not now.hasShrieked then
+		now.hasShrieked = true
+		local far = if now.player == Players.LocalPlayer then 0 else getFar(at.Position)
+		local shout = grabScream or ObserverScream.prepare(settings.ShriekSeconds)
+		grabScream = nil
+		shout.play(settings.Loudness * (1 - far) ^ 2 + Config.ScreamFarLoudness * far, far)
+		shout.destroy()
+	end
+end
+
+-- Gives this player their view back, in the dark, facing the door of the room.
+local function letGo()
+	if not isHeld then
+		return
+	end
+	isHeld = false
+	local character = Players.LocalPlayer.Character
+	if HotelController.isInside() and character then
+		local camera = Workspace.CurrentCamera
+		camera.CFrame = CFrame.lookAt(character:GetPivot().Position + Vector3.yAxis * 1.5, character:GetPivot().Position + Vector3.new(0, 1.5, 10))
+		camera.CameraType = Enum.CameraType.Custom
+	end
+end
+
 -- Bursts out, screams, and then follows wherever the server puts him.
 local function appear(this: number, body: Observer.Observer, hole: Vector3, inward: Vector3)
 	local begun = os.clock()
@@ -206,6 +297,17 @@ local function appear(this: number, body: Observer.Observer, hole: Vector3, inwa
 		local passed = RunService.PreRender:Wait()
 		local seconds = os.clock() - begun
 		local before = at.Position
+		local now = grab
+		if now then
+			at = at:Lerp(now.him, 1 - math.exp(-16 * passed))
+			drawGrab(body, now, at)
+			-- Cold light on his face, from just beside their eyes.
+			lamp.WorldPosition = body.getHead().Position + at:VectorToWorldSpace(Vector3.new(0.7, 1, -2.4))
+			if os.clock() - now.begun > getGrabSeconds() + 0.35 then
+				grab = nil
+			end
+			continue
+		end
 		if isWalking then
 			local wanted = event:GetAttribute("At")
 			if typeof(wanted) == "CFrame" then
@@ -260,6 +362,12 @@ end
 local function clear()
 	current += 1
 	isWalking = false
+	grab = nil
+	letGo()
+	if grabScream then
+		grabScream.destroy()
+		grabScream = nil
+	end
 	if observer then
 		observer.destroy()
 		observer = nil
@@ -355,7 +463,8 @@ function TowelRoomScareController.Start()
 	end)
 
 	event = ReplicatedStorage:WaitForChild("TowelRoomEvent") :: RemoteEvent
-	event.OnClientEvent:Connect(function(action: string, hole: number?)
+	event.OnClientEvent:Connect(function(action: string, value: any, him: CFrame?)
+		local hole: number? = if type(value) == "number" then value else nil
 		if action == "Clear" then
 			clear()
 		elseif not HotelController.isInside() then
@@ -370,11 +479,26 @@ function TowelRoomScareController.Start()
 			burst(Config.Holes[hole])
 		elseif action == "Walk" then
 			isWalking = true
+			grabScream = ObserverScream.prepare(Config.Grab.ShriekSeconds)
+		elseif action == "Grab" and him and observer then
+			grab = { player = value, him = him, begun = os.clock(), view = Workspace.CurrentCamera.CFrame, hasShrieked = false }
+			HotelSounds.play("WallGrab", SoundService)
+			-- Ready for the next one, if there is one.
+			task.delay(getGrabSeconds() + 0.2, function()
+				if isWalking and not grabScream then
+					grabScream = ObserverScream.prepare(Config.Grab.ShriekSeconds)
+				end
+			end)
+		elseif action == "Caught" then
+			-- Once the screen is black and they are out of the room.
+			task.wait(0.55)
+			letGo()
 		elseif action == "Gone" and observer then
 			-- Behind a shut door. The hole and the towels stay as they are.
 			observer.destroy()
 			observer = nil
 			isWalking = false
+			grab = nil
 		end
 	end)
 end

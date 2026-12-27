@@ -17,7 +17,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.9a | Floor 12: corridors, rooms and lift stop | Approved by the overseer on 27 December 2026. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
 | 2.9b | Floor 12: office phone call, bath, hydro room and key | Approved by the overseer on 27 December 2026. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
 | 2.9c | Floor 12: the Observer at the window | Approved by the overseer on 27 December 2026, with laugh number 2 of twelve. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
-| 2.9d | Floor 12: room 1207 and the slow chase | Room approved by the overseer on 27 December 2026. Prompt, player count, jumpscare, chase and door slam built, waiting for approval. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone. The receptionist's answer afterwards is still to be decided |
+| 2.9d | Floor 12: room 1207 and the slow chase | Room approved by the overseer on 27 December 2026. Prompt, player count, jumpscare, chase and door slam approved the same day. Being lifted to his face when caught built, waiting for approval. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone. The receptionist's answer afterwards is still to be decided |
 | 2.9e | Floor 12: slamming doors | Plan approved, not started |
 
 ## Milestone 1 - Foundation and lobby

@@ -203,16 +203,50 @@ local function getPathPoint(distance: number): Vector3
 	return path[#path]
 end
 
--- A black screen, then the corridor. Nobody is hurt.
-local function catch(this: number, person: Person)
+local function getGrabSeconds(): number
+	return Config.Grab.LiftSeconds + Config.Grab.HoldSeconds + Config.Grab.ShriekSeconds
+end
+
+-- Lifts them off the floor and holds them there, for everyone to see. `him` is
+-- where he stands, facing them.
+local function hold(this: number, person: Person, him: CFrame)
+	local root = person.character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	event:FireAllClients("Grab", person.player, him)
+	root.Anchored = true
+	local from = person.character:GetPivot()
+	local held = him * CFrame.new(0, Config.Grab.Height + (from.Position.Y - him.Position.Y), -3.4) * CFrame.Angles(0, math.pi, 0)
+	local begun = os.clock()
+	while run == this and person.character.Parent and os.clock() - begun < getGrabSeconds() do
+		local part = math.min((os.clock() - begun) / Config.Grab.LiftSeconds, 1)
+		person.character:PivotTo(from:Lerp(held, 1 - (1 - part) ^ 3))
+		RunService.Heartbeat:Wait()
+	end
+end
+
+-- With `him`, he lifts them to his face first. Then a black screen, and the
+-- corridor. Nobody is hurt.
+local function catch(this: number, person: Person, him: CFrame?)
 	if caught[person.player] then
 		return
 	end
 	caught[person.player] = true
 	show(person.player, "", "")
+	if him then
+		hold(this, person, him)
+		if run ~= this then
+			return
+		end
+	end
 	event:FireClient(person.player, "Caught")
 	task.wait(0.4)
 	if run == this and person.character.Parent then
+		local root = person.character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			root.Anchored = false
+		end
 		local offset = Vector3.new((person.player.UserId % 3 - 1) * 1.6, 0, 0)
 		local spot = Config.WakeSpot + offset
 		person.character:PivotTo(CFrame.lookAt(spot, spot + Vector3.zAxis))
@@ -224,25 +258,40 @@ local function catch(this: number, person: Person)
 end
 
 -- He goes for whoever is furthest behind, until the room is empty.
--- Returns true if the last one was caught, and did not walk out.
-local function chase(this: number, start: Vector3): boolean
+-- He holds one at a time, and the others may use that to run. Returns how long
+-- until whoever he caught last is awake, or 0.
+local function chase(this: number, start: Vector3): number
 	local at = start * FLAT
 	local onPath: number? = nil
 	local facing = (Config.Middle * FLAT - at).Unit
 	local begun = os.clock()
-	local lastCatch = 0
+	local awakeAt = 0
+	local isHoldingUntil = 0
 	while run == this do
 		local passed = RunService.Heartbeat:Wait()
 		local seconds = os.clock() - begun
 		local target: Vector3? = nil
 		local furthest = -1
 		local isAnyoneInside = false
+		local isHolding = os.clock() < isHoldingUntil
 		for _, person in getPeople() do
 			if person.isInRoom and not caught[person.player] then
 				isAnyoneInside = true
 				show(person.player, ESCAPE, "")
-				if ((person.at * FLAT) - at).Magnitude < Config.CatchDistance or seconds > Config.LongestSeconds then
-					lastCatch = os.clock()
+				local away = (person.at * FLAT) - at
+				if isHolding then
+					continue
+				elseif away.Magnitude < Config.CatchDistance then
+					isHolding = true
+					isHoldingUntil = os.clock() + getGrabSeconds() + 0.4
+					awakeAt = isHoldingUntil + Config.BlackoutSeconds + Config.WakeSeconds
+					facing = if away.Magnitude > 0.3 then away.Unit else facing
+					local floor = Vector3.new(at.X, Config.Middle.Y, at.Z)
+					local him = CFrame.lookAt(floor, floor + facing)
+					event:SetAttribute("At", him)
+					task.spawn(catch, this, person, him)
+				elseif seconds > Config.LongestSeconds then
+					awakeAt = os.clock() + Config.BlackoutSeconds + Config.WakeSeconds
 					task.spawn(catch, this, person)
 				else
 					-- In the opening counts as further behind than the path.
@@ -256,7 +305,10 @@ local function chase(this: number, start: Vector3): boolean
 			end
 		end
 		if not isAnyoneInside then
-			return os.clock() - lastCatch < 1
+			return math.max(awakeAt - os.clock(), 0)
+		end
+		if isHolding then
+			continue
 		end
 
 		local speed = if seconds > Config.ImpatientAfter then math.min(Config.WalkSpeed + (seconds - Config.ImpatientAfter), Config.ImpatientSpeed) else Config.WalkSpeed
@@ -290,7 +342,7 @@ local function chase(this: number, start: Vector3): boolean
 		local floor = Vector3.new(at.X, Config.Middle.Y, at.Z)
 		event:SetAttribute("At", CFrame.lookAt(floor, floor + facing))
 	end
-	return false
+	return 0
 end
 
 -- The whole thing ------------------------------------------------------------
@@ -307,11 +359,11 @@ local function isDoorwayClear(): boolean
 	end) == 0
 end
 
-local function finish(this: number, wasCaught: boolean)
+local function finish(this: number, asleepFor: number)
 	stage = "Over"
 	clearLines()
 	-- Whoever was caught last is awake to see it.
-	task.wait(Config.SlamAfter + (if wasCaught then Config.BlackoutSeconds + Config.WakeSeconds else 0))
+	task.wait(Config.SlamAfter + asleepFor)
 	local latest = os.clock() + 4
 	-- Nobody is hit by it, but nobody can hold it up by standing there either.
 	while run == this and os.clock() < latest and not isDoorwayClear() do
@@ -344,8 +396,8 @@ end
 local function play()
 	local this = run
 	stage = "Waiting"
-	JournalService.setJob("Room 1207 is open. Go in together and inspect the opening in the room.")
-	InteractionService.announce("Room 1207 is open. Everyone should go in together")
+	-- Nothing here hints that something is waiting for them.
+	JournalService.setJob("Room 1207 is open. Inspect the opening in the room.")
 	local hole = 1
 	while true do
 		if not waitForTeam(this) then
@@ -395,9 +447,9 @@ local function play()
 	end
 	stage = "Chase"
 	event:FireAllClients("Walk")
-	local wasCaught = chase(this, start)
+	local asleepFor = chase(this, start)
 	if run == this then
-		finish(this, wasCaught)
+		finish(this, asleepFor)
 	end
 end
 

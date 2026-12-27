@@ -94,7 +94,7 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		local room = workspace.Hotel.Floor12.Rooms:FindFirstChild("Room1207Inside")
 		local walls = room and room:FindFirstChild("Walls")
 		for _, m in walls and walls:GetChildren() or {} do if m.Name == "Towels" and m.Transparency == 1 then torn += 1 end end
-		remote:FireServer("towel", { shown = line.Enabled, words = line.Holder.Task.Text, count = line.Holder.Count.Text, dark = gui.Blackout.Cover.Visible and gui.Blackout.Cover.BackgroundTransparency < 0.5, him = workspace:FindFirstChild("Observer") ~= nil, scream = game:GetService("SoundService"):FindFirstChild("Scream") ~= nil, thrown = thrown, torn = torn })
+		remote:FireServer("towel", { shown = line.Enabled, words = line.Holder.Task.Text, count = line.Holder.Count.Text, held = workspace.CurrentCamera.CameraType == Enum.CameraType.Scriptable, dark = gui.Blackout.Cover.Visible and gui.Blackout.Cover.BackgroundTransparency < 0.5, him = workspace:FindFirstChild("Observer") ~= nil, scream = game:GetService("SoundService"):FindFirstChild("Scream") ~= nil, thrown = thrown, torn = torn })
 	elseif kind == "inviteSend" then
 		ReplicatedStorage.InviteEvent:FireServer(...)
 	elseif kind == "notice" then

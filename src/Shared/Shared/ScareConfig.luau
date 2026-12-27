@@ -351,7 +351,23 @@ local ScareConfig = {
 		-- The door slams this long after the last one is out.
 		SlamAfter = 1,
 
-		-- Being caught: a black screen, then the corridor.
+		-- Being caught: he snatches them off the floor, holds them up to his face,
+		-- and shrieks into theirs. Their view is his until the screen goes black.
+		Grab = {
+			LiftSeconds = 0.5,
+			-- Face to face, without a sound.
+			HoldSeconds = 0.75,
+			ShriekSeconds = 1.15,
+			-- How far their eyes are from his face when he has lifted them, after
+			-- he has slowly drawn them in, and as he shrieks.
+			HeldAt = 2.5,
+			DrawnTo = 1.5,
+			ShriekAt = 0.74,
+			-- How high their feet hang.
+			Height = 3.6,
+			Loudness = 1.8,
+		},
+		-- Then a black screen, and the corridor.
 		BlackoutSeconds = 2.8,
 		WakeSeconds = 2,
 		WakeSpot = Vector3.new(0, 123, 981),
