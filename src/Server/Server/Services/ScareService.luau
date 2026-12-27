@@ -687,6 +687,11 @@ local function onTest(player: Player, action: unknown, name: unknown)
 	end
 end
 
+-- True while the random scares are switched off, or one is happening.
+function ScareService.isBusy(): boolean
+	return isPaused or activeName ~= nil
+end
+
 -- For the automatic tests.
 function ScareService.getActive(): string?
 	return activeName

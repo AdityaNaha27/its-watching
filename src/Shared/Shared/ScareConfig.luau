@@ -376,6 +376,36 @@ local ScareConfig = {
 		QuietAfter = 60,
 	},
 
+	-- Floor 12: an open door slams while somebody is in the room behind it. It
+	-- can be opened again at once. Does not count toward PerShift.
+	DoorSlam = {
+		MostPerShift = 2,
+		-- Never sooner than this after the last one, in seconds.
+		Between = NumberRange.new(50, 110),
+		-- Nor this soon after the window or room 1207, whose sounds ring on.
+		AfterStory = 15,
+		-- How long somebody has been in the room when it happens.
+		After = NumberRange.new(4, 13),
+		-- Sometimes nothing happens, and that room is left alone for a while.
+		Chance = 0.65,
+		LeftAlone = 40,
+		-- Nobody may be this close to the door, whichever side they are on.
+		ClearDistance = 5.5,
+		-- No random scare for this long afterwards.
+		QuietAfter = 20,
+		-- The inside of each room, on the floor. Never 1207.
+		Rooms = {
+			{ Door = "Room1202", Min = Vector3.new(5, 0, 951), Max = Vector3.new(22, 0, 973) },
+			{ Door = "Room1203", Min = Vector3.new(-22, 0, 957), Max = Vector3.new(-5, 0, 979) },
+			{ Door = "Room1206", Min = Vector3.new(14, 0, 956.5), Max = Vector3.new(52, 0, 983) },
+			{ Door = "Room1210", Min = Vector3.new(-52, 0, 956.5), Max = Vector3.new(-14, 0, 983) },
+			{ Door = "Room1214", Min = Vector3.new(28, 0, 997), Max = Vector3.new(45, 0, 1019) },
+			{ Door = "HydroRoom", Min = Vector3.new(-72, 0, 977), Max = Vector3.new(-47, 0, 999) },
+			{ Door = "Room1204", Min = Vector3.new(55, 0, 1009), Max = Vector3.new(72, 0, 1030) },
+			{ Door = "Room1204Bathroom", Min = Vector3.new(55, 0, 1031), Max = Vector3.new(72, 0, 1044) },
+		},
+	},
+
 	-- 12. Light under a closed door, and two feet in it.
 	FeetUnderDoor = {
 		Distance = NumberRange.new(13, 36),

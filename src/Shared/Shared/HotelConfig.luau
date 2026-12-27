@@ -192,7 +192,10 @@ local HotelConfig = {
 	Door = {
 		OpenDegrees = 95,
 		Seconds = 1,
-		SlamSeconds = 0.16,
+		SlamSeconds = 0.13,
+		-- Before a slam it creaks part of the way, fast and hard.
+		CreakSeconds = 0.42,
+		CreakPart = 0.3,
 	},
 
 	-- The white bar that shows how much running is left.
@@ -235,7 +238,8 @@ local HotelConfig = {
 			DoorOpen = { Id = 9114829600, Start = 0.34, Stop = 0.68, Volume = 0.8 },
 			DoorCreak = { Id = 9120839599, Start = 0.75, Stop = 2, Volume = 1.6, Speed = 0.9 },
 			DoorClose = { Id = 9114829600, Start = 0.68, Stop = 1.4, Volume = 1 },
-			DoorSlam = { Id = 9114153397, Start = 0.6, Stop = 1.6, Volume = 6, Speed = 0.82 },
+			DoorCreakHard = { Id = 9120839599, Start = 0.75, Stop = 2, Volume = 3, Speed = 2.3, Boost = 10, Reach = 90 },
+			DoorSlam = { Id = 9114153397, Start = 0.6, Stop = 1.6, Volume = 2.4, Speed = 0.82, Reach = 90 },
 			TowelDrop = { Id = 9113524242, Start = 0.2, Stop = 0.62, Volume = 1.6, Speed = 0.8 },
 			Locked = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 1.2 },
 			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },

@@ -60,21 +60,28 @@ local function isBlocked(door: Door): boolean
 	return #workspace:GetPartsInPart(door.leaf, params) > 0
 end
 
--- Yields until the door has stopped.
-local function swing(door: Door, target: number, seconds: number?)
-	door.isMoving = true
-	-- People can pass through it while it moves, so it never pushes or traps.
-	door.leaf.CanCollide = false
+-- Yields until it is there. The door must already be marked as moving.
+local function turn(door: Door, target: number, seconds: number, style: Enum.EasingStyle, direction: Enum.EasingDirection)
 	local start, begun = door.angle, os.clock()
 	while true do
-		local progress = math.min((os.clock() - begun) / (seconds or Config.Seconds), 1)
-		local eased = TweenService:GetValue(progress, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+		local progress = math.min((os.clock() - begun) / seconds, 1)
+		local eased = TweenService:GetValue(progress, style, direction)
 		setAngle(door, start + (target - start) * eased)
 		if progress == 1 then
 			break
 		end
 		RunService.Heartbeat:Wait()
 	end
+end
+
+local function startMoving(door: Door)
+	door.isMoving = true
+	-- People can pass through it while it moves, so it never pushes or traps.
+	door.leaf.CanCollide = false
+end
+
+-- Solid again once nobody is standing in it.
+local function stopMoving(door: Door)
 	door.isMoving = false
 	while not door.isMoving and isBlocked(door) do
 		task.wait(0.1)
@@ -82,6 +89,13 @@ local function swing(door: Door, target: number, seconds: number?)
 	if not door.isMoving then
 		door.leaf.CanCollide = true
 	end
+end
+
+-- Yields until the door has stopped.
+local function swing(door: Door, target: number)
+	startMoving(door)
+	turn(door, target, Config.Seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+	stopMoving(door)
 end
 
 local function use(player: Player, object: Instance)
@@ -179,6 +193,11 @@ function DoorService.release(object: Instance)
 	end
 end
 
+function DoorService.isOpen(object: Instance): boolean
+	local door = doors[object]
+	return door ~= nil and door.isOpen and not door.isMoving and not door.isHeld
+end
+
 -- Slams it by itself. With `forGood`, nothing opens it until the shift ends.
 function DoorService.slam(object: Instance, forGood: boolean)
 	local door = doors[object]
@@ -191,13 +210,17 @@ function DoorService.slam(object: Instance, forGood: boolean)
 	end
 	door.isOpen = false
 	object:SetAttribute("Prompt", "Open")
-	InteractionService.playSound("DoorCreak", door.leaf)
-	InteractionService.playSound("DoorSlam", door.leaf)
 	if forGood then
 		door.lock = "Nothing"
 	end
-	swing(door, 0, Config.SlamSeconds)
+	startMoving(door)
+	InteractionService.playSound("DoorCreakHard", door.leaf)
+	turn(door, door.angle * (1 - Config.CreakPart), Config.CreakSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	-- Sounds take a moment to be heard, so it starts with the swing.
+	InteractionService.playSound("DoorSlam", door.leaf)
+	turn(door, 0, Config.SlamSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	door.isHeld = false
+	stopMoving(door)
 end
 
 function DoorService.Init()
