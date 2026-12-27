@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sc
 local DoorService = require(script.Parent:WaitForChild("DoorService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+local LiftService = require(script.Parent:WaitForChild("LiftService"))
 
 type Scare = {
 	-- Shown in the test menu, with where to stand for it.
@@ -101,7 +102,7 @@ local function pickPeople(tester: Player?, isGood: (Person) -> boolean): { Perso
 end
 
 local function isOnFloor7(person: Person): boolean
-	return person.head.Y > 55
+	return person.head.Y > 55 and person.head.Y < 80
 end
 
 local function isAtMonitors(person: Person): boolean
@@ -619,6 +620,16 @@ end
 
 -- The test menu --------------------------------------------------------------
 
+-- Saves playing the first job every time. Opens the lift stop as well, so the
+-- way back works.
+local SHORTCUT = "GoToFloor12"
+local function goToFloor12(player: Player)
+	LiftService.setLocked("Floor12", false)
+	if player.Character then
+		player.Character:PivotTo(CFrame.lookAt(Vector3.new(0, 123, 948), Vector3.new(0, 123, 990)))
+	end
+end
+
 function ScareService.isDeveloper(player: Player): boolean
 	return RunService:IsStudio() or table.find(Config.Developers, player.UserId) ~= nil
 end
@@ -634,10 +645,13 @@ local function onTest(player: Player, action: unknown, name: unknown)
 		for _, scareName in names do
 			table.insert(list, { name = scareName, label = scares[scareName].label })
 		end
+		table.insert(list, { name = SHORTCUT, label = "Go to floor 12" })
 		testEvent:FireClient(player, "List", list, isPaused)
 	elseif action == "Pause" then
 		ScareService.setPaused(not isPaused)
 		InteractionService.say(player, if isPaused then "Random scares are off until the shift ends" else "Random scares are on")
+	elseif action == "Trigger" and name == SHORTCUT and HotelService.isInside(player) then
+		goToFloor12(player)
 	elseif action == "Trigger" and type(name) == "string" and scares[name] and HotelService.isInside(player) then
 		if activeName then
 			InteractionService.say(player, `{scares[activeName].label} is still going`)

@@ -246,6 +246,14 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - Skins are only fetched when drawn, so `Observer.preload` draws both copies once in a 2 pixel frame.
 - On a security screen he only shows in front of something lit. In the dark end of a corridor he disappears.
 
+## Floor 12
+
+- In the place, not in Git: `Hotel.Floor12` and its lift cab `Hotel.LiftFloor12`, 60 studs above floor 7. Built from copies of floor 7's doors, lamps and room 704, so change both if the look changes.
+- `FirstJobService` keeps the lift stop `Floor12` locked until the fuse is fitted.
+- Room 1207 needs the item `Key1207`, which does not exist yet. Nothing is behind its door yet.
+- The test menu (K) has "Go to floor 12", which also opens the lift stop.
+- `isOnFloor7` in `ScareService` is limited in height, so floor 7's scares stay there.
+
 ## The jumpscare
 
 - It is the second half of `OfficeFromBehind`. `ScareController` waits until the watcher has stared for `StareSeconds`. Looking away first ends it quietly.

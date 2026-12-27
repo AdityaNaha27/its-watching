@@ -32,6 +32,8 @@ local LED_ON = Color3.fromRGB(220, 40, 26)
 local GUIDE = "Receptionist"
 -- Closed until the monitors are checked, so nobody wanders ahead.
 local STOP = "Floor7"
+-- Closed until the fuse is fitted.
+local NEXT_STOP = "Floor12"
 
 local isFixed = false
 local isChecked = false
@@ -100,6 +102,7 @@ local function useFuseBox(player: Player, object: Instance)
 		InteractionService.say(player, "All three fuses are good")
 	elseif ItemService.has(FUSE) then
 		setFixed(true)
+		LiftService.setLocked(NEXT_STOP, false)
 		updateJob()
 		InteractionService.playSound("FuseFit", (object :: Model).PrimaryPart :: BasePart)
 		InteractionService.announce(`{player.DisplayName} fitted the fuse. Camera B is working again`)
@@ -152,6 +155,7 @@ local function reset()
 	isGreeted = false
 	isBoxSeen = false
 	LiftService.setLocked(STOP, true)
+	LiftService.setLocked(NEXT_STOP, true)
 	setFixed(false)
 	monitors:AddTag("Interactable")
 end

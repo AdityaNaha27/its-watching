@@ -492,6 +492,20 @@ The main location is the Meridian Hotel.
 - **Main entrance:** large glass doors, locked from 10 pm to 6 am as a house rule. Beyond them is a dark, wet street with street lamps, a parked car and one lit window. Players can see the way out and cannot use it.
 - **Back corridor:** staff room, electrical room, storeroom and the stairs down to the office. It loops, so there is always a second way round. A low gap joins the staff room and the electrical room.
 
+### Floor 12: the lost key (approved 27 December 2026)
+
+Opens once the fuse on floor 7 is fitted. Same look as floor 7. Aims for 6 to 8 minutes.
+
+1. After the fuse, the team goes back to the office once to check camera B. The office phone rings: the receptionist says nobody answers in room 1207, and the last guard lost its key on patrol up there. After that, nobody needs the cameras.
+2. Several rooms are unlocked and must be searched. 1204 is hard to find: around a dark corner, with its number fallen on the floor.
+3. In 1204 a bath is full of black water, with the key at the bottom. Players see it, reach in, try the plug, and learn that the drain valve is shut. The valve is in the hydro room at the other end of the floor. Turning it makes the water sink slowly.
+4. When someone takes the key, there is a tap on the glass. The Observer is outside the window with both hands on it, looking in. Half a second after he is seen he shoots upwards. Everyone hears footsteps on the roof and his laugh.
+5. Room 1207 is packed to the ceiling with wet towels, with a dark path between them. The floor creaks and the sound of fire grows. In a clearing lies a black, charred shape in flames, with no blood or flesh, inside a ring of 13 candles and a strange symbol of our own. It is never explained.
+6. When it is seen, the Observer bursts out of the smoke: the second approved jumpscare. Players keep control of their view, are told to escape, and he follows at a slow walk. He never kills. Someone who stands still blacks out and wakes in the corridor.
+7. When everyone is out, the door slams behind them and they are told to report to the receptionist. What she says is not decided yet.
+
+Also on this floor, up to twice a shift, a door slams while someone is in a room, with a fast, hard creak. It never locks, never happens in 1207, and never in 1204 during the window scare.
+
 ### The first wrong things
 
 Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without the overseer's approval. A shift uses five to seven of these, picked at random, with long gaps. In one shift the baby may cry up to three times, each player may hear the breath once, and everything else, including the feet under a door, happens once at most. Something new always comes before a repeat. None takes control away from the player.
