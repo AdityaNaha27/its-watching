@@ -3,9 +3,11 @@
 -- when. Nothing here moves the camera or takes control away.
 -- Every number is in ScareConfig.
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -14,6 +16,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sc
 local Figure = require(Client:WaitForChild("Figure"))
 local LiveFeed = require(Client:WaitForChild("LiveFeed"))
 local Observer = require(Client:WaitForChild("Observer"))
+local ObserverPoses = require(Client:WaitForChild("ObserverPoses"))
 local SecurityFeed = require(Client:WaitForChild("SecurityFeed"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
@@ -142,6 +145,159 @@ function handlers.ExtraPerson(this, cameraName, other: Player?)
 	return wasSeen
 end
 
+-- Waits until they have watched the screen for long enough ("caught"), have
+-- seen it and looked away ("gone"), or never looked at all ("missed").
+local function waitForStare(this: number, point: Vector3, waitSeconds: number, stareSeconds: number, isVisible: () -> boolean): string
+	local begun, seen, away = os.clock(), 0, 0
+	while not isStopped(this) do
+		local passed = task.wait(0.05)
+		local angle = degreesTo(point)
+		if angle < Config.Look.SeenDegrees and isVisible() then
+			seen += passed
+			away = 0
+			if seen >= stareSeconds then
+				return "caught"
+			end
+		elseif angle > Config.Look.AwayDegrees then
+			away += passed
+		end
+		if seen >= Config.Look.SeenSeconds and away > Config.Look.AwaySeconds then
+			return "gone"
+		elseif seen < Config.Look.SeenSeconds and os.clock() - begun > waitSeconds then
+			return "missed"
+		end
+	end
+	return "missed"
+end
+
+local function playScream()
+	local group = Instance.new("SoundGroup")
+	group.Name = "Scream"
+	-- Keeps the three together under one ceiling, so it shocks without hurting.
+	local limit = Instance.new("CompressorSoundEffect")
+	limit.Threshold = -7
+	limit.Ratio = 20
+	limit.Attack = 0.002
+	limit.Release = 0.2
+	limit.GainMakeup = 0
+	limit.Parent = group
+	group.Parent = SoundService
+	for _, layer in Config.OfficeFromBehind.ScreamSounds do
+		local sound = Instance.new("Sound")
+		sound.SoundId = `rbxassetid://{layer.Id}`
+		sound.Volume = layer.Volume
+		sound.PlaybackSpeed = layer.Speed
+		sound.SoundGroup = group
+		sound.Parent = group
+		sound:Play()
+		sound.TimePosition = layer.Start
+		-- Cut off with the picture, not left to ring.
+		task.delay(Config.OfficeFromBehind.ScreamSeconds, function()
+			TweenService:Create(sound, TweenInfo.new(0.35), { Volume = 0 }):Play()
+		end)
+	end
+	task.delay(Config.OfficeFromBehind.ScreamSeconds + 1, function()
+		group:Destroy()
+	end)
+end
+
+type Face = { feed: SecurityFeed.Feed, observer: Observer.Observer }
+
+-- His face, ready but hidden, in front of all six screens.
+local function prepareFaces(monitors: Instance): { Face }
+	local faces: { Face } = {}
+	for index = 1, 6 do
+		local feed = SecurityFeed.new((monitors :: any)[`Monitor{index}`], localPlayer:WaitForChild("PlayerGui"), "ScreamFeed")
+		feed.gui.Enabled = false
+		feed.setLabel("")
+		feed.view.Ambient = Color3.fromRGB(150, 150, 150)
+		feed.view.LightColor = Color3.fromRGB(120, 120, 120)
+		feed.camera.FieldOfView = 54
+		local world = Instance.new("WorldModel")
+		world.Parent = feed.view
+		local observer = Observer.build(CFrame.identity, true)
+		observer.model.Parent = world
+		table.insert(faces, { feed = feed, observer = observer })
+	end
+	return faces
+end
+
+local function drawFaces(faces: { Face }, seconds: number)
+	local settings = Config.OfficeFromBehind
+	-- The mouth tears open first, then the head rolls over.
+	local open = math.clamp(seconds / 0.14, 0, 1)
+	local tilt = math.clamp((seconds - 0.1) / 0.45, 0, 1)
+	tilt = 1 - (1 - tilt) ^ 3
+	for index, face in faces do
+		local shake = (math.noise(seconds * 19, index) * 2) * 0.035
+		local pose = ObserverPoses.scream(ObserverPoses.standing(0, tilt * 0.55, 0.2), open + shake * 2)
+		face.observer.setPose(pose)
+		-- The middle of his face, which gets longer as the mouth opens. He keeps
+		-- pushing closer until it is over.
+		local middle = face.observer.getHead() * Vector3.new(0, 0.05 - 0.1 * open, -0.3)
+		local distance = settings.FaceDistance - 0.16 * math.min(seconds / settings.ScreamSeconds, 1)
+		face.feed.camera.CFrame = CFrame.lookAt(middle + Vector3.new(shake, shake, -distance), middle)
+		face.feed.stepGrain()
+	end
+end
+
+-- He runs from the doorway straight into the camera.
+local function runAtCamera(this: number, live: LiveFeed.LiveFeed, feed: SecurityFeed.Feed, observer: Observer.Observer, from: Vector3, eye: CFrame)
+	local settings = Config.OfficeFromBehind
+	local toward = Vector3.new(eye.Position.X - from.X, 0, eye.Position.Z - from.Z).Unit
+	local facing = CFrame.lookAt(Vector3.zero, toward)
+	observer.setPose(ObserverPoses.sprinting(0))
+	observer.moveTo(CFrame.new(from) * facing)
+	-- Where his feet must be for his face to end up against the glass.
+	local reach = observer.getHead().Position - from
+	local last = eye.Position + eye.LookVector * 1.5 - reach
+	local begun = os.clock()
+	while not isStopped(this) do
+		local seconds = os.clock() - begun
+		local part = math.min(seconds / settings.RunSeconds, 1)
+		-- Slow for the first step, then very fast.
+		local along = part ^ 1.7
+		observer.setPose(ObserverPoses.sprinting(seconds * settings.StridesPerSecond))
+		observer.moveTo(CFrame.new(from:Lerp(last, along)) * facing)
+		live.step()
+		feed.stepGrain()
+		if part >= 1 then
+			break
+		end
+		RunService.PreRender:Wait()
+	end
+end
+
+-- Every screen: him, then nothing, then the hotel again.
+local function screamOnScreens(this: number, faces: { Face })
+	local settings = Config.OfficeFromBehind
+	for index, face in faces do
+		OfficeMonitorController.setCovered(index, true)
+		face.feed.gui.Enabled = true
+	end
+	event:FireServer("Scream")
+	playScream()
+	local begun = os.clock()
+	while not isStopped(this) and os.clock() - begun < settings.ScreamSeconds do
+		drawFaces(faces, os.clock() - begun)
+		RunService.PreRender:Wait()
+	end
+	for _, face in faces do
+		face.observer.destroy()
+		face.feed.view.Visible = false
+		face.feed.setLabel("")
+		face.feed.setNotice("NO SIGNAL")
+		face.feed.setStatic(0.1)
+	end
+	local deadUntil = os.clock() + settings.DeadSeconds
+	while not isStopped(this) and os.clock() < deadUntil do
+		for _, face in faces do
+			face.feed.stepGrain()
+		end
+		task.wait(0.12)
+	end
+end
+
 function handlers.OfficeFromBehind(this)
 	local settings = Config.OfficeFromBehind
 	local office = (Workspace :: any).Hotel.Office :: Model
@@ -162,11 +318,9 @@ function handlers.OfficeFromBehind(this)
 	-- Stooping in the doorway behind whoever is at the desk, but with his face
 	-- turned to the camera.
 	local doorway = Vector3.new(0.6, -19.95, 987)
-	local remove = live.addObserver(CFrame.lookAt(doorway, Vector3.new(-5, doorway.Y, 995)), {
-		stoop = settings.Stoop,
-		look = settings.LookDegrees,
-		isPale = true,
-	})
+	local stance: LiveFeed.Stance = { stoop = settings.Stoop, look = settings.LookDegrees, isPale = true }
+	local remove, observer = live.addObserver(CFrame.lookAt(doorway, Vector3.new(-5, doorway.Y, 995)), stance)
+	local faces = prepareFaces((office :: any).Monitors)
 	live.step()
 	task.wait(settings.StaticSeconds)
 	feed.setStatic(0)
@@ -174,20 +328,40 @@ function handlers.OfficeFromBehind(this)
 	local isShowing = true
 	task.spawn(function()
 		while isShowing do
+			-- While he runs, runAtCamera draws every frame itself.
+			if stance.isHeld then
+				task.wait(0.1)
+				continue
+			end
 			live.step()
 			feed.stepGrain()
 			task.wait(1 / settings.FramesPerSecond)
 		end
 	end)
-	local wasSeen = waitUntilSeen(this, monitor.Position, settings.WaitSeconds, settings.LongestSeconds, isNear(monitor.Position))
-	feed.setStatic(1)
-	task.wait(0.25)
+	local result = waitForStare(this, monitor.Position, settings.WaitSeconds, settings.StareSeconds, isNear(monitor.Position))
+	if result == "caught" then
+		-- His head snaps straight, and then he comes.
+		stance.isHeld = true
+		observer.setPose(ObserverPoses.standing(0, 0, 1, settings.LookDegrees))
+		live.step()
+		task.wait(settings.TenseSeconds)
+		runAtCamera(this, live, feed, observer, doorway, eye:GetAttribute("View") :: CFrame)
+		feed.gui.Enabled = false
+		screamOnScreens(this, faces)
+	else
+		feed.setStatic(1)
+		task.wait(0.25)
+	end
 	isShowing = false
 	remove()
+	for index, face in faces do
+		face.observer.destroy()
+		face.feed.gui:Destroy()
+		OfficeMonitorController.setCovered(index, false)
+	end
 	feed.gui:Destroy()
 	eye:Destroy()
-	OfficeMonitorController.setCovered(5, false)
-	return wasSeen
+	return result ~= "missed"
 end
 
 function handlers.AcrossStreet(this)
@@ -266,6 +440,60 @@ local function stopCrying(fadeSeconds: number)
 	end
 end
 
+-- Somebody else has just been screamed at. A slow laugh, from far off.
+local function playFarLaugh()
+	local settings = Config.FarLaugh
+	local ear = Workspace.CurrentCamera.CFrame.Position
+	local office = Vector3.new(-8, -14, 990) - ear
+	local point = Instance.new("Attachment")
+	point.WorldPosition = ear + (if office.Magnitude > 1 then office.Unit else Vector3.zAxis) * settings.Distance
+	point.Parent = Workspace.Terrain
+	-- The echo belongs to the group, so it rings on after the voice has stopped.
+	local group = Instance.new("SoundGroup")
+	group.Name = "FarLaugh"
+	local muffle = Instance.new("EqualizerSoundEffect")
+	muffle.HighGain = settings.Muffle
+	muffle.MidGain = settings.Muffle / 4
+	muffle.LowGain = 2
+	muffle.Priority = 3
+	muffle.Parent = group
+	local echo = Instance.new("EchoSoundEffect")
+	echo.Delay = 0.42
+	echo.Feedback = 0.48
+	echo.WetLevel = -4
+	echo.DryLevel = 0
+	echo.Priority = 2
+	echo.Parent = group
+	local hall = Instance.new("ReverbSoundEffect")
+	hall.DecayTime = 6
+	hall.Density = 1
+	hall.Diffusion = 1
+	hall.WetLevel = -4
+	hall.DryLevel = -4
+	hall.Priority = 1
+	hall.Parent = group
+	group.Parent = SoundService
+	for _, voice in settings.Sounds do
+		local sound = Instance.new("Sound")
+		sound.SoundId = `rbxassetid://{voice.Id}`
+		sound.Volume = voice.Volume
+		sound.PlaybackSpeed = voice.Speed
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		sound.RollOffMinDistance = settings.Distance
+		sound.RollOffMaxDistance = settings.Distance * 4
+		sound.SoundGroup = group
+		sound.Parent = point
+		task.delay(voice.After, function()
+			sound:Play()
+		end)
+	end
+	-- Long enough for the last echo.
+	task.delay(18, function()
+		point:Destroy()
+		group:Destroy()
+	end)
+end
+
 local function startCrying(leaf: BasePart)
 	stopCrying(0)
 	local settings = Config.Crying
@@ -299,6 +527,22 @@ end
 
 function ScareController.Start()
 	-- So he is never seen half loaded.
+	task.spawn(function()
+		local sounds = {}
+		local ids = {}
+		for _, voice in Config.FarLaugh.Sounds do
+			table.insert(ids, voice.Id)
+		end
+		for _, layer in Config.OfficeFromBehind.ScreamSounds do
+			table.insert(ids, layer.Id)
+		end
+		for _, id in ids do
+			local sound = Instance.new("Sound")
+			sound.SoundId = `rbxassetid://{id}`
+			table.insert(sounds, sound)
+		end
+		ContentProvider:PreloadAsync(sounds)
+	end)
 	task.spawn(Observer.preload, localPlayer:WaitForChild("PlayerGui"))
 	event = ReplicatedStorage:WaitForChild("ScareEvent") :: RemoteEvent
 	event.OnClientEvent:Connect(function(name: string, ...)
@@ -307,6 +551,8 @@ function ScareController.Start()
 			stopCrying(0)
 		elseif name == "Crying" then
 			startCrying(...)
+		elseif name == "FarLaugh" then
+			playFarLaugh()
 		elseif name == "CryingStop" then
 			local fades: boolean = ...
 			stopCrying(if fades then 3 else 0.04)

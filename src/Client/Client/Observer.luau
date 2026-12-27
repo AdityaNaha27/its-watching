@@ -10,6 +10,8 @@ local ObserverPoses = require(script.Parent:WaitForChild("ObserverPoses"))
 export type Observer = {
 	model: Model,
 	setPose: (pose: ObserverPoses.Pose) -> (),
+	-- Where his head is now.
+	getHead: () -> CFrame,
 	-- Where his feet are, and which way he faces.
 	moveTo: (at: CFrame) -> (),
 	destroy: () -> (),
@@ -78,10 +80,10 @@ function Observer.build(at: CFrame, isPale: boolean): Observer
 	local observer = {} :: Observer
 	observer.model = model
 
-	-- How far bent legs lower him.
-	local function getDrop(pose: ObserverPoses.Pose): number
+	-- How far bent legs lower him, resting on the leg that reaches furthest.
+	local function getLegDrop(pose: ObserverPoses.Pose, side: string): number
 		local still, bent = CFrame.identity, CFrame.identity
-		for _, name in { "Hips", "UpperLegR", "LowerLegR", "FootR" } do
+		for _, name in { "Hips", "UpperLeg" .. side, "LowerLeg" .. side, "Foot" .. side } do
 			local offset = rest[name].Position
 			still *= CFrame.new(offset)
 			bent = bent * CFrame.new(offset) * (pose[name] or CFrame.identity)
@@ -97,7 +99,11 @@ function Observer.build(at: CFrame, isPale: boolean): Observer
 				bone.CFrame = rest[name] * (pose[name] or CFrame.identity)
 			end
 		end
-		bones.Root.CFrame = rest.Root * CFrame.new(0, getDrop(pose), 0)
+		bones.Root.CFrame = rest.Root * CFrame.new(0, math.max(getLegDrop(pose, "L"), getLegDrop(pose, "R")), 0)
+	end
+
+	function observer.getHead(): CFrame
+		return bones.Head.WorldCFrame
 	end
 
 	function observer.moveTo(to: CFrame)

@@ -72,6 +72,40 @@ local ScareConfig = {
 		Stoop = 0.7,
 		-- How far his head turns, to face the camera.
 		LookDegrees = 33,
+
+		-- The one jump scare. If they keep watching him for this long, he runs at
+		-- the camera and screams on every screen. If they look away first, he is
+		-- simply gone.
+		StareSeconds = 2.2,
+		-- He goes stiff, then runs.
+		TenseSeconds = 0.3,
+		RunSeconds = 0.95,
+		StridesPerSecond = 6.5,
+		-- How far from the glass his face stops.
+		FaceDistance = 0.78,
+		ScreamSeconds = 1.25,
+		-- Every screen is dead for this long afterwards.
+		DeadSeconds = 4,
+		-- All at once: a slowed animal scream, a roar, and a hit on piano strings.
+		-- Volumes are well under the loudest Roblox allows, and then limited.
+		ScreamSounds = {
+			{ Id = 9113793916, Speed = 0.62, Volume = 7, Start = 0 },
+			{ Id = 9113985604, Speed = 1.1, Volume = 5, Start = 0 },
+			{ Id = 9117322696, Speed = 0.7, Volume = 4.5, Start = 0 },
+		},
+	},
+
+	-- What everyone else hears during that scream: a slow laugh, far away.
+	FarLaugh = {
+		-- One laugh, then a deeper one over the end of it.
+		Sounds = {
+			{ Id = 9116452672, Speed = 0.55, Volume = 2, After = 0 },
+			{ Id = 9116452494, Speed = 0.46, Volume = 2.2, After = 3.6 },
+		},
+		-- Heard this far off, in the direction of the office.
+		Distance = 45,
+		-- How much the building dulls it. In decibels, for high sounds.
+		Muffle = -14,
 	},
 
 	-- 12. Light under a closed door, and two feet in it.

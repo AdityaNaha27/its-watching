@@ -46,6 +46,8 @@ local activeName: string? = nil
 local activeSince = 0
 -- Who has been sent a scare of their own, and must report back.
 local waitingFor: Player? = nil
+-- He has already laughed for the others during this scare.
+local hasLaughed = false
 -- Goes up at every reset, so an old scare knows to stop.
 local run = 0
 local hasVisitedFloor7 = false
@@ -166,6 +168,7 @@ end
 local function sendTo(name: string, player: Player, ...: any)
 	begin(name)
 	waitingFor = player
+	hasLaughed = false
 	event:FireClient(player, name, ...)
 end
 
@@ -546,7 +549,24 @@ local function reset()
 end
 
 -- A player's own scare is over. If they never looked, it can come back later.
+-- The one at the screens is being screamed at. Everyone else hears him laugh.
+local function laughForOthers(watcher: Player)
+	if activeName ~= "OfficeFromBehind" or watcher ~= waitingFor or hasLaughed then
+		return
+	end
+	hasLaughed = true
+	for _, person in getPeople() do
+		if person.player ~= watcher then
+			event:FireClient(person.player, "FarLaugh")
+		end
+	end
+end
+
 local function onReport(player: Player, name: unknown, wasSeen: unknown)
+	if name == "Scream" then
+		laughForOthers(player)
+		return
+	end
 	if type(name) ~= "string" or name ~= activeName or player ~= waitingFor then
 		return
 	end

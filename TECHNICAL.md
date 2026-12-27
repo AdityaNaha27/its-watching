@@ -238,10 +238,17 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 ## The Observer model
 
 - In the place, not in Git: `ReplicatedStorage.Assets.Observer`, and `ObserverOnScreen`, a paler copy without collision for security screens. The importable file and everything that made it are in `art/observer`.
-- Uploaded model asset 101302241899107 (revision 2). Screen face 128304178175551. Images 84192529510742 and 77619322017424 are earlier tries and unused.
-- About 16,000 triangles in four skinned parts (head with teeth, torso, arms with hands, legs with feet) sharing 56 joints. 9.5 studs upright, about 8.35 as he normally stands. He faces -Z and his pivot is on the floor between his feet.
+- Uploaded model asset 101302241899107 (revision 3). Screen face 128304178175551. Images 84192529510742 and 77619322017424 are earlier tries and unused.
+- About 16,000 triangles in four skinned parts (head with teeth, torso, arms with hands, legs with feet) sharing 62 joints, six of them around the eyes so the holes can stretch. 9.5 studs upright, about 8.35 as he normally stands. He faces -Z and his pivot is on the floor between his feet.
 - The skinned parts must stay joined to `RootPart` by their Motor6Ds, or the skin stops following the joints.
 - Poses set each joint's `CFrame`, not `Transform`, because `Transform` did not show outside a playtest.
 - Scripts may not read a SurfaceAppearance's pictures, so each model lists them in its `Pictures` attribute. Update it when a skin changes.
 - Skins are only fetched when drawn, so `Observer.preload` draws both copies once in a 2 pixel frame.
 - On a security screen he only shows in front of something lit. In the dark end of a corridor he disappears.
+
+## The jumpscare
+
+- It is the second half of `OfficeFromBehind`. `ScareController` waits until the watcher has stared for `StareSeconds`. Looking away first ends it quietly.
+- It runs only on the watcher's device. It tells the server when the scream starts, and `ScareService` then sends `FarLaugh` to everyone else in the run, once per scare.
+- Every timing, sound and volume is under `OfficeFromBehind` and `FarLaugh` in `Shared/ScareConfig`. A compressor on the scream limits its loudness.
+- The laugh's echo sits on its SoundGroup, not on the sounds, so it rings on after the voices stop.

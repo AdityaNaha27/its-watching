@@ -494,7 +494,7 @@ The main location is the Meridian Hotel.
 
 ### The first wrong things
 
-Quiet, and never a jump scare. A shift uses three or four of these, picked at random, with long gaps. None takes control away from the player.
+Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without the overseer's approval. A shift uses three or four of these, picked at random, with long gaps. None takes control away from the player.
 
 - **Office monitors** (only the watcher sees): a figure on floor 7 with its back to the camera; one more person than is really up there; the office itself from behind the watcher, with somebody in the doorway.
 - **Floor 7:** a closed room knocks back; room 704 stands open when they return; light and two feet under a door, which step away; a baby crying behind a door, which stops dead when someone reaches it.
@@ -502,6 +502,18 @@ Quiet, and never a jump scare. A shift uses three or four of these, picked at ra
 - **Anywhere, to someone alone:** every sound stops, then one breath behind them.
 
 Turned down by the overseer: passing footsteps, the desk bell, the staring receptionist, the empty lift, an extra door, and new lines in the journal.
+
+### The one jumpscare
+
+Asked for by the overseer on 27 December 2026. It grows out of the office monitor scare, so it can happen once a shift at most, and only to whoever is watching.
+
+1. The Observer stoops in the doorway behind the watcher, seen only on the office screen. If they look away in time, he is simply gone.
+2. If they keep staring, he snaps his head to the camera and runs at it.
+3. His face fills all six screens, head tilted, jaw and eyes far too wide, with a scream.
+4. All six screens lose signal for four seconds. Then they work again and he is gone.
+5. Everyone else hears a slow, echoing laugh from far away. The watcher does not.
+
+Their view and movement are never taken over. There is no fast flashing.
 
 ### The receptionist
 

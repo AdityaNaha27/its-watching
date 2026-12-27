@@ -16,15 +16,17 @@ export type LiveFeed = {
 	-- Moves the people in the picture. Call this a few times each second.
 	step: () -> (),
 	clear: () -> (),
-	-- The Observer, breathing. Returns how to take him away.
-	addObserver: (at: CFrame, stance: Stance) -> () -> (),
+	-- The Observer, breathing. Returns how to take him away, and him, for a
+	-- scare that moves him itself.
+	addObserver: (at: CFrame, stance: Stance) -> (() -> (), Observer.Observer),
 	-- A copy of a real person. Follows them at `offset`, or stands at `at`.
 	addTwin: (player: Player, offset: Vector3?, at: CFrame?) -> (() -> ())?,
 }
 
 -- `stoop` (0 to 1) bends him under a low ceiling, and `look` turns his head by
 -- some degrees. He is a black shape, or `isPale` where his face matters.
-export type Stance = { stoop: number, look: number, isPale: boolean }
+-- With `isHeld`, somebody else is moving him.
+export type Stance = { stoop: number, look: number, isPale: boolean, isHeld: boolean? }
 
 type Twin = { double: Double, offset: Vector3?, at: CFrame? }
 
@@ -219,7 +221,9 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkes
 
 	function live.step()
 		for watcher, stance in watchers do
-			watcher.setPose(ObserverPoses.standing(os.clock(), 0, stance.stoop, stance.look))
+			if not stance.isHeld then
+				watcher.setPose(ObserverPoses.standing(os.clock(), 0, stance.stoop, stance.look))
+			end
 		end
 		local frame, size = source:GetBoundingBox()
 		for _, player in Players:GetPlayers() do
@@ -267,7 +271,7 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkes
 		end
 	end
 
-	function live.addObserver(at: CFrame, stance: Stance): () -> ()
+	function live.addObserver(at: CFrame, stance: Stance): (() -> (), Observer.Observer)
 		local watcher = Observer.build(at, stance.isPale)
 		watcher.setPose(ObserverPoses.standing(os.clock(), 0, stance.stoop, stance.look))
 		watcher.model.Parent = world
@@ -275,7 +279,7 @@ function LiveFeed.new(feed: SecurityFeed.Feed, source: Model, eye: Model, darkes
 		return function()
 			watchers[watcher] = nil
 			watcher.destroy()
-		end
+		end, watcher
 	end
 
 	function live.addTwin(player: Player, offset: Vector3?, at: CFrame?): (() -> ())?

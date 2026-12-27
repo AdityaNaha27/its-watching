@@ -69,7 +69,9 @@ remote.OnClientEvent:Connect(function(kind, ...)
 	elseif kind == "scare" then
 		-- What this player could see or hear right now that is not real.
 		local gui = game:GetService("Players").LocalPlayer.PlayerGui
-		local out = { screens = {}, behind = gui:FindFirstChild("OfficeBehind") ~= nil, street = workspace:FindFirstChild("Figure") ~= nil, crying = false }
+		local out = { screens = {}, behind = gui:FindFirstChild("OfficeBehind") ~= nil, street = workspace:FindFirstChild("Figure") ~= nil, crying = false, scream = false, laugh = game:GetService("SoundService"):FindFirstChild("FarLaugh") ~= nil }
+		local face = gui:FindFirstChild("ScreamFeed")
+		out.scream = face ~= nil and face.Enabled
 		for _, feed in gui:GetChildren() do
 			local view = feed.Name == "OfficeFeed" and feed.Screen:FindFirstChildOfClass("ViewportFrame")
 			local world = view and view:FindFirstChildOfClass("WorldModel")
