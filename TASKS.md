@@ -13,7 +13,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.5 | Documents and shared journal | Approved. Tested in Studio with 1 and 3 simulated players, and on a simulated phone. Controller not tested |
 | 2.6 | First wrong things, and the developer menu | Built: ten scares, waiting for approval. Tested in Studio with 1 and 3 simulated players. How scary the sounds are has not been judged by ear, and real phones are not tested |
 | 2.7 | The Observer: model, skin, skeleton, and his place on two cameras | Approved by the overseer on 27 December 2026. Tested in Studio with 1 player. No behaviour yet, waiting for its description |
-| 2.8 | The jumpscare on the office monitors, and the far laugh for everyone else | Built on six screens. After feedback: new run, faster charge, brighter doorway, visible head snap with a camera zoom, and the scream brought forward. Waiting for approval. Tested in Studio with 1 and 3 simulated players, the latest changes with 1. Sounds not judged by ear. Not tested on a real phone |
+| 2.8 | The jumpscare on the office monitors, and the far laugh for everyone else | Approved by the overseer on 27 December 2026, on six screens and with the camera zoom. Tested in Studio with 1 and 3 simulated players, the final version with 1. Not tested on a real phone or with real players |
 
 ## Milestone 1 - Foundation and lobby
 
