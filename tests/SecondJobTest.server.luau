@@ -110,6 +110,7 @@ local ok, err = pcall(function()
 	eyes(b, 71.6, 125.7, 1037)
 	check("being seen sends him away", waitFor(function() return not Window.isThere() end, 5))
 	check("everyone hears him on the roof", waitFor(function() return see(a).roof and see(b).roof and see(c).roof end, 5))
+	task.wait(0.5)
 	check("and he is gone from every screen", not see(a).him and not see(b).him and not see(c).him)
 	check("a teammate can open room 1207 with it", waitFor(function() return twelve.Doors.Room1207:GetAttribute("Prompt") == "Close" end, 4))
 

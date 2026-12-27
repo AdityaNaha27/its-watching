@@ -116,6 +116,35 @@ function ObserverPoses.pressing(seconds: number, tilt: number, look: number): Po
 	return pose
 end
 
+-- Clinging to a wall like a spider, knees out to the sides. `foldL` and `foldR`
+-- (0 to 1) are how far each leg is drawn up. `look` turns his head to his left
+-- if positive, and `down` bends it to look below him. For his hands, use
+-- `reach` on the Observer afterwards.
+function ObserverPoses.climbing(foldL: number, foldR: number, twist: number, look: number, down: number): Pose
+	local pose: Pose = {
+		Hips = turn(-4, 0, 7 * twist),
+		Spine1 = turn(-3, 0, -5 * twist),
+		Spine2 = turn(-4, 0, -6 * twist),
+		Spine3 = turn(-5, 0, -6 * twist),
+		Neck1 = turn(2 - 0.15 * down),
+		Neck2 = turn(8 - 0.25 * down, look * 0.25),
+		Neck3 = turn(10 - 0.25 * down, look * 0.25),
+		Head = turn(12 - 0.45 * down, look * 0.5, 14 * twist),
+	}
+	for side = -1, 1, 2 do
+		local s = if side > 0 then "R" else "L"
+		local fold = if side > 0 then foldR else foldL
+		for index, finger in { "Index", "Middle", "Ring", "Pinky" } do
+			pose[finger .. 1 .. s] = turn(0, (index - 2.5) * -9 * side, 0)
+			pose[finger .. 2 .. s] = turn(0, 0, -14 * side)
+		end
+		pose["UpperLeg" .. s] = swing(12 + 34 * fold, (6 + 66 * fold) * side)
+		pose["LowerLeg" .. s] = turn(-14 - 100 * fold)
+		pose["Foot" .. s] = turn(-24 + 30 * fold)
+	end
+	return pose
+end
+
 -- Opens his mouth and eyes far too wide, on top of any pose. `amount` is 0 to 1.
 function ObserverPoses.scream(pose: Pose, amount: number): Pose
 	pose.Jaw = CFrame.new(0, -0.114 * amount, -0.026 * amount) * turn(-30 * amount)

@@ -9,7 +9,6 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Window
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
-local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local ItemService = require(script.Parent:WaitForChild("ItemService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
 
@@ -49,7 +48,7 @@ local function visit()
 	while run == this and not wasSeen and os.clock() < latest do
 		if os.clock() >= nextTap then
 			nextTap = os.clock() + Config.TapEvery
-			InteractionService.playSound("GlassTap", glass)
+			event:FireAllClients("Tap", glass)
 		end
 		task.wait(0.05)
 	end

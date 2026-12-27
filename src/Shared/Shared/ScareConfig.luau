@@ -150,42 +150,92 @@ local ScareConfig = {
 		After = 1.6,
 		-- He lowers himself into view.
 		ArriveSeconds = 0.8,
-		TapEvery = 3.4,
+		TapEvery = 2.8,
+		-- Claws on glass: clinks from real glasses, one at each of these
+		-- seconds. `LowCut` takes out the knock that made it sound like wood.
+		TapTimes = { 0, 0.19, 0.37, 0.92 },
+		TapClinks = {
+			{ Id = 9114596347, Start = 2.1, Stop = 2.29 },
+			{ Id = 9114596332, Start = 0.26, Stop = 0.48 },
+		},
+		-- One part comes from the window, so people know where to look. The other
+		-- has no direction and fades with distance, because placed sounds come
+		-- out quiet.
+		TapVolume = 3,
+		TapPlainVolume = 1,
+		TapHeard = 60,
+		TapSpeed = NumberRange.new(1.12, 1.24),
+		TapLowCut = -45,
 		-- If nobody looks, he leaves by himself after this long.
 		LongestSeconds = 25,
 		-- A proper look: this long, this near the middle of the view.
 		SeenSeconds = 0.3,
 		SeenDegrees = 38,
 		SightDistance = 26,
-		-- He stares back, then he is gone.
+		-- He stares back and shrieks, then climbs away.
 		StareSeconds = 0.5,
-		FleeSeconds = 0.42,
+		FleeSeconds = 0.98,
+		-- First he crouches, then each hand in turn hauls him up. `At` is in
+		-- seconds from the end of the stare, `Height` in studs.
+		CoilSeconds = 0.17,
+		CoilDepth = 1,
+		Pulls = {
+			{ At = 0.17, Height = 2.2 },
+			{ At = 0.36, Height = 5 },
+			{ At = 0.53, Height = 8.8 },
+			{ At = 0.68, Height = 13.5 },
+			{ At = 0.82, Height = 21 },
+		},
+		-- All at once, like the scream on the monitors but higher: a creature's
+		-- screech, an animal scream, and a hit on piano strings.
+		Shriek = {
+			{ Id = 9125474863, Speed = 1.55, Volume = 4.5, Start = 0.4 },
+			{ Id = 9113793916, Speed = 1.05, Volume = 5, Start = 0.04 },
+			{ Id = 9117322696, Speed = 0.95, Volume = 3.5, Start = 0.09 },
+		},
+		ShriekSeconds = 1.15,
+		-- Full loudness this near him, and faint and dull from this far.
+		ShriekFull = 24,
+		ShriekFar = 130,
+		ShriekLoudness = 0.5,
+		ShriekFarLoudness = 0.07,
 		-- How high his face is, from the middle of the glass.
 		FaceHeight = 0.35,
 		MoonOnHim = 1.2,
-		-- Crossing the roof, over the bedroom and down the corridors.
-		RoofRoute = {
-			Vector3.new(70, 131, 1037),
-			Vector3.new(60, 131, 1022),
-			Vector3.new(50, 131, 1000),
-			Vector3.new(34, 131, 988),
-			Vector3.new(0, 131, 988),
-		},
-		Steps = 13,
-		StepSeconds = NumberRange.new(0.2, 0.42),
+		-- Crossing the roof. For anyone on floor 12 he lands above the window,
+		-- runs over their head and on to `RoofEnd`. On other floors he passes
+		-- over them too, further up.
+		RoofStart = Vector3.new(70, 131, 1037),
+		RoofEnd = Vector3.new(0, 131, 960),
+		Ceiling = 129,
+		OtherFloorsAbove = 16,
+		OtherFloorsVolume = 0.5,
+		Steps = 15,
+		StepSeconds = NumberRange.new(0.19, 0.34),
 		StepId = 9113525391,
-		StepVolume = 1.9,
-		-- In decibels, for high sounds.
-		RoofMuffle = -13,
-		-- Full volume this near. Heard faintly up to six times as far.
-		HeardFully = 70,
-		-- The laugh starts this far across, from 0 to 1. The same voice as
-		-- after the jumpscare.
-		LaughAt = 0.75,
-		Laugh = {
-			{ Id = 9116452672, Speed = 0.6, Volume = 8, After = 0 },
-			{ Id = 9116452494, Speed = 0.5, Volume = 8, After = 3.2 },
+		StepVolume = 4,
+		-- Boards bending under him, on some steps.
+		RoofCreakVolume = 1.4,
+		RoofCreaks = {
+			{ Id = 9126263691, Gain = 2.2 },
+			{ Id = 9120839010, Gain = 3 },
+			{ Id = 9126239755, Gain = 2.4 },
 		},
+		-- A ceiling lets only the low part through. In decibels.
+		RoofHigh = -50,
+		RoofMid = -9,
+		RoofLow = 7,
+		-- Loudest right overhead. Heard faintly up to this far.
+		HeardFully = 14,
+		HeardUpTo = 170,
+		-- The laugh starts this far across, from 0 to 1. A dry, breathless
+		-- rasp, with the same voice much lower underneath it.
+		LaughAt = 0.8,
+		Laugh = {
+			{ Id = 9116453058, Speed = 0.74, Volume = 9, After = 0 },
+			{ Id = 9116453058, Speed = 0.5, Volume = 7, After = 0.06 },
+		},
+		LaughBoost = 8,
 		-- No other scare for this long afterwards.
 		QuietAfter = 25,
 	},
