@@ -112,18 +112,29 @@ function HidingController.Start()
 		settled = settled * settled * (3 - 2 * settled)
 		local camera = Workspace.CurrentCamera
 		local pitch, yaw = eye.Rotation:ToObjectSpace(camera.CFrame.Rotation):ToOrientation()
-		local sideways = math.rad(180 + ((if isCrate then Config.LookSidewaysCrate else Config.LookSideways) - 180) * settled)
+		local sideways = math.rad(180 + (Config.LookSideways - 180) * settled)
 		local upwards = math.rad(80 + (Config.LookUpDown - 80) * settled)
-		local look = CFrame.fromOrientation(math.clamp(pitch, -upwards, upwards), math.clamp(yaw, -sideways, sideways), 0)
+		yaw = math.clamp(yaw, -sideways, sideways)
+		local look = CFrame.fromOrientation(math.clamp(pitch, -upwards, upwards), yaw, 0)
+		-- Looking sideways, they lean over to the gaps on that side.
+		local lean = spot:GetAttribute("Lean") :: Vector3
+		local turned = math.sin(math.clamp(yaw, -math.pi / 2, math.pi / 2))
+		local leaning = eye * CFrame.new(-turned * lean.X, 0, math.abs(turned) * lean.Z)
 		-- Their eyes go where the body goes, and only then to the gap.
 		local arrived = math.clamp((passed - turnSeconds + 0.5) / 0.5, 0, 1)
-		local at = camera.CFrame.Position:Lerp(eye.Position, arrived * arrived * (3 - 2 * arrived))
+		local at = camera.CFrame.Position:Lerp(leaning.Position, arrived * arrived * (3 - 2 * arrived))
 		camera.CFrame = CFrame.new(at) * eye.Rotation * look
 
 		local dark = math.clamp((passed - turnSeconds) / Config.EyesSeconds, 0, 1)
-		eyes.CFrame = eye * CFrame.new(0, 0, -1.2)
+		-- From just outside whichever side they look through.
+		local box = spot.PrimaryPart :: BasePart
+		local from = box.CFrame:PointToObjectSpace(leaning.Position)
+		local ahead = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
+		local toSide = if math.abs(ahead.X) > 0.01 then (box.Size.X / 2 - from.X * math.sign(ahead.X)) / math.abs(ahead.X) else math.huge
+		local toFront = if math.abs(ahead.Z) > 0.01 then (box.Size.Z / 2 - from.Z * math.sign(ahead.Z)) / math.abs(ahead.Z) else math.huge
+		eyes.CFrame = leaning * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -math.min(toSide, toFront) - 0.35)
 		sight.Enabled = true
-		sight.Brightness = Config.SightBrightness * dark
+		sight.Brightness = (Config.SightBrightness + (Config.SightBrightnessSideways - Config.SightBrightness) * turned ^ 4) * dark
 		heart.Volume = Config.HeartVolume * math.clamp(passed / 1.5, 0, 1)
 		if os.clock() > nextBreathAt then
 			local breath = breaths[random:NextInteger(1, #breaths)]

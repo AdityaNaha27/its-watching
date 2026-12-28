@@ -134,16 +134,17 @@ local HotelConfig = {
 		ClimbSeconds = 0.8,
 		-- Turning round to the gaps, and how far they can look about, in degrees.
 		TurnSeconds = 1.05,
-		LookSideways = 50,
-		-- A crate has a gap all round.
-		LookSidewaysCrate = 68,
+		-- Past 90, so that they see all along a corridor on both sides.
+		LookSideways = 105,
 		LookUpDown = 22,
 		-- Without a flashlight there is nothing to see, so eyes get used to the
 		-- dark: a dim cold light that only the one hiding sees.
 		EyesSeconds = 2.5,
 		SightColor = Color3.fromRGB(150, 172, 184),
 		SightBrightness = 2.4,
-		SightRange = 40,
+		-- Brighter along a corridor, where everything is further away.
+		SightBrightnessSideways = 8,
+		SightRange = 58,
 		-- Only they hear these. The heart is from APM Music, in the Creator Store.
 		HeartId = 9043365842,
 		HeartSpeed = 0.85,

@@ -99,7 +99,7 @@ local function finish(m: Model, stance: string, places: { [string]: any })
 	m.Parent = folder
 end
 
--- Upright slits at eye level, solid boards below and above.
+-- Upright slits at eye level on three sides, solid boards below and above.
 local function wardrobe(base: CFrame)
 	local w, h, d = 3.6, 7.4, 2.6
 	local m, door = start(base, w, h, d)
@@ -107,9 +107,18 @@ local function wardrobe(base: CFrame)
 	part(m, "Floor", V3(w, 0.15, d - 0.1), base * CFrame.new(0, 0.08, 0), DARKBROWN, M.Wood)
 	part(m, "Roof", V3(w, 0.15, d - 0.1), base * CFrame.new(0, h - 0.08, 0), DARKBROWN, M.Wood)
 	for _, side in { -1, 1 } do
-		part(m, "Lining", V3(0.08, h - 0.1, d - 0.15), base * CFrame.new(side * (w / 2 - 0.16), h / 2, 0), DARKBROWN, M.Wood)
-		for i = 0, 3 do
-			board(m, d / 4 - 0.03, h, 0.1, base * CFrame.new(side * (w / 2 - 0.06), h / 2, -d / 2 + (i + 0.5) * d / 4) * CFrame.Angles(0, math.pi / 2, 0), 0)
+		-- The sides have slits as well, to see along the corridor.
+		local wall = base * CFrame.new(side * (w / 2 - 0.06), 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
+		for _, s in { { 0, 3.05 }, { 6, h } } do
+			local middle, tall = (s[1] + s[2]) / 2, s[2] - s[1]
+			part(m, "Lining", V3(d - 0.15, tall, 0.05), base * CFrame.new(side * (w / 2 - 0.14), middle, 0) * CFrame.Angles(0, math.pi / 2, 0), DARKBROWN, M.Wood)
+			for i = 0, 3 do
+				board(m, d / 4 - 0.03, tall, 0.1, wall * CFrame.new(-d / 2 + (i + 0.5) * d / 4, middle, 0), 0)
+			end
+		end
+		local each = (d - 0.19 * 5) / 6
+		for i = 0, 5 do
+			board(m, each, 3, 0.07, wall * CFrame.new(-d / 2 + each / 2 + i * (each + 0.19), 4.52, 0), 0.6)
 		end
 		part(m, "Foot", V3(0.5, 0.3, d + 0.1), base * CFrame.new(side * (w / 2 - 0.2), 0.15, 0), DARKBROWN, M.Wood)
 	end
@@ -146,6 +155,7 @@ local function wardrobe(base: CFrame)
 		Inside = base * CFrame.new(0, 3.02, 0.2),
 		Outside = base * CFrame.new(0, 3.1, -d / 2 - 1.6),
 		Eye = base * CFrame.new(0, 4.5, -0.42),
+		Lean = V3(0.95, 0, 0.42),
 	})
 end
 
@@ -199,6 +209,7 @@ local function crate(base: CFrame)
 		Over = base * CFrame.new(0, 5.6, -0.6),
 		Outside = base * CFrame.new(0, 3.1, -d / 2 - 1.6),
 		Eye = base * CFrame.new(0, rim + gap / 2, -0.75),
+		Lean = V3(1.05, 0, 0.5),
 	})
 end
 

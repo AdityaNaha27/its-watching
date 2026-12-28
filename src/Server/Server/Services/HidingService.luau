@@ -3,7 +3,8 @@
 -- hides cannot be hurt: anything that hunts must ask isHidden first.
 -- A spot has the "HidingSpot" tag and a Door, which may be a lid. Swing is how
 -- far that turns to open, in degrees. Inside and Outside are places for the
--- body, Over is one to climb across on the way, and Eye is for looking out.
+-- body, Over is one to climb across on the way, Eye is for looking out, and Lean is how far
+-- that moves when they look sideways.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
