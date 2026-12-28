@@ -294,6 +294,13 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - `WomanService` decides where she is and what she does, and tells everyone through the `At` and `Mode` attributes of `WomanEvent`. `WomanController` draws her from those.
 - She does not use Roblox's pathfinding, which could not enter the tiled rooms. `Server/WalkMap` measures floor 13 one square stud at a time, once, when someone first arrives (under a second). Moving walls or furniture needs nothing else. Gaps to crawl through and rooms behind fallen ceilings are left out by themselves, and so is everything before Z 1024, which keeps her away from the lift.
 - Anything that should draw her calls `WomanService.makeNoise(place, studs)`. Running, walking close by and using doors already do.
+- Seeing is a check ten times a second (`look`, `getSight`): distance, angle, and nothing solid between. She has to be sure, so far away it takes about a second. Then `Spot`, `Chase`, and `Catch` or `Wait` (outside a hiding place).
+- She never sees anyone in the first corridor by the lift, anyone hiding, or anyone she has just caught (`LeftAloneSeconds`).
+- `catch` anchors the body, sends `Catch` to everyone, blacks out the screen through `TowelRoomService.blackOut` and moves them to `WakeAt`. Lives will hook on to `WomanService.onCaught`. `HidingService.onMoved` tells her about hiding places being used.
+- On the caught player's device `WomanController` holds the camera (Scriptable) for `ScreamSeconds` and gives it back. `WomanScream` plays the scream.
+- Her scream, gasp and steps are our own, made by `scream.py` and `breath.py` in `art/woman-in-white`. The licensed gasp and bare steps were almost silent.
+- Studio's recorder can leave out sounds that have a place in the world. `PlaybackLoudness` shows that they do play.
+- `tests/WomanTest` looks at hearing and walking, `tests/WomanChaseTest` at seeing, chasing and catching.
 - Settings are under `Woman` in `ScareConfig`. In the test menu: "Woman in White: she comes to where you are".
 
 ## Floor 12

@@ -217,6 +217,9 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 - Searching she walks at 9.5, a little faster than a player walks (8.5). Chasing she is as fast as a player who runs (15), and players tire after 6 seconds, so they must hide, crawl or lose her.
 - She hums while she wanders and stops humming to listen. She rocks her empty arms. A door swings slowly open before she comes through.
 - When she sees someone she stands still for about a second while her arms open, and then she runs.
+- She sees 27 studs in the dark, 38 if a flashlight is on, and only 15 if someone crouches. She does not see behind her or through walls.
+- She never touches anyone who is hiding. If she saw them climb in, she stands outside for 5 to 9 seconds without humming, and leaves. Climbing out near her can be heard.
+- After catching someone she stands and rocks for a few seconds, so the others can get away.
 - Caught: her screaming face for about a second, then black. The player loses one of 3 lives and wakes at the lift. She cannot come near the lift or the first corridor.
 - Nobody left: the host picks trying floor 13 again (3 new lives, batteries back) or the lobby. Players who fully died escape if the team escapes.
 - One battery is carried at a time. Dying or leaving puts it back where it was found. Each battery in the generator makes it louder, brings back some lights, and makes her a little faster and more alert. Four power the lift.

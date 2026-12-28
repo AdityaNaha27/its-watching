@@ -37,6 +37,7 @@ local TAKEN = "Someone is hiding here"
 
 local spots: { [Instance]: Spot } = {}
 local spotOf: { [Player]: Spot } = {}
+local listeners: { (player: Player, spot: Model, isIn: boolean) -> () } = {}
 
 -- True from the moment they climb in until they climb out.
 function HidingService.isHidden(player: Player): boolean
@@ -47,6 +48,17 @@ end
 function HidingService.getSpot(player: Player): Model?
 	local spot = spotOf[player]
 	return if spot then spot.model else nil
+end
+
+-- Calls the listener when somebody starts to climb in or out. Both creak.
+function HidingService.onMoved(listener: (player: Player, spot: Model, isIn: boolean) -> ())
+	table.insert(listeners, listener)
+end
+
+local function report(player: Player, spot: Spot, isIn: boolean)
+	for _, listener in listeners do
+		task.spawn(listener, player, spot.model, isIn)
+	end
 end
 
 local function move(spot: Spot, seconds: number, step: (number) -> ()): boolean
@@ -114,6 +126,7 @@ local function enter(player: Player, spot: Spot, character: Model, root: BasePar
 	spot.wasLit = character:GetAttribute("Flashlight") == true
 	spot.model:SetAttribute("Prompt", TAKEN)
 	character:SetAttribute("Hiding", spot.model.Name)
+	report(player, spot, true)
 	InteractionService.playSound("DoorCreak", spot.door.PrimaryPart :: BasePart)
 	root.Anchored = true
 	-- Dead, or their body is gone, which happens whenever they leave.
@@ -150,6 +163,7 @@ local function leave(player: Player, spot: Spot)
 		return
 	end
 	spot.isMoving = true
+	report(player, spot, false)
 	InteractionService.playSound("DoorCreak", spot.door.PrimaryPart :: BasePart)
 	local inside, outside = spot.model:GetAttribute("Inside") :: CFrame, spot.model:GetAttribute("Outside") :: CFrame
 	if

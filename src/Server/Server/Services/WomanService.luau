@@ -1,8 +1,8 @@
 --!strict
 -- The Woman in White on floor 13. The server decides where she is and what she
--- is doing, and WomanController draws her. For now she wanders, rocks her empty
--- arms, and goes to look when she hears something. She cannot see anyone yet,
--- and hurts nobody.
+-- is doing, and WomanController draws her. She wanders, rocks her empty arms,
+-- goes to look when she hears something, and runs after whoever she sees. She
+-- never sees or catches anyone who is hiding, or who is by the lift.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,11 +14,15 @@ local WalkMap = require(script.Parent.Parent:WaitForChild("WalkMap"))
 local DoorService = require(script.Parent:WaitForChild("DoorService"))
 local HidingService = require(script.Parent:WaitForChild("HidingService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
+local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
+local TowelRoomService = require(script.Parent:WaitForChild("TowelRoomService"))
 
--- Walk, Stand, Rock, Listen, Look, or Door while she waits for one to open.
-export type Mode = "Walk" | "Stand" | "Rock" | "Listen" | "Look" | "Door"
+-- Door is waiting for one to open. Spot is the moment she sees someone, Wait is
+-- standing outside a hiding place.
+export type Mode = "Walk" | "Stand" | "Rock" | "Listen" | "Look" | "Door" | "Spot" | "Chase" | "Wait" | "Catch"
 type Noise = { at: Vector3, loudness: number }
+type Person = { player: Player, character: Model, at: Vector3, stance: string, isLit: boolean, isHidden: boolean, isSafe: boolean }
 
 local WomanService = {}
 
@@ -46,15 +50,36 @@ local heard: Noise? = nil
 -- Places she went to lately, so that she does not walk in circles.
 local visited: { Vector3 } = {}
 local toldAt = 0
+-- Someone she is sure she has seen, and how sure she is of each of the others.
+local spotted: Player? = nil
+local sureness: { [Player]: number } = {}
+local isChasing = false
+-- Until when she leaves somebody alone.
+local safeUntil: { [Player]: number } = {}
+local caughtListeners: { (player: Player) -> () } = {}
 
-local function getPeople(): { { player: Player, at: Vector3, stance: string } }
+-- Calls the listener when she has caught someone, once their screen is black.
+function WomanService.onCaught(listener: (player: Player) -> ())
+	table.insert(caughtListeners, listener)
+end
+
+local function getPeople(): { Person }
 	local people = {}
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		if HotelService.isInside(player) and character and character:GetAttribute("Placed") then
 			local position = character:GetPivot().Position
-			if position.Y > FLOOR_ABOVE then
-				table.insert(people, { player = player, at = position, stance = character:GetAttribute("Stance") or "Stand" })
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			if position.Y > FLOOR_ABOVE and humanoid and humanoid.Health > 0 then
+				table.insert(people, {
+					player = player,
+					character = character,
+					at = position,
+					stance = character:GetAttribute("Stance") or "Stand",
+					isLit = character:GetAttribute("Flashlight") == true,
+					isHidden = HidingService.isHidden(player),
+					isSafe = position.Z < Config.MapFrom.Y or os.clock() < (safeUntil[player] or 0),
+				})
 			end
 		end
 	end
@@ -91,7 +116,7 @@ end
 
 -- Something made a noise that carries this many studs. The loudest wins.
 function WomanService.makeNoise(from: Vector3, reach: number)
-	if not isHere or from.Z < Config.MapFrom.Y then
+	if not isHere or isChasing or from.Z < Config.MapFrom.Y then
 		return
 	end
 	local distance = ((from - at) * FLAT).Magnitude
@@ -118,7 +143,104 @@ local function listen()
 	end
 end
 
+-- Seeing ---------------------------------------------------------------------
+
+-- Nothing solid between her eyes and them. She sees through glass.
+local function isInView(person: Person, everyone: { Instance }): boolean
+	local eyes = at + Vector3.yAxis * 6.3
+	local params = RaycastParams.new()
+	params.RespectCanCollide = true
+	params.FilterDescendantsInstances = everyone
+	local low = if person.stance == "Crouch" then -0.6 else 0
+	for _, height in { 1.3 + low * 1.5, low } do
+		local step = person.at + Vector3.yAxis * height - eyes
+		for _ = 1, 4 do
+			local hit = Workspace:Raycast(eyes, step, params)
+			if not hit then
+				return true
+			elseif hit.Instance.Transparency < 0.3 then
+				break
+			end
+			params:AddToFilter(hit.Instance)
+		end
+	end
+	return false
+end
+
+local function getCharacters(people: { Person }): { Instance }
+	local characters: { Instance } = {}
+	for _, person in people do
+		table.insert(characters, person.character)
+	end
+	return characters
+end
+
+-- 0 if she cannot see them, or up to 1 for someone right in front of her.
+local function getSight(person: Person, characters: { Instance }): number
+	if person.isHidden or person.isSafe then
+		return 0
+	end
+	local isCrouched = person.stance == "Crouch"
+	local away = (person.at - at) * FLAT
+	local distance = away.Magnitude
+	local reach = if isChasing
+		then Config.ChaseSees
+		elseif person.isLit then Config.SeesLit
+		elseif isCrouched then Config.SeesCrouched
+		else Config.SeesDark
+	if distance > reach then
+		return 0
+	end
+	local isNear = distance < Config.SeesNear * (if isCrouched then 0.5 else 1)
+	if not isNear then
+		local sideways = if isChasing then Config.ChaseSideways elseif mode == "Look" then Config.SeesLooking else Config.SeesSideways
+		if facing:Dot(away.Unit) < math.cos(math.rad(sideways)) then
+			return 0
+		end
+	end
+	return if isInView(person, characters) then 1 - 0.95 * distance / reach else 0
+end
+
+local function look()
+	local people = getPeople()
+	local characters = getCharacters(people)
+	local surest, most = nil :: Player?, 1
+	for _, person in people do
+		local sight = getSight(person, characters)
+		local sure = sureness[person.player] or 0
+		if sight > 0 then
+			sure += Config.SeesEvery / (Config.SureFar + (Config.SureNear - Config.SureFar) * sight)
+		else
+			sure = math.max(sure - Config.SeesEvery * 0.5, 0)
+		end
+		sureness[person.player] = math.min(sure, 1.5)
+		if sight > 0 and sure >= most then
+			surest, most = person.player, sure
+		end
+	end
+	if surest and not spotted and not isChasing then
+		spotted = surest
+	end
+end
+
 -- Walking --------------------------------------------------------------------
+
+-- One step toward a point at up to some speed. Returns whether she is there.
+local function step(target: Vector3, top: number, passed: number): boolean
+	local away = (target - at) * FLAT
+	turnToward(away, passed)
+	-- Slower round sharp corners.
+	local ahead = if away.Magnitude > 0.05 then math.clamp(facing:Dot(away.Unit), 0.15, 1) else 1
+	local change = math.max(top, Config.SearchSpeed) / Config.SpeedUpSeconds * passed
+	speed += math.clamp(top * ahead - speed, -change * 2, change)
+	local distance = speed * passed
+	if distance >= away.Magnitude then
+		at = Vector3.new(target.X, Config.FloorHeight, target.Z)
+		return true
+	end
+	at += away.Unit * distance
+	return false
+end
 
 -- The first shut door she would walk into on the way to a point.
 local function getDoorAhead(to: Vector3): Model?
@@ -149,7 +271,7 @@ local function stay(this: number, doing: Mode, seconds: number, isDeaf: boolean?
 	setMode(doing)
 	local ends = os.clock() + seconds
 	while run == this and os.clock() < ends do
-		if heard and not isDeaf then
+		if spotted or (heard and not isDeaf) then
 			return false
 		end
 		speed = 0
@@ -159,8 +281,24 @@ local function stay(this: number, doing: Mode, seconds: number, isDeaf: boolean?
 	return run == this
 end
 
--- Walks there. Returns false if she heard something on the way, or cannot.
-local function walkTo(this: number, goal: Vector3): boolean
+-- Waits in front of a door while it swings open.
+local function passDoor(this: number, door: Model, seconds: number)
+	local closed = door:GetAttribute("ClosedAt") :: CFrame
+	local begun = os.clock()
+	local isOpen = false
+	speed = 0
+	task.spawn(function()
+		DoorService.pushOpen(door, at, seconds)
+		isOpen = true
+	end)
+	while run == this and not isOpen and os.clock() - begun < seconds + 2 do
+		turnToward((closed * Vector3.new(2, 0, 0) - at) * FLAT, RunService.Heartbeat:Wait())
+		tell()
+	end
+end
+
+-- Walks there. Returns false if she heard or saw something on the way.
+local function walkTo(this: number, goal: Vector3, isDeaf: boolean?): boolean
 	local ways = map and map.findPath(at, goal)
 	if not ways then
 		return true
@@ -168,44 +306,24 @@ local function walkTo(this: number, goal: Vector3): boolean
 	local index = 1
 	while run == this and index <= #ways do
 		local passed = RunService.Heartbeat:Wait()
-		if heard then
+		if spotted or (heard and not isDeaf) then
 			return false
 		end
 		local target = ways[index]
 		local door = getDoorAhead(target)
 		if door then
 			setMode("Door")
-			speed = 0
-			local closed = door:GetAttribute("ClosedAt") :: CFrame
-			local begun = os.clock()
-			local isOpen = false
-			task.spawn(function()
-				DoorService.pushOpen(door, at, Config.DoorSeconds)
-				isOpen = true
-			end)
-			while run == this and not isOpen and os.clock() - begun < Config.DoorSeconds + 2 do
-				turnToward((closed * Vector3.new(2, 0, 0) - at) * FLAT, RunService.Heartbeat:Wait())
-				tell()
-			end
+			passDoor(this, door, Config.DoorSeconds)
 			continue
 		end
 		setMode("Walk")
-		local away = (target - at) * FLAT
-		turnToward(away, passed)
-		-- Slower round sharp corners, and gently to a stop at the end.
-		local ahead = if away.Magnitude > 0.05 then math.clamp(facing:Dot(away.Unit), 0.15, 1) else 1
-		local top = Config.SearchSpeed * ahead
+		local top = Config.SearchSpeed
 		if index == #ways then
-			top = math.min(top, math.max(away.Magnitude * 3, 1.5))
+			-- Gently to a stop at the end.
+			top = math.min(top, math.max(((target - at) * FLAT).Magnitude * 3, 1.5))
 		end
-		local change = Config.SearchSpeed / Config.SpeedUpSeconds * passed
-		speed += math.clamp(top - speed, -change * 2, change)
-		local step = speed * passed
-		if step >= away.Magnitude then
-			at = Vector3.new(target.X, Config.FloorHeight, target.Z)
+		if step(target, top, passed) then
 			index += 1
-		else
-			at += away.Unit * step
 		end
 		tell()
 	end
@@ -221,8 +339,9 @@ local function remember(place: Vector3)
 	end
 end
 
--- Somewhere near one of the people, or anywhere if nobody is out there.
-local function pickPlace(): Vector3
+-- Somewhere near one of the people, or anywhere if nobody is out there. At
+-- least so far from a place, if one is given.
+local function pickPlace(awayFrom: Vector3?, least: number?): Vector3
 	local people = getPeople()
 	local near = if #people > 0 then people[random:NextInteger(1, #people)].at else at
 	local best, highest = places[1], -math.huge
@@ -230,6 +349,9 @@ local function pickPlace(): Vector3
 		local place = places[random:NextInteger(1, #places)]
 		local toPerson = ((place - near) * FLAT).Magnitude
 		local score = random:NextNumber(0, 30) - math.max(toPerson - Config.DriftWithin, 0) - math.max(25 - ((place - at) * FLAT).Magnitude, 0) * 2
+		if awayFrom and least then
+			score -= math.max(least - ((place - awayFrom) * FLAT).Magnitude, 0) * 3
+		end
 		for _, old in visited do
 			score -= math.max(35 - ((place - old) * FLAT).Magnitude, 0)
 		end
@@ -254,6 +376,30 @@ local function wander(this: number)
 	end
 end
 
+-- Looks about, and then in a few places close by.
+local function lookAround(this: number, goal: Vector3)
+	remember(goal)
+	local function lookAbout(): boolean
+		return stay(this, "Look", random:NextNumber(Config.LookSeconds.Min, Config.LookSeconds.Max))
+	end
+	if not lookAbout() then
+		return
+	end
+	local close = {}
+	for _, place in places do
+		local distance = ((place - goal) * FLAT).Magnitude
+		if distance > 9 and distance < Config.TriesWithin then
+			table.insert(close, place)
+		end
+	end
+	random:Shuffle(close)
+	for index = 1, math.min(Config.PlacesToTry, #close) do
+		if not walkTo(this, close[index]) or not lookAbout() then
+			return
+		end
+	end
+end
+
 -- Goes to see what a noise was. Another noise starts it again.
 local function search(this: number)
 	local noise = heard :: Noise
@@ -261,7 +407,7 @@ local function search(this: number)
 	setMode("Listen")
 	local ends = os.clock() + Config.ListenSeconds
 	speed = 0
-	while run == this and os.clock() < ends do
+	while run == this and os.clock() < ends and not spotted do
 		turnToward((noise.at - at) * FLAT, RunService.Heartbeat:Wait())
 		tell()
 	end
@@ -275,45 +421,261 @@ local function search(this: number)
 	if not goal or not walkTo(this, goal) then
 		return
 	end
-	remember(goal)
-	local function look(): boolean
-		return stay(this, "Look", random:NextNumber(Config.LookSeconds.Min, Config.LookSeconds.Max))
+	lookAround(this, goal)
+end
+
+-- Chasing --------------------------------------------------------------------
+
+local function getPerson(player: Player): Person?
+	for _, person in getPeople() do
+		if person.player == player then
+			return person
+		end
 	end
-	if not look() then
+	return nil
+end
+
+-- Leaves, and does not come back at once.
+local function goAway(this: number, from: Vector3)
+	heard = nil
+	local place = pickPlace(from, 60)
+	remember(from)
+	remember(place)
+	walkTo(this, place, true)
+end
+
+-- She saw them climb in. She cannot reach them there, so she stands outside.
+local function waitOutside(this: number, spot: Model)
+	local outside = spot:GetAttribute("Outside")
+	local place = if typeof(outside) == "CFrame" then outside.Position else spot:GetPivot().Position
+	local goal = (map :: WalkMap.WalkMap).getNearest(place, 8)
+	if goal and not walkTo(this, goal, true) then
 		return
 	end
-	local close = {}
-	for _, place in places do
-		local distance = ((place - goal) * FLAT).Magnitude
-		if distance > 9 and distance < Config.TriesWithin then
-			table.insert(close, place)
-		end
+	setMode("Wait")
+	local ends = os.clock() + random:NextNumber(Config.WaitSeconds.Min, Config.WaitSeconds.Max)
+	while run == this and os.clock() < ends and not spotted do
+		speed = 0
+		turnToward((spot:GetPivot().Position - at) * FLAT, RunService.Heartbeat:Wait())
+		tell()
 	end
-	random:Shuffle(close)
-	for index = 1, math.min(Config.PlacesToTry, #close) do
-		if not walkTo(this, close[index]) or not look() then
-			return
-		end
+	if not spotted then
+		goAway(this, place)
 	end
 end
 
-local function live(this: number)
-	local listenedAt = 0
-	local ears = RunService.Heartbeat:Connect(function()
-		if os.clock() - listenedAt > Config.HearsEvery then
-			listenedAt = os.clock()
-			listen()
+-- Her face, the dark, and then they wake up in front of the lift.
+local function catch(this: number, person: Person)
+	local player, character = person.player, person.character
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	safeUntil[player] = os.clock() + 60
+	sureness[player] = 0
+	speed = 0
+	root.Anchored = true
+	character:SetAttribute("Caught", true)
+	local away = (person.at - at) * FLAT
+	if away.Magnitude > 0.2 then
+		facing = away.Unit
+	end
+	setMode("Catch")
+	tell(true)
+	event:FireAllClients("Catch", player, CFrame.lookAt(at, at + facing))
+	task.spawn(function()
+		task.wait(Config.ScreamSeconds)
+		if player.Parent then
+			TowelRoomService.blackOut(player)
+		end
+		task.wait(0.45)
+		if root.Parent then
+			character:SetAttribute("Caught", nil)
+			root.Anchored = false
+			if run == this then
+				local spot = Config.WakeAt + Vector3.new((player.UserId % 3 - 1) * 1.6, 0, 0)
+				character:PivotTo(CFrame.lookAt(spot, spot + Vector3.zAxis))
+			end
+		end
+		safeUntil[player] = os.clock() + Config.LeftAloneSeconds
+		if run ~= this or not player.Parent then
+			return
+		end
+		for _, listener in caughtListeners do
+			task.spawn(listener, player)
+		end
+		task.wait(2.5)
+		if run == this and player.Parent then
+			InteractionService.say(player, "You wake up by the lift")
 		end
 	end)
+	local ends = os.clock() + Config.ScreamSeconds + 0.5
+	while run == this and os.clock() < ends do
+		tell()
+		RunService.Heartbeat:Wait()
+	end
+end
+
+-- Runs after someone until she has them, or has lost them.
+local function chase(this: number, player: Player)
+	local known = map :: WalkMap.WalkMap
+	local person = getPerson(player)
+	if not person or person.isSafe then
+		return
+	end
+	setMode("Spot")
+	heard = nil
+	speed = 0
+	local isNear = ((person.at - at) * FLAT).Magnitude < Config.SpotNear
+	local ends = os.clock() + (if isNear then Config.SpotSecondsNear else Config.SpotSeconds)
+	while run == this and os.clock() < ends do
+		local now = getPerson(player)
+		if now and not now.isHidden then
+			turnToward((now.at - at) * FLAT, 1 / 60)
+		end
+		tell()
+		RunService.Heartbeat:Wait()
+	end
+
+	isChasing = true
+	setMode("Chase")
+	local lastSeen, seenAt = person.at, os.clock()
+	local ways: { Vector3 } = {}
+	local index, pathAt, pathTo = 1, 0, Vector3.zero
+	local checkedAt, isSeen = 0, true
+	local stuckSince: number? = nil
 	while run == this do
-		if heard then
+		local passed = RunService.Heartbeat:Wait()
+		local people = getPeople()
+		person = nil
+		for _, other in people do
+			if other.player == player then
+				person = other
+			end
+		end
+		if not person then
+			break
+		end
+		local now = os.clock()
+		if person.isHidden then
+			local spot = HidingService.getSpot(player)
+			isChasing = false
+			if spot and now - seenAt < Config.SawHide then
+				waitOutside(this, spot)
+				return
+			end
+			break
+		elseif person.isSafe then
+			-- By the lift. She turns away.
+			isChasing = false
+			stay(this, "Stand", 0.8, true)
+			goAway(this, Config.StartAt)
+			return
+		end
+		if now - checkedAt > Config.SeesEvery then
+			checkedAt = now
+			isSeen = getSight(person, getCharacters(people)) > 0
+		end
+		if isSeen then
+			seenAt = now
+		end
+		if isSeen or now - seenAt < Config.ChaseKnows then
+			lastSeen = person.at
+		end
+		local distance = ((person.at - at) * FLAT).Magnitude
+		-- Across a table she can still reach them.
+		if isSeen and distance < (if stuckSince then Config.ReachDistance else Config.CatchDistance) then
+			isChasing = false
+			catch(this, person)
+			if run == this then
+				stay(this, "Rock", random:NextNumber(Config.CalmSeconds.Min, Config.CalmSeconds.Max), true)
+			end
+			return
+		end
+
+		local goal = lastSeen * FLAT + Vector3.yAxis * Config.FloorHeight
+		local target = goal
+		if known.isClear(at, goal) then
+			ways, index = {}, 1
+			stuckSince = nil
+		else
+			if now - pathAt > Config.ChasePathEvery and (index > #ways or (goal - pathTo).Magnitude > 2) then
+				pathAt, pathTo = now, goal
+				-- As near as she can get, if they are where she cannot go.
+				local reachable = known.getNearest(goal, 12)
+				ways = if reachable then known.findPath(at, reachable) or {} else {}
+				index = 1
+			end
+			target = ways[index] or at
+			if index > #ways then
+				stuckSince = stuckSince or now
+			elseif ((target - at) * FLAT).Magnitude > 1.5 then
+				stuckSince = nil
+			end
+		end
+		if stuckSince and now - (stuckSince :: number) > Config.ChaseStuckSeconds then
+			isChasing = false
+			goAway(this, at)
+			return
+		end
+		if not isSeen and now - seenAt > Config.ChaseKnows and ((goal - at) * FLAT).Magnitude < 2 then
+			break
+		end
+		local door = getDoorAhead(target)
+		if door then
+			passDoor(this, door, Config.ChaseDoorSeconds)
+			continue
+		end
+		if index > #ways and (target - at).Magnitude < 0.1 then
+			speed = 0
+			turnToward((person.at - at) * FLAT, passed)
+		elseif step(target, Config.ChaseSpeed, passed) then
+			index += 1
+		end
+		tell()
+	end
+	isChasing = false
+	if run == this then
+		lookAround(this, at)
+	end
+end
+
+local function live(this: number, isStanding: boolean)
+	local listenedAt, lookedAt = 0, 0
+	local senses = RunService.Heartbeat:Connect(function()
+		if isChasing or mode == "Spot" or mode == "Catch" then
+			return
+		end
+		local now = os.clock()
+		if now - listenedAt > Config.HearsEvery then
+			listenedAt = now
+			listen()
+		end
+		if now - lookedAt > Config.SeesEvery then
+			lookedAt = now
+			look()
+		end
+	end)
+	if isStanding then
+		stay(this, "Stand", 4)
+	end
+	while run == this do
+		local seen = spotted
+		if seen then
+			spotted = nil
+			table.clear(sureness)
+			chase(this, seen)
+			-- Nothing she saw or heard while she ran still matters.
+			heard = nil
+			spotted = nil
+		elseif heard then
 			search(this)
 		else
 			wander(this)
 		end
 		task.wait()
 	end
-	ears:Disconnect()
+	senses:Disconnect()
 end
 
 -- Coming and going ------------------------------------------------------------
@@ -322,20 +684,27 @@ local function vanish()
 	run += 1
 	isHere = false
 	heard = nil
+	spotted = nil
+	isChasing = false
 	speed = 0
+	table.clear(sureness)
 	table.clear(visited)
 	event:SetAttribute("At", nil)
 	event:SetAttribute("Mode", nil)
 	mode = "Stand"
 end
 
-local function appear(where: Vector3)
+-- With a direction, she stands facing that way for a while first.
+local function appear(where: Vector3, direction: Vector3?)
 	vanish()
 	at = Vector3.new(where.X, Config.FloorHeight, where.Z)
 	isHere = true
 	event:SetAttribute("Mode", mode)
+	if direction then
+		facing = (direction * FLAT).Unit
+	end
 	tell(true)
-	task.spawn(live, run)
+	task.spawn(live, run, direction ~= nil)
 end
 
 -- Yields the first time.
@@ -360,7 +729,11 @@ local function getMap(): WalkMap.WalkMap
 			High = 6.4,
 			Ignore = ignore,
 		}, Config.StartAt)
-		places = built.getPlaces(9)
+		for _, place in built.getPlaces(9) do
+			if ((place - Config.StartAt) * FLAT).Magnitude > Config.KeepsOutOf then
+				table.insert(places, place)
+			end
+		end
 		map = built
 		isMapping = false
 	end
@@ -419,9 +792,14 @@ function WomanService.getMap(): WalkMap.WalkMap
 	return getMap()
 end
 
-function WomanService.appearAt(where: Vector3)
+function WomanService.appearAt(where: Vector3, direction: Vector3?)
 	local nearest = getMap().getNearest(where, 20)
-	appear(nearest or places[1])
+	appear(nearest or places[1], direction)
+end
+
+-- She is sure of someone, wherever they are.
+function WomanService.notice(player: Player)
+	spotted = player
 end
 
 function WomanService.Init()
@@ -437,6 +815,16 @@ function WomanService.Init()
 	DoorService.onUsed(function(player, object)
 		if object:IsA("Model") and table.find(doors, object) then
 			WomanService.makeNoise(object:GetPivot().Position, Config.HearsDoor)
+		end
+	end)
+	HidingService.onMoved(function(player, spot, isIn)
+		WomanService.makeNoise(spot:GetPivot().Position, if isIn then Config.HearsHideIn else Config.HearsHideOut)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		safeUntil[player] = nil
+		sureness[player] = nil
+		if spotted == player then
+			spotted = nil
 		end
 	end)
 	HotelService.onReset(vanish)

@@ -614,17 +614,93 @@ local ScareConfig = {
 		DoorSeconds = 2.4,
 		DoorDistance = 3.4,
 
+		-- How far she sees, in studs: someone with a flashlight on, someone
+		-- standing in the dark, and someone crouching in the dark. Nobody sees
+		-- further than 36 in this dust.
+		SeesLit = 38,
+		SeesDark = 27,
+		SeesCrouched = 15,
+		-- How far to either side, in degrees, and while she looks about.
+		SeesSideways = 65,
+		SeesLooking = 100,
+		-- This close she notices anyone, even behind her. Half of it if they
+		-- crouch.
+		SeesNear = 6,
+		SeesEvery = 0.1,
+		-- Seconds in view before she is sure, up close and far away. So a
+		-- glimpse in a doorway is not enough.
+		SureNear = 0.2,
+		SureFar = 1,
+		-- Then she stands still with her arms opening, before she runs. Shorter
+		-- for someone who steps out right in front of her.
+		SpotSeconds = 1.1,
+		SpotSecondsNear = 0.6,
+		SpotNear = 9,
+		-- The same as a player who runs, and they tire after 6 seconds.
+		ChaseSpeed = 15,
+		-- While she runs she sees further round, and still knows where someone
+		-- is this long after they are out of sight.
+		ChaseSees = 45,
+		ChaseSideways = 120,
+		ChaseKnows = 0.9,
+		ChaseDoorSeconds = 0.45,
+		-- She only finds another way this often.
+		ChasePathEvery = 0.35,
+		-- Staring into a gap she cannot fit through, before she gives up.
+		ChaseStuckSeconds = 2.5,
+		-- If she saw them climb into a hiding place she stands outside it.
+		SawHide = 1.2,
+		WaitSeconds = NumberRange.new(5, 9),
+		HearsHideIn = 18,
+		HearsHideOut = 32,
+		-- Caught. In studs and seconds.
+		CatchDistance = 3.3,
+		-- With only a table or a bed in between.
+		ReachDistance = 4.8,
+		ScreamSeconds = 1.15,
+		-- They wake up here, in front of the lift, and she leaves them alone.
+		WakeAt = Vector3.new(0, 183.1, 951),
+		LeftAloneSeconds = 8,
+		-- Afterwards she rocks her arms for a while.
+		CalmSeconds = NumberRange.new(5, 8),
+		-- She keeps out of the crossing in front of the first corridor.
+		KeepsOutOf = 26,
+
 		-- Her humming is an original recording, made for this game. In studs.
 		HumId = 134640521601490,
 		HumVolume = 2.6,
 		HumNear = 14,
 		HumFar = 70,
 		HumFadeSeconds = 0.7,
-		-- Bare feet, from Pro Sound Effects.
-		StepId = 9114523629,
-		StepVolume = 0.32,
-		StepSpeed = 1.25,
-		StepFar = 34,
+		-- While she chases, the same tune, too fast and shaking.
+		FranticSpeed = 1.75,
+		FranticVolume = 3.4,
+		-- A breath in, when she sees someone.
+		-- Our own, like her steps: art/woman-in-white/breath.py.
+		GaspId = 135688194522924,
+		GaspSpeed = 1,
+		GaspVolume = 1.3,
+		-- Her scream, all at once. The first is our own (art/woman-in-white/
+		-- scream.py), long and torn. The others are real women from Pro Sound Effects.
+		ScreamSounds = {
+			{ Id = 86801194179954, Volume = 1.6, Speed = 1, Start = 0 },
+			{ Id = 9114399063, Volume = 4, Speed = 0.86, Start = 0 },
+			{ Id = 9114399873, Volume = 3, Speed = 0.95, Start = 0 },
+		},
+		ScreamLoudness = 0.95,
+		ScreamLow = -4,
+		ScreamHigh = 2,
+		-- Up to this distance the others hear it in full, and it is faint here.
+		ScreamFull = 10,
+		ScreamFar = 90,
+		-- How far her face is from theirs, at first and at the end, in studs.
+		FaceFrom = 1.9,
+		FaceTo = 0.5,
+		-- Bare feet.
+		StepId = 106999881597238,
+		StepVolume = 0.25,
+		StepSpeed = 1.1,
+		StepFar = 45,
 	},
 
 	-- 16. Every sound stops, then one breath behind you.

@@ -1,7 +1,8 @@
 --!strict
 -- Draws the Woman in White where WomanService says she is: her walk, her bare
 -- steps, her humming, and ducking under doorways. WomanGlowController adds the
--- light around her.
+-- light around her. When she catches this player, it holds their view for about
+-- a second while she screams (agreed with the overseer).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Woman
 local Woman = require(Client:WaitForChild("Woman"))
+local WomanScream = require(Client:WaitForChild("WomanScream"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
 local WomanController = {}
@@ -33,6 +35,14 @@ local steps: Sound? = nil
 local at = CFrame.identity
 local strides, lastStep = 0, 0
 local walk, rock, duck, turn, tilt = 0, 0, 0, 0, 0
+local run, open, rage = 0, 0, 0
+local gasp: Sound? = nil
+local tremble: TremoloSoundEffect? = nil
+-- Loaded and waiting for the next time.
+local nextScream: WomanScream.Scream? = nil
+type Catch = { player: Player, her: CFrame, begun: number, view: CFrame, hasScreamed: boolean }
+local catching: Catch? = nil
+local isHeld = false
 -- When she began what she is doing now.
 local mode = ""
 local since = 0
@@ -55,14 +65,67 @@ end
 local function remove()
 	if woman then
 		woman.destroy()
-		woman, hum, steps = nil, nil, nil
+		woman, hum, steps, gasp, tremble = nil, nil, nil, nil, nil
 	end
+end
+
+-- Gives this player their view back, looking away from the lift.
+local function letGo()
+	catching = nil
+	if not isHeld then
+		return
+	end
+	isHeld = false
+	local character = Players.LocalPlayer.Character
+	local camera = Workspace.CurrentCamera
+	if HotelController.isInside() and character then
+		local eyes = character:GetPivot().Position + Vector3.yAxis * 1.5
+		camera.CFrame = CFrame.lookAt(eyes, eyes + character:GetPivot().LookVector)
+		camera.CameraType = Enum.CameraType.Custom
+	end
+end
+
+-- 0 up close and 1 far away.
+local function getFar(point: Vector3): number
+	local distance = (Workspace.CurrentCamera.CFrame.Position - point).Magnitude
+	return math.clamp((distance - Config.ScreamFull) / (Config.ScreamFar - Config.ScreamFull), 0, 1)
+end
+
+-- Her face comes at whoever she caught, and screams. The others see her hold
+-- out her arms and scream at them.
+local function drawCatch(body: Woman.Woman, now: Catch)
+	local seconds = os.clock() - now.begun
+	local isMe = now.player == Players.LocalPlayer
+	if not now.hasScreamed then
+		now.hasScreamed = true
+		local far = if isMe then 0 else getFar(now.her.Position)
+		local scream = nextScream or WomanScream.prepare()
+		nextScream = nil
+		scream.play((1 - far) ^ 2, far)
+		scream.destroy()
+	end
+	if not isMe then
+		return
+	end
+	isHeld = true
+	local face = body.getHead() * Vector3.new(0, 0.12, -0.45)
+	local closer = math.clamp(seconds / Config.ScreamSeconds, 0, 1)
+	local distance = Config.FaceFrom + (Config.FaceTo - Config.FaceFrom) * closer ^ 0.45
+	-- Slightly from below. She is taller.
+	local out = (now.her.LookVector * 1 - Vector3.yAxis * 0.16).Unit
+	local shaken = Vector3.new(math.noise(seconds * 19, 1), math.noise(seconds * 19, 7), math.noise(seconds * 19, 13)) * 0.09
+	local wanted = CFrame.lookAt(face + out * distance + shaken, face + shaken * 0.4)
+	local part = math.clamp(seconds / 0.13, 0, 1)
+	local camera = Workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.CFrame = now.view:Lerp(wanted, 1 - (1 - part) ^ 3)
 end
 
 local function create(where: CFrame): Woman.Woman
 	local body = Woman.build()
 	at = where
 	walk, rock, duck, turn, tilt = 0, 0, 0, 0, 0
+	run, open, rage = 0, 0, 0
 	body.moveTo(at)
 	body.model.Parent = Workspace
 	local mouth = Instance.new("Attachment")
@@ -76,7 +139,18 @@ local function create(where: CFrame): Woman.Woman
 	voice.Looped = true
 	voice:Play()
 	hum = voice
-	steps = makeSound(Config.StepId, 5, Config.StepFar, feet)
+	local shaking = Instance.new("TremoloSoundEffect")
+	shaking.Frequency = 9
+	shaking.Depth = 0.75
+	shaking.Duty = 0.5
+	shaking.Enabled = false
+	shaking.Parent = voice
+	tremble = shaking
+	local breath = makeSound(Config.GaspId, 10, 60, mouth)
+	breath.Volume = Config.GaspVolume
+	breath.PlaybackSpeed = Config.GaspSpeed
+	gasp = breath
+	steps = makeSound(Config.StepId, 8, Config.StepFar, feet)
 	woman = body
 	return body
 end
@@ -96,6 +170,9 @@ local function update(passed: number, params: RaycastParams)
 	local wanted = event:GetAttribute("At")
 	if typeof(wanted) ~= "CFrame" or not HotelController.isInside() then
 		remove()
+		if catching then
+			letGo()
+		end
 		return
 	end
 	local body = woman or create(wanted)
@@ -109,11 +186,18 @@ local function update(passed: number, params: RaycastParams)
 	local now = event:GetAttribute("Mode") or "Stand"
 	if now ~= mode then
 		mode, since = now, os.clock()
+		if mode == "Spot" and gasp then
+			gasp:Play()
+		end
 	end
 	local doing = os.clock() - since
 	local pace = moved / math.max(passed, 1e-3)
 	walk = ease(walk, math.clamp(pace / (Config.SearchSpeed * 0.8), 0, 1), 7, passed)
-	strides += moved / Woman.StepLength
+	run = ease(run, if mode == "Chase" then 1 else 0, 5, passed)
+	open = ease(open, if mode == "Spot" or mode == "Chase" or mode == "Catch" then 1 else 0, if mode == "Spot" then 3.2 else 5, passed)
+	rage = if mode == "Catch" then math.min(rage + passed / 0.09, 1) else ease(rage, 0, 5, passed)
+	body.setFace(rage > 0.3)
+	strides += moved / (Woman.StepLength + (Woman.RunLength - Woman.StepLength) * run)
 
 	-- Listening, her head tips over. Looking, it goes slowly from side to side.
 	local wantTurn, wantTilt = 0, 0
@@ -132,15 +216,21 @@ local function update(passed: number, params: RaycastParams)
 	local voice = hum
 	if voice then
 		-- She falls silent when she is listening. That is the thing to notice.
-		local goal = if HUMS[mode] then Config.HumVolume else 0
-		local change = Config.HumVolume / Config.HumFadeSeconds * passed
-		voice.Volume += math.clamp(goal - voice.Volume, -change, change)
+		local isFrantic = mode == "Chase"
+		local goal = if isFrantic then Config.FranticVolume elseif HUMS[mode] then Config.HumVolume else 0
+		voice.PlaybackSpeed = 1 + (Config.FranticSpeed - 1) * run
+		if tremble then
+			tremble.Enabled = isFrantic
+		end
+		local change = Config.HumVolume / Config.HumFadeSeconds * passed * (if isFrantic then 5 else 1)
+		-- Nothing under her scream.
+		voice.Volume = if mode == "Catch" then 0 else voice.Volume + math.clamp(goal - voice.Volume, -change, change)
 	end
 	local foot = steps
 	if math.floor(strides) > lastStep then
 		lastStep = math.floor(strides)
 		if foot and walk > 0.2 then
-			foot.Volume = Config.StepVolume * random:NextNumber(0.8, 1.1)
+			foot.Volume = Config.StepVolume * (1 + 2.2 * run) * random:NextNumber(0.8, 1.1)
 			foot.PlaybackSpeed = Config.StepSpeed * random:NextNumber(0.92, 1.08)
 			foot:Play()
 		end
@@ -154,10 +244,17 @@ local function update(passed: number, params: RaycastParams)
 			walk = walk,
 			rock = rock,
 			duck = duck,
+			run = run,
+			open = open,
+			scream = rage * (0.94 + 0.06 * math.sin(os.clock() * 60)),
 			turn = turn,
 			tilt = tilt,
 			seconds = os.clock() % 1000,
 		})
+	end
+	local caught = catching
+	if caught then
+		drawCatch(body, caught)
 	end
 end
 
@@ -170,6 +267,20 @@ function WomanController.Start()
 			task.wait(1)
 		end
 		Woman.preload(Players.LocalPlayer:WaitForChild("PlayerGui"))
+		nextScream = nextScream or WomanScream.prepare()
+	end)
+	event.OnClientEvent:Connect(function(action: string, player: Player, her: CFrame)
+		if action ~= "Catch" or not HotelController.isInside() then
+			return
+		end
+		local now = { player = player, her = her, begun = os.clock(), view = Workspace.CurrentCamera.CFrame, hasScreamed = false }
+		catching = now
+		-- The screen is black by then, and they are in front of the lift.
+		task.wait(Config.ScreamSeconds + 0.75)
+		if catching == now then
+			letGo()
+		end
+		nextScream = nextScream or WomanScream.prepare()
 	end)
 	local params = RaycastParams.new()
 	params.RespectCanCollide = true

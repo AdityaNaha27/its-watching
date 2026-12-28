@@ -8,6 +8,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 require(ReplicatedStorage.Shared.LobbyConfig).Travel.RideSeconds = 0.5
 local Config = require(ReplicatedStorage.Shared.ScareConfig).Woman
+-- Only her hearing and her walking. WomanChaseTest looks at what she sees.
+for _, name in { "SeesLit", "SeesDark", "SeesCrouched" } do
+	(Config :: any)[name] = 0
+end
 Config.FirstAfter = 4
 local Real = require(script.Parent.Services.SessionService)
 local Session = require(script.Parent.TestTeam)

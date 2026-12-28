@@ -18,6 +18,11 @@ export type Motion = {
 	-- How far she rocks her empty arms, is bent under something low, from 0 to 1.
 	rock: number,
 	duck: number,
+	-- How far she runs instead of walking, and holds out her arms, from 0 to 1.
+	run: number,
+	open: number,
+	-- Her face in rage, with her hair lifting away, from 0 to 1.
+	scream: number,
 	-- How far her head is turned, and tilted to one side, in degrees.
 	turn: number,
 	tilt: number,
@@ -27,6 +32,9 @@ export type Motion = {
 export type Woman = {
 	model: Model,
 	setMotion: (motion: Motion) -> (),
+	-- The picture for the scream has no closed mouth painted on it.
+	setFace: (isScreaming: boolean) -> (),
+	getHead: () -> CFrame,
 	-- Where her feet are, and which way she faces.
 	moveTo: (at: CFrame) -> (),
 	destroy: () -> (),
@@ -40,7 +48,11 @@ Woman.Height = 8.05
 -- seems to glide.
 Woman.StepLength = 5
 
+Woman.RunLength = 6.4
+
 local THIGH, KNEE = 24, 34
+-- What running adds.
+local RUN_THIGH, RUN_KNEE = 5, 12
 
 type Pose = { [string]: CFrame }
 
@@ -51,7 +63,7 @@ local function read(name: string): Pose
 	end
 	return pose
 end
-local STAND, CRADLE = read("stand"), read("cradle")
+local STAND, CRADLE, SCREAM = read("stand"), read("cradle"), read("scream")
 
 -- Turns in degrees. Forward swings what hangs down toward where she faces, and
 -- bends what stands up backward.
@@ -63,6 +75,21 @@ local function sideways(degrees: number): CFrame
 end
 local function around(degrees: number): CFrame
 	return CFrame.Angles(0, math.rad(degrees), 0)
+end
+
+-- Both arms held out in front, as if to a child. The model was built with its
+-- arms straight out to the sides.
+local OPEN: Pose = {}
+for letter, side in { L = 1, R = -1 } do
+	OPEN["Clavicle" .. letter] = around(-6 * side)
+	OPEN["UpperArm" .. letter] = around(-52 * side) * sideways(13 * side) * CFrame.Angles(math.rad(-50), 0, 0)
+	OPEN["LowerArm" .. letter] = around(-20 * side)
+	OPEN["Hand" .. letter] = sideways(-16 * side)
+	for _, finger in { "Index", "Middle", "Ring", "Pinky" } do
+		OPEN[finger .. "1" .. letter] = sideways(-7 * side)
+		OPEN[finger .. "2" .. letter] = sideways(17 * side)
+		OPEN[finger .. "3" .. letter] = sideways(20 * side)
+	end
 end
 
 -- How far a leg is forward at some point of the walk, from -1 to 1.
@@ -109,11 +136,11 @@ function Woman.build(): Woman
 	end
 
 	-- How far one strip of the dress is pushed by the legs under it.
-	local function getPush(strip: { front: number, side: number }, steps: number, walk: number): number
+	local function getPush(strip: { front: number, side: number }, steps: number, reach: number): number
 		local push = 0
 		for side = -1, 1, 2 do
 			local share = math.clamp(0.5 + strip.side * side * 0.7, 0, 1)
-			local leg = swing(steps, side) * THIGH * walk
+			local leg = swing(steps, side) * reach
 			-- Cloth is pushed by a leg behind it, and only drawn along by one
 			-- that moves away.
 			local isPushed = leg * strip.front > 0
@@ -127,8 +154,20 @@ function Woman.build(): Woman
 		local pose: Pose = {}
 		for name in bones do
 			local still = STAND[name] or CFrame.identity
-			pose[name] = if motion.rock > 0.001 then still:Lerp(CRADLE[name] or CFrame.identity, motion.rock) else still
+			if motion.rock > 0.001 then
+				still = still:Lerp(CRADLE[name] or CFrame.identity, motion.rock)
+			end
+			if motion.open > 0.001 and OPEN[name] then
+				still = still:Lerp(OPEN[name], motion.open)
+			end
+			if motion.scream > 0.001 and (name:sub(1, 4) == "Face" or name:sub(1, 4) == "Hair") then
+				still = still:Lerp(SCREAM[name] or CFrame.identity, motion.scream)
+			end
+			pose[name] = still
 		end
+		local run = motion.run
+		local thighMost, kneeMost = (THIGH + RUN_THIGH * run) * walk, (KNEE + RUN_KNEE * run) * walk
+		local held = (1 - motion.rock) * (1 - motion.open)
 		-- Turned as seen from the joint it hangs on.
 		local function add(name: string, turned: CFrame)
 			pose[name] = turned * pose[name]
@@ -138,22 +177,23 @@ function Woman.build(): Woman
 		for side, letter in { [1] = "L", [-1] = "R" } do
 			local leg = swing(steps, side)
 			local isComing = math.max(math.cos(steps * math.pi + (if side > 0 then 0 else math.pi)), 0)
-			local thigh = (leg * THIGH + 3 * isComing) * walk
-			local knee = (5 + KNEE * isComing ^ 1.5) * walk
+			local thigh = leg * thighMost + 3 * isComing * walk
+			local knee = 5 * walk + kneeMost * isComing ^ 1.5
 			add("UpperLeg" .. letter, forward(thigh))
 			add("LowerLeg" .. letter, forward(-knee))
 			-- The foot stays nearly flat, and its toes trail as it lifts.
 			add("Foot" .. letter, forward((knee - thigh) * 0.8 - 16 * isComing * walk))
-			add("UpperArm" .. letter, forward(-leg * 7 * walk * (1 - motion.rock)))
-			add("LowerArm" .. letter, forward((2 + 3 * -leg) * walk * (1 - motion.rock)))
+			add("UpperArm" .. letter, forward(-leg * 7 * walk * held))
+			add("LowerArm" .. letter, forward((2 + 3 * -leg) * walk * held))
 		end
 		for _, strip in strips do
-			local push = getPush(strip, steps, walk)
-			local late = getPush(strip, steps - 0.22, walk)
+			local push = getPush(strip, steps, thighMost)
+			local late = getPush(strip, steps - 0.22, thighMost)
 			-- Air catches the back of it.
-			local trail = -5 * walk * math.max(-strip.front, 0)
+			local trail = -(5 + 8 * run) * walk * math.max(-strip.front, 0)
 			local breeze = 0.8 * math.sin(seconds * 0.9 + strip.side * 2 + strip.front)
-			add(strip.name .. "A", forward(push * 0.85 + trail * 0.4))
+			-- A running leg fills the dress.
+			add(strip.name .. "A", forward(push * (0.85 + 0.4 * run) + trail * 0.4))
 			add(strip.name .. "B", forward((late - push) * 0.5 + trail + breeze))
 			add(strip.name .. "C", forward((late - push) * 0.8 + trail + breeze))
 		end
@@ -162,23 +202,27 @@ function Woman.build(): Woman
 		local lean = swing(steps, 1) * walk
 		local breath = math.sin(seconds * 1.3) * 0.7
 		local rocking = math.sin(seconds * 1.55) * motion.rock
-		local bend = 34 * motion.duck
+		-- She leans into it when she runs.
+		local bend = 34 * motion.duck + 13 * run * walk
 		add("Hips", around(-lean * 4) * sideways(rocking * 2.5))
 		add("Spine1", forward(-bend * 0.3) * sideways(rocking * 2.5))
 		add("Spine2", around(lean * 5) * forward(-bend * 0.35 - breath * 0.5 - 1.5 * walk) * sideways(rocking * 2.5))
 		add("Spine3", around(motion.turn * 0.22) * forward(-bend * 0.35 + breath * 0.3))
 		add("Neck1", around(motion.turn * 0.28) * forward(bend * 0.1))
 		add("Neck2", around(motion.turn * 0.2) * sideways(motion.tilt * 0.4))
-		add("Head", around(motion.turn * 0.3) * forward(bend * 0.25 + math.sin(steps * 2 * math.pi) * 0.8 * walk) * sideways(motion.tilt * 0.6 - rocking * 3))
+		add("Head", around(motion.turn * 0.3) * forward(bend * 0.4 + math.sin(steps * 2 * math.pi) * 0.8 * walk) * sideways(motion.tilt * 0.6 - rocking * 3))
 
 		-- Her hair keeps hanging down when she bends, and trails when she walks.
 		for _, letter in { "L", "R" } do
 			local drift = 1.1 * math.sin(seconds * 1.1 + (if letter == "L" then 0 else 1.7)) - rocking * 4
+			-- Streaming behind her as she runs, and never still when she screams.
+			drift += 5 * motion.scream * math.sin(seconds * 13 + (if letter == "L" then 0 else 2.1))
+			local stream = 1 + 3 * run
 			add("Hair1B" .. letter, forward(bend * 0.62) * sideways(drift * 0.6 - motion.tilt * 0.7))
 			add("Hair1C" .. letter, forward(1.5 * lean) * sideways(drift))
 			for _, lock in { "Hair2", "Hair3" } do
-				add(lock .. "B" .. letter, forward(-2.5 * walk) * sideways(drift * 0.4))
-				add(lock .. "C" .. letter, forward(-3.5 * walk) * sideways(drift * 0.7))
+				add(lock .. "B" .. letter, forward(-2.5 * walk * stream) * sideways(drift * 0.4))
+				add(lock .. "C" .. letter, forward(-3.5 * walk * stream) * sideways(drift * 0.7))
 				add(lock .. "D" .. letter, forward(-3 * walk + bend * 0.2) * sideways(drift))
 			end
 		end
@@ -189,6 +233,21 @@ function Woman.build(): Woman
 			end
 		end
 		bones.Root.CFrame = rest.Root * CFrame.new(0, getDrop(pose), 0)
+	end
+
+	local head = model:FindFirstChild("HeadSkin") :: Instance
+	local resting, screaming = head:FindFirstChild("Resting") :: Instance, model:FindFirstChild("Scream") :: Instance
+	local isScreaming = false
+	function woman.setFace(on: boolean)
+		if on ~= isScreaming then
+			isScreaming = on
+			resting.Parent = if on then model else head
+			screaming.Parent = if on then head else model
+		end
+	end
+
+	function woman.getHead(): CFrame
+		return bones.Head.WorldCFrame
 	end
 
 	function woman.moveTo(at: CFrame)
