@@ -688,16 +688,17 @@ Only subtle signs of the Observer should appear.
 
 **How they get there** (approved direction, may be tweaked): early on the lift is normal and trusted. The floor display flickers to 13, and the monitors show an unknown corridor. The last job brings everyone back together, and the lift will not leave without the whole team. They press a button on floor 12 to report to the receptionist, and it climbs past 12 instead. The doors open on Floor 13 and the lift goes dead. Restoring it is Act 3.
 
-**The ride** (approved 28 December 2026, about 40 seconds):
+**The ride** (approved 28 December 2026, reworked the same day after the overseer saw it, about 45 seconds):
 
 1. The lift waits for the whole team, with a count on screen. Anyone who has not come after 45 seconds blacks out and wakes up inside with the others.
-2. Relief: soft light, and the display counts down 12, 11, 10, 9. It stops at 8. The light dies, then every flashlight. Only the red number is left. Four seconds of silence.
-3. One heavy thud on the roof. The lift dips. Slow steps cross overhead and stop.
-4. It climbs: 9, 10, 11, 12. The number goes blank and the lift shakes. The Observer shrieks right above them, unseen, and is cut off halfway, as if something silenced him. This is one of his last shrieks.
-5. Nothing. Then 13, a few faint music box notes from outside, a cheerful bell, and the doors open slowly on a long, dim, empty corridor. The notes stop.
-6. Once everybody has stepped out, the lift goes dead.
+2. Relief: soft light, and the display counts down 12, 11, 10, 9. It stops at 8. The power fails with loud electrical buzzing: the light flickers and dies, then every flashlight. Only the red number is left. The buzzing runs down into silence.
+3. A huge bang on the roof. The lift drops a little. Slow steps cross overhead and stop.
+4. It is hauled back up, with a lot of creaking metal and gears. A bell rings at every floor: 9, 10, 11, 12.
+5. At 12 the 2 breaks up and slowly turns into a 3, under a very high, rising scream of metal. The red number never goes out.
+6. At 13 the sound lets go, the last bell rings, and the doors open slowly on a long, dim, empty corridor. A few faint music box notes come down it, slowing to a stop.
+7. Once everybody has stepped out, the lift goes dead.
 
-The cut-off shriek hands the game from the Observer to the Woman in White. The notes are her sound, an original tune, and players learn it here before they meet her. On floor 13 she hunts. Whether the Observer still watches there is not decided.
+There is no shriek in the lift for now (overseer's choice). The Observer is only heard on the roof. The notes are the Woman in White's sound, an original tune, and players learn it here before they meet her. On floor 13 she hunts. Whether the Observer still watches there is not decided.
 
 Players discover the impossible floor.
 

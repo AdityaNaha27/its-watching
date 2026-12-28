@@ -3,7 +3,7 @@
 -- report to the receptionist. From floor 12, whichever button they press, the
 -- lift waits for all of them, starts down, stops, and climbs past the top of
 -- the building. The server decides when. FloorThirteenRideController makes the
--- sounds and the shaking. The Observer is only ever heard.
+-- sounds and the shaking. The Observer is only ever heard, on the roof.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -130,12 +130,15 @@ local function setGlow(isOn: boolean)
 	end
 end
 
-local function count(this: number, numbers: { string }, first: number, every: number): boolean
+local function count(this: number, numbers: { string }, first: number, every: number, action: string?): boolean
 	for index, number in numbers do
 		if not pause(this, if index == 1 then first else every) then
 			return false
 		end
 		LiftService.show(number)
+		if action then
+			event:FireAllClients(action)
+		end
 	end
 	return true
 end
@@ -151,14 +154,11 @@ local function goDown(this: number): boolean
 	end
 	cab:SetAttribute("Moving", nil)
 	event:FireAllClients("Stop")
-	-- One dip, then out.
-	LiftService.setBulb(0.35)
-	if not pause(this, 0.14) then
-		return false
-	end
-	LiftService.setBulb(0.8)
-	if not pause(this, Config.DarkAfter) then
-		return false
+	for _, moment in Config.BulbDies do
+		LiftService.setBulb(moment[1])
+		if not pause(this, moment[2]) then
+			return false
+		end
 	end
 	LiftService.setBulb(0)
 	for _, stop in ALL_STOPS do
@@ -170,11 +170,12 @@ local function goDown(this: number): boolean
 		return false
 	end
 	FlashlightService.setDead(true)
+	event:FireAllClients("Quiet")
 	return pause(this, Config.SilenceSeconds)
 end
 
 local function crossRoof(this: number): boolean
-	event:FireAllClients("Thud")
+	event:FireAllClients("Bang")
 	if not pause(this, Config.StepsAfter) then
 		return false
 	end
@@ -190,35 +191,18 @@ end
 local function climb(this: number): boolean
 	LiftService.getCab():SetAttribute("Moving", true)
 	event:FireAllClients("Climb")
-	if not count(this, Config.Up, Config.FirstUpAfter, Config.UpEvery) or not pause(this, Config.BlankAfter) then
+	if not count(this, Config.Up, Config.FirstUpAfter, Config.UpEvery, "Ding") or not pause(this, Config.GlitchAfter) then
 		return false
 	end
-	LiftService.show("")
-	setGlow(false)
-	event:FireAllClients("Shake")
-	if not pause(this, Config.ShriekAfter) then
-		return false
-	end
-	event:FireAllClients("Shriek")
-	if not pause(this, Config.CutAfter) then
-		return false
-	end
-	LiftService.getCab():SetAttribute("Moving", nil)
-	event:FireAllClients("Cut")
-	return pause(this, Config.NothingSeconds)
+	-- Each device turns the 2 into a 3 by itself.
+	event:FireAllClients("Glitch", LiftService.getCab())
+	return pause(this, Config.GlitchSeconds)
 end
 
 local function arrive(this: number): boolean
 	LiftService.show("13")
-	setGlow(true)
-	if not pause(this, Config.NotesAfter) then
-		return false
-	end
-	event:FireAllClients("Notes")
-	if not pause(this, Config.DingAfter) then
-		return false
-	end
-	event:FireAllClients("Ding")
+	LiftService.getCab():SetAttribute("Moving", nil)
+	event:FireAllClients("Thirteen")
 	if not pause(this, Config.OpenAfter) then
 		return false
 	end
@@ -286,6 +270,11 @@ local function play(this: number)
 		return
 	end
 	stage = "Arrived"
+	task.delay(Config.NotesAfter, function()
+		if run == this then
+			event:FireAllClients("Notes")
+		end
+	end)
 	JournalService.setJob("The lift has stopped on a floor that is not on its panel. Find out where you are.")
 	if dieBehindThem(this) then
 		stage = "Dead"

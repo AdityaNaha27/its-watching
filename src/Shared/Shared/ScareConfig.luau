@@ -459,30 +459,33 @@ local ScareConfig = {
 		Down = { "11", "10", "9", "8" },
 		FirstFloorAfter = 1.7,
 		DownEvery = 1.35,
-		-- From the last number until it stops, then until the light dies.
+		-- From the last number until it stops.
 		StopAfter = 0.8,
-		DarkAfter = 0.55,
+		-- The bulb buzzing itself to death: how bright, and for how long. Never
+		-- more than three flashes a second. Then it is out.
+		BulbDies = { { 0.35, 0.14 }, { 0.9, 0.62 }, { 0.2, 0.12 }, { 0.7, 0.5 }, { 0.45, 0.4 }, { 0.12, 0.16 }, { 0.5, 0.3 } },
 		FlashlightsAfter = 0.7,
-		-- Nothing at all, until he lands on the roof.
-		SilenceSeconds = 4,
-		StepsAfter = 1.6,
+		-- The last of the buzzing, then nothing, until he lands on the roof.
+		BuzzFades = 1.6,
+		SilenceSeconds = 3.6,
+		StepsAfter = 2,
 		Steps = 4,
 		StepEvery = 1.05,
-		ClimbAfter = 1.9,
+		ClimbAfter = 1.7,
+		-- Hauled back up. A bell rings at every floor.
 		Up = { "9", "10", "11", "12" },
-		FirstUpAfter = 1.5,
-		UpEvery = 1.05,
-		-- Past 12 the number goes blank and it shakes, then he shrieks.
-		BlankAfter = 1.2,
-		ShriekAfter = 0.7,
-		-- The shriek is cut dead after this long, and the shaking with it.
-		CutAfter = 1.15,
-		NothingSeconds = 2.2,
-		NotesAfter = 0.9,
-		DingAfter = 5.4,
+		FirstUpAfter = 2.1,
+		UpEvery = 1.7,
+		-- The 2 of 12 breaks up and turns into a 3, under a rising scream of
+		-- metal.
+		GlitchAfter = 1,
+		GlitchSeconds = 6.5,
+		-- The last bell, and the doors.
 		OpenAfter = 0.9,
 		-- Slower than usual.
 		DoorSeconds = 2.8,
+		-- The tune comes down the corridor once the doors are open.
+		NotesAfter = 1.3,
 		-- The lift dies once nobody has been in it for this long.
 		DeadAfter = 2,
 		NumberColor = Color3.fromRGB(255, 38, 24),
@@ -492,28 +495,62 @@ local ScareConfig = {
 
 		-- How far the view moves, in studs and degrees. Nothing moves for
 		-- players who switched the head movement off.
-		DipStuds = 0.32,
+		DipStuds = 0.5,
 		StepStuds = 0.035,
 		ShakeStuds = 0.11,
 		ShakeDegrees = 0.9,
+		-- How hard it shakes on the way up, and when 13 comes. 1 is full.
+		ShakeClimbing = 0.4,
+		ShakeAtThirteen = 1,
 
-		-- 1 is the same as in room 1207.
-		ShriekLoudness = 1.8,
 		-- From Pro Sound Effects. They have no place in the world, because
 		-- everyone who hears them is in the lift.
 		Sounds = {
 			Motor = { Id = 9114533605, Start = 0.95, Stop = 8.8, Volume = 1.6, Speed = 1 },
 			Halt = { Id = 9114882891, Start = 0.15, Stop = 1.6, Volume = 1.5, Speed = 0.85 },
-			Thud = { Id = 9116887596, Start = 0.12, Stop = 2, Volume = 0.5, Speed = 0.72 },
-			ThudLow = { Id = 9116892199, Start = 0.15, Stop = 4, Volume = 0.7, Speed = 0.8 },
+			Buzz = { Id = 9114236059, Start = 3, Stop = 9.6, Volume = 9, Speed = 0.9 },
+			Hum = { Id = 9112889325, Start = 5, Stop = 14, Volume = 8, Speed = 1.25 },
+			Zap = { Id = 9114237487, Start = 0.2, Stop = 3.3, Volume = 6, Speed = 1 },
+			Bang = { Id = 9114203990, Start = 0, Stop = 3, Volume = 2.6, Speed = 0.82 },
+			BangMetal = { Id = 9116887596, Start = 0.12, Stop = 2, Volume = 1.3, Speed = 0.72 },
+			BangLow = { Id = 9116892199, Start = 0.15, Stop = 5, Volume = 1.6, Speed = 0.7 },
 			Step = { Id = 9116643585, Start = 0, Stop = 1.2, Volume = 1, Speed = 0.68 },
-			Strain = { Id = 9114533605, Start = 3.6, Stop = 9.6, Volume = 3, Speed = 0.66 },
-			Groan = { Id = 9120367738, Start = 6.7, Stop = 14, Volume = 1.4, Speed = 0.8 },
-			Rattle = { Id = 9112889536, Start = 4.2, Stop = 9, Volume = 0.5, Speed = 0.95 },
-			Bang = { Id = 9116529947, Start = 0.15, Stop = 2, Volume = 0.25, Speed = 0.8 },
-			Ding = { Id = 9114132512, Start = 0, Stop = 5, Volume = 1.3, Speed = 0.9 },
+			Ding = { Id = 9114132512, Start = 0, Stop = 5, Volume = 2.1, Speed = 0.9 },
 			Doors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 1.2, Speed = 0.72 },
 			Dead = { Id = 9114882891, Start = 0.15, Stop = 1.6, Volume = 1.6, Speed = 0.5 },
+		},
+		-- All of these play together, over and over, while it is hauled up.
+		Climbing = {
+			-- The motor under far too much weight.
+			{ Id = 9114533605, Start = 3.6, Stop = 9.6, Volume = 2.4, Speed = 0.66 },
+			-- Teeth of a big gear.
+			{ Id = 9119077661, Start = 0, Stop = 3.8, Volume = 0.8, Speed = 0.62 },
+			-- Groans and clunks.
+			{ Id = 9120367738, Start = 6.7, Stop = 18.5, Volume = 2, Speed = 0.8 },
+			-- Steel on steel.
+			{ Id = 9116800403, Start = 2.5, Stop = 13, Volume = 1.3, Speed = 0.75 },
+			{ Id = 9116877219, Start = 1.6, Stop = 7, Volume = 0.35, Speed = 0.55 },
+			{ Id = 9112889536, Start = 4.2, Stop = 14, Volume = 0.4, Speed = 0.9 },
+		},
+		-- One steady squeal of metal, played more than once at the same time and
+		-- bent upwards. They are a little out of tune with each other.
+		Rise = {
+			Id = 9116876784,
+			Start = 2.05,
+			Stop = 4.6,
+			Volume = 5,
+			-- What is left of the gears under it at the end.
+			GearsLeft = 0.22,
+			Voices = {
+				{ From = 0.9, To = 2.35, Loudness = 1 },
+				{ From = 0.955, To = 2.5, Loudness = 0.8 },
+				-- Joins in halfway.
+				{ From = 1.35, To = 3.5, Loudness = 0.6, After = 0.45 },
+			},
+			-- The trembling, from slow to fast.
+			TrembleFrom = 5,
+			TrembleTo = 15,
+			HighCut = -5,
 		},
 		-- The Woman in White's own tune, on a toy piano. An original tune, one
 		-- note at a time: when, and how many half steps up. It winds down.
@@ -526,7 +563,7 @@ local ScareConfig = {
 			{ 2.8, 2 },
 			{ 4, -1 },
 		},
-		-- Heard through the doors. In decibels.
+		-- Heard from far down the corridor. In decibels.
 		NoteHigh = -5,
 		NoteBoost = 5,
 	},
