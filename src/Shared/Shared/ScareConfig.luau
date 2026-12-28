@@ -568,6 +568,65 @@ local ScareConfig = {
 		NoteBoost = 5,
 	},
 
+	-- The Woman in White on floor 13: how she wanders and searches.
+	Woman = {
+		-- A little faster than a player walks (8.5).
+		SearchSpeed = 9.5,
+		-- Seconds to reach it, and to stop.
+		SpeedUpSeconds = 0.7,
+		-- Degrees she can turn in a second.
+		TurnSpeed = 230,
+		-- She is not there at first. Seconds after someone leaves the first
+		-- corridor, and how far from everyone she appears.
+		FirstAfter = 35,
+		AppearAway = 80,
+		-- The part of floor 13 she knows. It starts where the first corridor
+		-- ends, so she can never come near the lift.
+		MapFrom = Vector2.new(-158, 1024),
+		MapTo = Vector2.new(158, 1232),
+		FloorHeight = 180,
+		StartAt = Vector3.new(0, 180, 1040),
+
+		-- She wanders toward the parts of the floor where people are, without
+		-- knowing where they are: somewhere within this far of one of them.
+		DriftWithin = 75,
+		-- What she does when she gets somewhere, one time in so many, and for
+		-- how long.
+		RockChance = 0.3,
+		RockSeconds = NumberRange.new(6, 10),
+		StandChance = 0.45,
+		StandSeconds = NumberRange.new(1.5, 3.5),
+
+		-- How far she hears things, in studs. She checks this often, and only
+		-- knows roughly where it came from.
+		HearsRunning = 46,
+		HearsWalking = 12,
+		HearsDoor = 42,
+		HearsEvery = 0.5,
+		HearsWithin = 5,
+		-- She stops and listens, goes there, looks about, and tries a few
+		-- places close by.
+		ListenSeconds = 0.9,
+		LookSeconds = NumberRange.new(2.6, 4),
+		PlacesToTry = 2,
+		TriesWithin = 30,
+		-- A door swings slowly open before she comes through. The warning.
+		DoorSeconds = 2.4,
+		DoorDistance = 3.4,
+
+		-- Her humming is an original recording, made for this game. In studs.
+		HumId = 134640521601490,
+		HumVolume = 0.9,
+		HumNear = 9,
+		HumFar = 62,
+		HumFadeSeconds = 0.7,
+		-- Bare feet, from Pro Sound Effects.
+		StepId = 9114523629,
+		StepVolume = 0.32,
+		StepSpeed = 1.25,
+		StepFar = 34,
+	},
+
 	-- 16. Every sound stops, then one breath behind you.
 	Silence = {
 		Seconds = 5,

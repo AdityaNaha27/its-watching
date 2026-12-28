@@ -166,6 +166,10 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			end
 		end
 		remote:FireServer("hands", out)
+	elseif kind == "woman" then
+		local body = workspace:FindFirstChild("WomanInWhite")
+		local head = body and body:FindFirstChild("Head", true)
+		remote:FireServer("window", if body then { at = body:GetPivot().Position, head = head.WorldPosition.Y, glow = body:FindFirstChildWhichIsA("PointLight", true) ~= nil } else {})
 	elseif kind == "use" then ReplicatedStorage.InteractionEvent:FireServer((...))
 	elseif kind == "torch" then ReplicatedStorage.FlashlightEvent:FireServer((...))
 	elseif kind == "face" then workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, (...))

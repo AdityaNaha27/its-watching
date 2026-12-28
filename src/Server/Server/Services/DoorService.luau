@@ -29,10 +29,16 @@ local DoorService = {}
 
 local doors: { [Instance]: Door } = {}
 local unlockListeners: { (object: Instance) -> () } = {}
+local useListeners: { (player: Player, object: Instance) -> () } = {}
 
 -- Calls the listener when a locked door is unlocked.
 function DoorService.onUnlocked(listener: (object: Instance) -> ())
 	table.insert(unlockListeners, listener)
+end
+
+-- Calls the listener whenever a player opens or closes a door.
+function DoorService.onUsed(listener: (player: Player, object: Instance) -> ())
+	table.insert(useListeners, listener)
 end
 
 local function unlock(object: Instance, door: Door)
@@ -116,6 +122,9 @@ local function use(player: Player, object: Instance)
 
 	door.isOpen = not door.isOpen
 	object:SetAttribute("Prompt", if door.isOpen then "Close" else "Open")
+	for _, listener in useListeners do
+		task.spawn(listener, player, object)
+	end
 	if door.isOpen then
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 		local side = if root and root:IsA("BasePart") then door.closed:PointToObjectSpace(root.Position).Z else 1
@@ -191,6 +200,34 @@ function DoorService.release(object: Instance)
 	if door then
 		door.isHeld = false
 	end
+end
+
+-- Something other than a player pushes it open, slowly, away from where it
+-- stands. Yields until it is open. Returns false if it is locked.
+function DoorService.pushOpen(object: Instance, from: Vector3, seconds: number): boolean
+	local door = doors[object]
+	if not door or door.lock then
+		return false
+	end
+	while door.isMoving do
+		task.wait()
+	end
+	if not door.isOpen then
+		door.isOpen = true
+		object:SetAttribute("Prompt", "Close")
+		local side = door.closed:PointToObjectSpace(from).Z
+		InteractionService.playSound("DoorCreak", door.leaf)
+		startMoving(door)
+		turn(door, if side > 0 then Config.OpenDegrees else -Config.OpenDegrees, seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+		task.spawn(stopMoving, door)
+	end
+	return true
+end
+
+-- Whether something would have to open it to go through.
+function DoorService.isShut(object: Instance): boolean
+	local door = doors[object]
+	return door ~= nil and (not door.isOpen or door.isMoving)
 end
 
 function DoorService.isOpen(object: Instance): boolean
