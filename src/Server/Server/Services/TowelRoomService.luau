@@ -461,7 +461,16 @@ local function reset()
 	event:FireAllClients("Clear")
 end
 
--- For the automatic tests.
+-- The line at the bottom of one player's screen, for what comes after.
+function TowelRoomService.showLine(player: Player, text: string, count: string)
+	show(player, text, count)
+end
+
+-- A black screen for a moment. The caller moves them meanwhile.
+function TowelRoomService.blackOut(player: Player)
+	event:FireClient(player, "Caught")
+end
+
 function TowelRoomService.getStage(): string
 	return stage
 end

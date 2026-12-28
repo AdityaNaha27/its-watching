@@ -449,6 +449,88 @@ local ScareConfig = {
 		MuffleNear = -11,
 	},
 
+	-- The lift ride from floor 12 to floor 13, after room 1207. Times are in
+	-- seconds.
+	LiftRide = {
+		-- It leaves once everyone is in. After someone has pressed a button and
+		-- waited this long, anyone missing is brought along.
+		WaitSeconds = 45,
+		-- Going down as if all is well. The count stops at the last one.
+		Down = { "11", "10", "9", "8" },
+		FirstFloorAfter = 1.7,
+		DownEvery = 1.35,
+		-- From the last number until it stops, then until the light dies.
+		StopAfter = 0.8,
+		DarkAfter = 0.55,
+		FlashlightsAfter = 0.7,
+		-- Nothing at all, until he lands on the roof.
+		SilenceSeconds = 4,
+		StepsAfter = 1.6,
+		Steps = 4,
+		StepEvery = 1.05,
+		ClimbAfter = 1.9,
+		Up = { "9", "10", "11", "12" },
+		FirstUpAfter = 1.5,
+		UpEvery = 1.05,
+		-- Past 12 the number goes blank and it shakes, then he shrieks.
+		BlankAfter = 1.2,
+		ShriekAfter = 0.7,
+		-- The shriek is cut dead after this long, and the shaking with it.
+		CutAfter = 1.15,
+		NothingSeconds = 2.2,
+		NotesAfter = 0.9,
+		DingAfter = 5.4,
+		OpenAfter = 0.9,
+		-- Slower than usual.
+		DoorSeconds = 2.8,
+		-- The lift dies once nobody has been in it for this long.
+		DeadAfter = 2,
+		NumberColor = Color3.fromRGB(255, 38, 24),
+		-- A red glow from the number, so people can just make each other out.
+		GlowBrightness = 0.55,
+		GlowRange = 9,
+
+		-- How far the view moves, in studs and degrees. Nothing moves for
+		-- players who switched the head movement off.
+		DipStuds = 0.32,
+		StepStuds = 0.035,
+		ShakeStuds = 0.11,
+		ShakeDegrees = 0.9,
+
+		-- 1 is the same as in room 1207.
+		ShriekLoudness = 1.8,
+		-- From Pro Sound Effects. They have no place in the world, because
+		-- everyone who hears them is in the lift.
+		Sounds = {
+			Motor = { Id = 9114533605, Start = 0.95, Stop = 8.8, Volume = 1.6, Speed = 1 },
+			Halt = { Id = 9114882891, Start = 0.15, Stop = 1.6, Volume = 1.5, Speed = 0.85 },
+			Thud = { Id = 9116887596, Start = 0.12, Stop = 2, Volume = 0.5, Speed = 0.72 },
+			ThudLow = { Id = 9116892199, Start = 0.15, Stop = 4, Volume = 0.7, Speed = 0.8 },
+			Step = { Id = 9116643585, Start = 0, Stop = 1.2, Volume = 1, Speed = 0.68 },
+			Strain = { Id = 9114533605, Start = 3.6, Stop = 9.6, Volume = 3, Speed = 0.66 },
+			Groan = { Id = 9120367738, Start = 6.7, Stop = 14, Volume = 1.4, Speed = 0.8 },
+			Rattle = { Id = 9112889536, Start = 4.2, Stop = 9, Volume = 0.5, Speed = 0.95 },
+			Bang = { Id = 9116529947, Start = 0.15, Stop = 2, Volume = 0.25, Speed = 0.8 },
+			Ding = { Id = 9114132512, Start = 0, Stop = 5, Volume = 1.3, Speed = 0.9 },
+			Doors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 1.2, Speed = 0.72 },
+			Dead = { Id = 9114882891, Start = 0.15, Stop = 1.6, Volume = 1.6, Speed = 0.5 },
+		},
+		-- The Woman in White's own tune, on a toy piano. An original tune, one
+		-- note at a time: when, and how many half steps up. It winds down.
+		Note = { Id = 9120217950, Start = 0, Volume = 4.5, Speed = 1.3 },
+		Notes = {
+			{ 0, 7 },
+			{ 0.62, 3 },
+			{ 1.26, 8 },
+			{ 1.95, 7 },
+			{ 2.8, 2 },
+			{ 4, -1 },
+		},
+		-- Heard through the doors. In decibels.
+		NoteHigh = -5,
+		NoteBoost = 5,
+	},
+
 	-- 16. Every sound stops, then one breath behind you.
 	Silence = {
 		Seconds = 5,

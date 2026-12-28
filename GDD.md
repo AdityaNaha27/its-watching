@@ -504,7 +504,7 @@ Opens after the phone call in step 1. Same look as floor 7. Aims for 6 to 8 minu
 6. Once the door is unlocked, everyone's screen says "Inspect the opening in the room" with a count such as "2/3 players", which includes teammates elsewhere in the hotel. The Observer waits until the whole team is in the opening. From the first person stepping in, he waits 12 seconds for anyone hanging back on the path, who hears slow creaking steps behind them, and 25 seconds for anyone elsewhere. If nobody steps in, nothing happens and the job stays open.
 7. Nothing on screen hints at a scare. Two seconds of quiet. The fire sinks and a towel slides off the wall. Then he bursts through the towels behind the body with the same shriek as on the monitors: the second approved jumpscare. He picks a part of the wall with nobody near it. The torn hole stays, with only black behind it. Players keep control of their view.
 8. He stares for a moment, then follows them out at a slow walk, stepping around the fire. He never kills. Anyone he reaches gets the third approved jumpscare (overseer's request, 27 December 2026): he snatches them off the floor, slowly draws them in to his face, and shrieks into theirs. Then the screen goes black and they wake in the corridor. For these two seconds their view is turned to his face, the only time the game does this. He holds one player at a time, so the others can use it to run. After 25 seconds he walks faster, so nobody can lead him in circles. Nobody can shut the door on the others.
-9. When everyone is out, the door slams and stays shut, and the team is told to report to the receptionist. What she says is not decided yet.
+9. When everyone is out, the door slams and stays shut, and the team is told to report to the receptionist. They never reach her: the lift takes them to floor 13 instead (see Act 2).
 
 Also on this floor, up to twice a shift, a door slams while someone is in a room, with a fast, hard creak. It never locks, never happens in 1207, and never in 1204 during the window scare.
 
@@ -686,7 +686,18 @@ Only subtle signs of the Observer should appear.
 
 ### Act 2 — Floor 13
 
-**How they get there** (approved direction, may be tweaked): early on the lift is normal and trusted. The floor display flickers to 13, and the monitors show an unknown corridor. The last job brings everyone back together, and the lift will not leave without the whole team. They press for the office at the bottom of the building, and it climbs past 12 instead. The doors open on Floor 13 and the lift goes dead. Restoring it is Act 3.
+**How they get there** (approved direction, may be tweaked): early on the lift is normal and trusted. The floor display flickers to 13, and the monitors show an unknown corridor. The last job brings everyone back together, and the lift will not leave without the whole team. They press a button on floor 12 to report to the receptionist, and it climbs past 12 instead. The doors open on Floor 13 and the lift goes dead. Restoring it is Act 3.
+
+**The ride** (approved 28 December 2026, about 40 seconds):
+
+1. The lift waits for the whole team, with a count on screen. Anyone who has not come after 45 seconds blacks out and wakes up inside with the others.
+2. Relief: soft light, and the display counts down 12, 11, 10, 9. It stops at 8. The light dies, then every flashlight. Only the red number is left. Four seconds of silence.
+3. One heavy thud on the roof. The lift dips. Slow steps cross overhead and stop.
+4. It climbs: 9, 10, 11, 12. The number goes blank and the lift shakes. The Observer shrieks right above them, unseen, and is cut off halfway, as if something silenced him. This is one of his last shrieks.
+5. Nothing. Then 13, a few faint music box notes from outside, a cheerful bell, and the doors open slowly on a long, dim, empty corridor. The notes stop.
+6. Once everybody has stepped out, the lift goes dead.
+
+The cut-off shriek hands the game from the Observer to the Woman in White. The notes are her sound, an original tune, and players learn it here before they meet her. On floor 13 she hunts. Whether the Observer still watches there is not decided.
 
 Players discover the impossible floor.
 

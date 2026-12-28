@@ -78,6 +78,8 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/SubtitleController` | Shows spoken lines like a typewriter | Tested in Studio |
 | `Client/Controllers/ReceptionistController` | Her pose, breathing and slowly turning head. Settings in `HotelConfig.Receptionist` | Tested in Studio |
 | `Server/Services/LiftService` | The hotel lift between identical cabs | Tested in Studio, 3 simulated players |
+| `Server/Services/FloorThirteenService` | The lift ride from floor 12 to floor 13: waiting for the team, the count, the dark, the doors, the dead lift. Settings in `ScareConfig.LiftRide` | Tested in Studio, 3 simulated players |
+| `Client/Controllers/FloorThirteenRideController` | The sounds, the shriek, the tune and the shaking of that ride. The shaking follows the head movement setting | Tested in Studio |
 | `Server/Services/FirstJobService` | The dead camera on floor 7: sends the team to the receptionist, then the monitors, fuse box, far lamps. The screens follow `CameraLive` on `Floor7.Cameras.CameraB` | Tested in Studio, 3 simulated players |
 | `Shared/Documents` | The words on every paper. Leave an empty line between paragraphs | Tested on PC and phone shapes |
 | `Server/Services/JournalService` | The team's journal: current job, items, papers. Papers are objects of kind `Paper` with a `Paper` attribute from `Documents` | Tested in Studio, 3 simulated players |
@@ -163,6 +165,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `JournalTest` | 3 | Reading, sharing, the job at every step, reaching all six papers, emptying |
 | `FirstJobTest` | 3 | The whole first job, and what the watcher sees |
 | `TowelRoomTest` | 3 | Room 1207: the prompt and count, stragglers, the burst, being caught, getting out, the slam, and a shift that ends halfway |
+| `FloorThirteenTest` | 3 | The lift ride to floor 13, someone who never comes, the dead lift, and leaving halfway |
 | `DoorSlamTest` | 3 | Doors slamming on floor 12: when they may, when they may not, and how often |
 | `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, the Observer at the window, and the reset. Keep the player windows uncovered: when Windows stops drawing one, the "being seen" checks can fail |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
@@ -266,7 +269,9 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - When he catches someone, `TowelRoomService` anchors and lifts them for everyone to see and sends `Grab`. On the device of the one he holds, `TowelRoomScareController` sets the camera to Scriptable until the screen is black, then gives it back. Numbers are under `Room1207.Grab`.
 - `DoorService` can hold a door open (`holdOpen`, `release`), slam it (`slam`) and report an unlocked door (`onUnlocked`).
 - `DoorSlamService` slams an open door on floor 12 while somebody is in the room behind it and nobody is near the doorway, at most `MostPerShift` times. It has its own count, apart from the random scares. It stops while the random scares are off, while one is happening, and during the window scare and room 1207. Rooms and numbers are under `DoorSlam` in `ScareConfig`.
-- `ObserverScream` is the scream shared by the monitors and room 1207.
+- `ObserverScream` is the scream shared by the monitors, room 1207 and the lift ride. `cut` silences it at once, without an echo.
+- In the place, not in Git: `Hotel.Floor13`, a short stretch of corridor, and its lift cab `Hotel.LiftFloor13`, 60 studs above floor 12. Made from copies of floor 12's corridor, darker and greener. Everyone is moved into that cab as soon as the doors shut, so the whole ride happens there.
+- `LiftService.onPressed` lets one service take over the lift's buttons, and `board` shuts the doors without running the normal ride. `FlashlightService.setDead` kills every flashlight, then brings back the ones that were on.
 - `WindowScareService` brings the Observer to the glass once `Key1207` is found. The server decides when he comes and goes, and `WindowScareController` draws him on each device. The first player to get a proper look sends him away for everyone, over the remote `WindowEvent`. Unseen, he leaves after `LongestSeconds`. Then every device plays the roof steps and laugh, on a path over that player's own head. Before he comes, each device reports whether the window is in view (`Looking`). The server waits for nobody to look, up to `WatchedSeconds`, then sends him in with a drop instead. He climbs with `ObserverPoses.climbing` and the `Pulls` in the config. Numbers are under `Window` in `ScareConfig`.
 - Sounds with a place in the world come out about 25 decibels quieter in Studio than sounds without one. They were also silent in tests while the camera was perfectly still. The cause is not known. The shriek, the roof steps, the laugh and part of the clinks therefore have no place, and their loudness is set from the distance. Check loudness in the published game before release. Effects with a `Reach` in HotelConfig (the hard creak and the door slam) work the same way, and are kept loaded in SoundService: a newly made Sound takes almost half a second to start, which put the bang after the door had shut.
 - A sound that must start at once has to be loaded and kept beforehand. Loading takes up to half a second.

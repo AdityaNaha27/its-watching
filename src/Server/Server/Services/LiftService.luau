@@ -23,6 +23,10 @@ type Cab = {
 	-- The space inside, used to find who is riding.
 	space: BasePart,
 	displays: { TextLabel },
+	numberColors: { [TextLabel]: Color3 },
+	bulb: BasePart,
+	light: PointLight,
+	brightness: number,
 }
 
 local LiftService = {}
@@ -33,6 +37,8 @@ local BUTTON_ON = Color3.fromRGB(214, 120, 44)
 local BUTTON_OFF = Color3.fromRGB(84, 74, 60)
 local NUMBER_ON = Color3.fromRGB(255, 214, 150)
 local NUMBER_OFF = Color3.fromRGB(150, 136, 110)
+local BULB_ON = Color3.fromRGB(255, 214, 150)
+local BULB_OFF = Color3.fromRGB(52, 46, 38)
 
 local cabs: { [string]: Cab } = {}
 local current: Cab
@@ -40,6 +46,8 @@ local isBusy = false
 local locked: { [string]: boolean } = {}
 -- Goes up at every reset, so an old ride knows to stop.
 local run = 0
+-- May take over from a pressed button. Returns true if it did.
+local takeOver: ((player: Player, object: Instance) -> boolean)? = nil
 
 local function setDoors(cab: Cab, open: boolean, seconds: number)
 	for _, door in cab.doors do
@@ -103,13 +111,10 @@ local function show(text: string)
 	end
 end
 
--- Moves the lift, with whoever is inside. Yields. Returns false if someone
--- kept standing in the doorway.
-function LiftService.goTo(stop: string): boolean
-	local target = cabs[stop]
-	if not target or locked[stop] or isBusy or target == current then
-		return false
-	end
+-- Shuts the doors and moves whoever is inside into the next cab. Yields. The
+-- lift stays busy if this worked. Returns false if someone kept standing in the
+-- doorway, or the shift ended.
+local function board(target: Cab): boolean
 	isBusy = true
 	local this = run
 	local from = current
@@ -145,6 +150,21 @@ function LiftService.goTo(stop: string): boolean
 	end
 	current = target
 	HotelService.setSpots(target.model:FindFirstChild("Spots") :: Instance)
+	return true
+end
+
+-- Moves the lift, with whoever is inside. Yields. Returns false if someone
+-- kept standing in the doorway.
+function LiftService.goTo(stop: string): boolean
+	local target = cabs[stop]
+	if not target or locked[stop] or isBusy or target == current then
+		return false
+	end
+	local this = run
+	local from = current
+	if not board(target) then
+		return false
+	end
 
 	target.model:SetAttribute("Moving", true)
 	InteractionService.playSound("LiftMotor", target.space)
@@ -187,6 +207,48 @@ function LiftService.goTo(stop: string): boolean
 	return true
 end
 
+-- For FloorThirteenService, which runs one ride by itself ---------------------
+
+-- The listener is asked about every button before the lift reacts to it.
+function LiftService.onPressed(listener: (player: Player, object: Instance) -> boolean)
+	takeOver = listener
+end
+
+-- Like goTo, but only shuts the doors. The lift stays busy, and what happens
+-- next is up to the caller. Yields.
+function LiftService.board(stop: string): boolean
+	local target = cabs[stop]
+	if not target or isBusy or target == current then
+		return false
+	end
+	return board(target)
+end
+
+function LiftService.open(seconds: number)
+	setDoors(current, true, seconds)
+end
+
+function LiftService.show(text: string)
+	show(text)
+end
+
+function LiftService.setNumberColor(color: Color3)
+	for _, display in current.displays do
+		display.TextColor3 = color
+	end
+end
+
+-- How bright the bulb in the cab is, from 0 to 1.
+function LiftService.setBulb(level: number)
+	current.bulb.Color = BULB_OFF:Lerp(BULB_ON, level)
+	current.bulb.Material = if level > 0 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	current.light.Brightness = current.brightness * level
+end
+
+function LiftService.getCab(): Model
+	return current.model
+end
+
 -- Closes a stop to everyone, or opens it. Its button goes dark in every cab.
 function LiftService.setLocked(stop: string, isLocked: boolean)
 	locked[stop] = isLocked
@@ -225,6 +287,12 @@ local function reset()
 	for _, cab in cabs do
 		setDoors(cab, false, 0)
 		cab.model:SetAttribute("Moving", nil)
+		cab.bulb.Color = BULB_ON
+		cab.bulb.Material = Enum.Material.Neon
+		cab.light.Brightness = cab.brightness
+		for display, color in cab.numberColors do
+			display.TextColor3 = color
+		end
 	end
 	show(getFloorName(current.level))
 	HotelService.setSpots(current.model:FindFirstChild("Spots") :: Instance)
@@ -243,6 +311,9 @@ local function openForArrival()
 end
 
 local function addCab(model: Model, stop: string)
+	local bulb = model:WaitForChild("Bulb") :: BasePart
+	local light = bulb:WaitForChild("Light") :: PointLight
+	light.Enabled = true
 	local cab: Cab = {
 		stop = stop,
 		level = model:GetAttribute("Level") :: number,
@@ -250,20 +321,21 @@ local function addCab(model: Model, stop: string)
 		doors = {},
 		space = model:WaitForChild("Space") :: BasePart,
 		displays = {},
+		numberColors = {},
+		bulb = bulb,
+		light = light,
+		brightness = light.Brightness,
 	}
 	for _, item in model:GetDescendants() do
 		if item.Name == "FloorText" and item:IsA("TextLabel") then
 			table.insert(cab.displays, item)
+			cab.numberColors[item] = item.TextColor3
 		end
 	end
 	for name, side in { DoorLeft = -1, DoorRight = 1 } do
 		local part = model:WaitForChild(name) :: BasePart
 		table.insert(cab.doors, { part = part, closed = part.CFrame, side = side, slide = nil })
 	end
-	local bulb = model:WaitForChild("Bulb") :: BasePart
-	bulb.Material = Enum.Material.Neon
-	bulb.Color = Color3.fromRGB(255, 214, 150);
-	(bulb:WaitForChild("Light") :: PointLight).Enabled = true
 	cabs[stop] = cab
 end
 
@@ -281,6 +353,9 @@ function LiftService.Init()
 	InteractionService.register("Lift", function(player, object)
 		local target = object:GetAttribute("Target")
 		if type(target) ~= "string" then
+			return
+		end
+		if takeOver and takeOver(player, object) then
 			return
 		end
 		InteractionService.playSound("Switch", if object:IsA("Model") then object.PrimaryPart :: BasePart else object :: BasePart)

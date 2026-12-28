@@ -13,6 +13,8 @@ export type Scream = {
 	-- `loudness` is 1 for full. `dullness` is 0 up close and 1 far away.
 	play: (loudness: number, dullness: number) -> (),
 	destroy: () -> (),
+	-- Silence at once, without even an echo.
+	cut: () -> (),
 }
 
 local ObserverScream = {}
@@ -69,6 +71,9 @@ function ObserverScream.prepare(seconds: number): Scream
 		task.delay(if wasPlayed then Config.EchoRings else 0, function()
 			group:Destroy()
 		end)
+	end
+	function scream.cut()
+		group:Destroy()
 	end
 	return scream
 end

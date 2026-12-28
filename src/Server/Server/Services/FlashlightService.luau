@@ -12,6 +12,29 @@ local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local FlashlightService = {}
 
 local lastSwitch: { [Player]: number } = {}
+-- While they are dead, who had theirs on.
+local wasOn: { [Model]: boolean }? = nil
+
+-- Every flashlight dies, and stays dead until this is called with false. Then
+-- the ones that were on come back.
+function FlashlightService.setDead(isDead: boolean)
+	if isDead and not wasOn then
+		local on = {}
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			if character and character:GetAttribute("Flashlight") then
+				on[character] = true
+				character:SetAttribute("Flashlight", false)
+			end
+		end
+		wasOn = on
+	elseif not isDead and wasOn then
+		for character in wasOn do
+			character:SetAttribute("Flashlight", true)
+		end
+		wasOn = nil
+	end
+end
 
 function FlashlightService.Init()
 	local switchEvent = Instance.new("RemoteEvent")
@@ -32,6 +55,9 @@ function FlashlightService.Init()
 			return
 		end
 		lastSwitch[player] = now
+		if wasOn then
+			return
+		end
 		character:SetAttribute("Flashlight", on)
 	end)
 	lookEvent.OnServerEvent:Connect(function(player: Player, degrees: unknown)
@@ -39,6 +65,9 @@ function FlashlightService.Init()
 		if type(degrees) == "number" and degrees == degrees and character and HotelService.isInside(player) then
 			character:SetAttribute("LookPitch", math.clamp(math.round(degrees), -85, 85))
 		end
+	end)
+	HotelService.onReset(function()
+		wasOn = nil
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastSwitch[player] = nil
