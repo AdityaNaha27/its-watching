@@ -144,7 +144,7 @@ local HotelConfig = {
 		-- Only they hear these. The heart is from APM Music, in the Creator Store.
 		HeartId = 9043365842,
 		HeartSpeed = 0.85,
-		HeartVolume = 0.5,
+		HeartVolume = 0.2,
 		BreathVolume = 1.4,
 		BreathEvery = 3.4,
 	},

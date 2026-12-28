@@ -16,6 +16,8 @@ local HotelController = require(script.Parent:WaitForChild("HotelController"))
 -- After the flashlight has been placed.
 local AFTER_FLASHLIGHT = Enum.RenderPriority.Camera.Value + 3
 local FAR = 400
+-- The light around the player floats this far in front of them, in studs.
+local GLOW_AHEAD = 4
 
 local DustyAirController = {}
 
@@ -109,6 +111,9 @@ function DustyAirController.Start()
 	-- 0 without a flashlight, 1 with one.
 	local lit = 0
 	local wasDusty = false
+	local glowAhead = GLOW_AHEAD
+	local sightParams = RaycastParams.new()
+	sightParams.FilterType = Enum.RaycastFilterType.Exclude
 
 	RunService:BindToRenderStep("DustyAir", AFTER_FLASHLIGHT, function(deltaTime: number)
 		local camera = Workspace.CurrentCamera
@@ -144,7 +149,12 @@ function DustyAirController.Start()
 		Lighting.FogColor = Config.FogColor:Lerp(Config.LitFogColor, lit)
 		bounce.Brightness = Config.GlowBrightness * lit
 		cone.Enabled = isLit
-		glow.WorldPosition = camera.CFrame * Vector3.new(0, 0.3, -4)
+		-- Never behind a wall that is close by, or the wall would stay dark.
+		sightParams.FilterDescendantsInstances = if character then { character } else {}
+		local ahead = Workspace:Raycast(camera.CFrame.Position, camera.CFrame.LookVector * GLOW_AHEAD * 1.5, sightParams)
+		local free = if ahead then math.clamp(ahead.Distance - 1.5, 0, GLOW_AHEAD) else GLOW_AHEAD
+		glowAhead += (free - glowAhead) * (1 - math.exp(-10 * deltaTime))
+		glow.WorldPosition = camera.CFrame * Vector3.new(0, 0.3, -glowAhead)
 		if isLit then
 			near.WorldPosition = camera.CFrame * Vector3.new(0.35, -0.55, -1.2)
 			far.WorldPosition = camera.CFrame * Vector3.new(0, 0, -Config.BeamLength)
