@@ -162,9 +162,14 @@ local HotelConfig = {
 		-- Beyond that nothing can be seen.
 		FogStart = 0,
 		FogEnd = 36,
-		-- The dust is black in the dark, and grey-brown around a flashlight.
+		-- The dust is black in the dark, and grey around a flashlight.
 		FogColor = Color3.fromRGB(6, 5, 4),
 		LitFogColor = Color3.fromRGB(36, 32, 26),
+		-- Everything on this floor looks colder and greyer, so that the Woman
+		-- in White is the palest thing in it. It cancels the warm flashlight.
+		ColdTint = Color3.fromRGB(214, 230, 255),
+		ColdSaturation = -0.35,
+		ColdContrast = 0.04,
 		-- Light that the dust throws back around the player.
 		GlowBrightness = 1.6,
 		GlowRange = 25,

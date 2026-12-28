@@ -104,6 +104,11 @@ function DustyAirController.Start()
 	bounce.Range = Config.GlowRange
 	bounce.Parent = glow
 
+	local cold = Instance.new("ColorCorrectionEffect")
+	cold.Name = "ColdFloor"
+	cold.Enabled = false
+	cold.Parent = Lighting
+
 	-- Fog does nothing while there is an Atmosphere.
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	local clear = { start = Lighting.FogStart, finish = Lighting.FogEnd, color = Lighting.FogColor }
@@ -121,6 +126,7 @@ function DustyAirController.Start()
 		if isDusty ~= wasDusty then
 			wasDusty = isDusty
 			thickness = 0
+			cold.Enabled = isDusty
 			specks.Rate = if isDusty then Config.SpecksPerSecond else 0
 			puffs.Rate = if isDusty then Config.PuffsPerSecond else 0
 			if atmosphere then
@@ -141,6 +147,9 @@ function DustyAirController.Start()
 		local eased = 1 - (1 - thickness) ^ 3
 		Lighting.FogStart = Config.FogStart
 		Lighting.FogEnd = FAR + (Config.FogEnd - FAR) * eased
+		cold.TintColor = Color3.new(1, 1, 1):Lerp(Config.ColdTint, eased)
+		cold.Saturation = Config.ColdSaturation * eased
+		cold.Contrast = Config.ColdContrast * eased
 		cloud.CFrame = CFrame.new(camera.CFrame.Position)
 
 		local character = Players.LocalPlayer.Character
