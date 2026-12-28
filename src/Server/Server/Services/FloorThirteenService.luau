@@ -5,6 +5,7 @@
 -- the building. The server decides when. FloorThirteenRideController makes the
 -- sounds and the shaking. The Observer is only ever heard, on the roof.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -278,14 +279,20 @@ local function play(this: number)
 	JournalService.setJob("The lift has stopped on a floor that is not on its panel. Find out where you are.")
 	if dieBehindThem(this) then
 		stage = "Dead"
-		InteractionService.sayToAll("The lift goes dead")
+		-- Nobody is told. The dark buttons can be pressed, and then they find out.
+		for _, stop in ALL_STOPS do
+			local control = LiftService.getCab():FindFirstChild(`To{stop}`)
+			if control then
+				CollectionService:AddTag(control, "Interactable")
+			end
+		end
 	end
 end
 
 -- Returns true if the lift should not react by itself.
 local function onPressed(player: Player, object: Instance): boolean
 	if stage == "Dead" then
-		InteractionService.say(player, "Nothing happens")
+		InteractionService.say(player, "The lift is dead")
 		return true
 	elseif stage == "Riding" or stage == "Arrived" then
 		return true

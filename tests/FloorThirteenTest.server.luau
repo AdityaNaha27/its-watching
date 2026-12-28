@@ -119,7 +119,11 @@ local ok, err = pcall(function()
 	task.wait(0.5)
 	at(c, 2, 183, 947) task.wait(0.6)
 	use(c, thirteen.CallButton)
-	check("no way back", heard(c, "Nothing happens") and Lift.getStop() == "Floor13")
+	check("nobody is told that it died", not heard(a, "dead") and not heard(b, "dead"))
+	check("no way back", heard(c, "The lift is dead") and Lift.getStop() == "Floor13")
+	at(b, -2, 183, 940) task.wait(0.6)
+	use(b, thirteen.ToReception)
+	check("the buttons inside say so too", heard(b, "The lift is dead") and Lift.getStop() == "Floor13")
 	local old = c.Character
 	c.Character.Humanoid.Health = 0
 	check("someone who falls comes back on floor 13", waitFor(function() return c.Character ~= old and placed(c) and math.abs(height(c) - 183) < 3 end, 20))

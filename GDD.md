@@ -696,7 +696,7 @@ Only subtle signs of the Observer should appear.
 4. It is hauled back up, with a lot of creaking metal and gears. A bell rings at every floor: 9, 10, 11, 12.
 5. At 12 the 2 breaks up and slowly turns into a 3, under a very high, rising scream of metal. The red number never goes out.
 6. At 13 the sound lets go, the last bell rings, and the doors open slowly on a long, dim, empty corridor. A few faint music box notes come down it, slowing to a stop.
-7. Once everybody has stepped out, the lift goes dead.
+7. Once everybody has stepped out, the lift goes dead. Nobody is told. Anyone who tries a button reads "The lift is dead".
 
 There is no shriek in the lift for now (overseer's choice). The Observer is only heard on the roof. The notes are the Woman in White's sound, an original tune, and players learn it here before they meet her. On floor 13 she hunts. Whether the Observer still watches there is not decided.
 

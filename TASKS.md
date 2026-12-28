@@ -19,7 +19,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.9c | Floor 12: the Observer at the window | Approved by the overseer on 27 December 2026, with laugh number 2 of twelve. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone |
 | 2.9d | Floor 12: room 1207, the jumpscare and the slow chase | Approved by the overseer on 27 and 28 December 2026. Tested in Studio with 1 and 3 simulated players. Not tested on a real phone. The receptionist's answer afterwards is still to be decided |
 | 2.9e | Floor 12: slamming doors | Built and shown on 28 December 2026. Tested in Studio with 1 and 3 simulated players |
-| 2.10 | The lift ride to floor 13, and a short corridor to step into | Plan approved on 28 December 2026. Built, waiting for approval. Tested in Studio with 1 and 3 simulated players. The rest of floor 13 waits for the overseer's ideas |
+| 2.10 | The lift ride to floor 13, and a short corridor to step into | Approved by the overseer on 28 December 2026. Tested in Studio with 1 and 3 simulated players. The rest of floor 13 waits for the overseer's ideas |
 
 ## Milestone 1 - Foundation and lobby
 
