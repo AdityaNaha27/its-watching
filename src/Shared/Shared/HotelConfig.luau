@@ -187,6 +187,30 @@ local HotelConfig = {
 		BeamLength = 17,
 	},
 
+	-- The faint light around the Woman in White, that shows round corners and
+	-- through open doors before she does.
+	WomanGlow = {
+		Color = Color3.fromRGB(236, 241, 255),
+		-- How far it reaches, in studs.
+		Range = 26,
+		-- How bright it is while she walks, and once she has stood still.
+		Moving = 1.8,
+		Still = 0.35,
+		-- She counts as walking fully at this speed, in studs per second.
+		FullSpeed = 3,
+		-- Seconds for it to rise when she sets off, and to sink when she stops.
+		Rise = 1,
+		Sink = 4,
+		-- The light floats this far in front of her and above the floor, so
+		-- she is pale from the front and a dark shape from behind.
+		Ahead = 2.4,
+		Height = 3.6,
+		-- Beyond this distance the light is off.
+		SeenWithin = 90,
+		-- Moving further than this in one frame is being placed, not walking.
+		JumpDistance = 6,
+	},
+
 	-- The screens in the office that show the real corridor.
 	Monitors = {
 		-- Old cameras are slow. This also keeps the cost down.

@@ -209,6 +209,7 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 - Straight black hair with a centre parting, falling past her waist.
 - An old off-white dress with ripped elbow-length sleeves and a ripped, burnt hem. Barefoot.
 - Her arms are empty. She rocks a baby that is not there.
+- A faint cold glow falls on the walls and floor around her, so a dark corner turns pale before she comes round it. It sinks to almost nothing when she stands still.
 - Only when she catches someone: the same face in rage, with a tall black open mouth and her hair lifting away.
 
 ### Backstory
