@@ -108,6 +108,52 @@ local HotelConfig = {
 		BathDistance = 8,
 	},
 
+	-- Floor 13: old batteries hidden in things people left behind.
+	HiddenAppliances = {
+		-- How many are really there each shift. The places change every time.
+		Count = 4,
+		-- How long a cover takes to move aside.
+		CoverSeconds = 0.9,
+		-- Faint crackling from this close, louder up to it. In studs.
+		HeardWithin = 17,
+		CrackleId = 9114237487,
+		CrackleStart = 0.3,
+		CrackleStop = 3.3,
+		CrackleVolume = 2.2,
+		-- A tiny light blinks on them, this often.
+		BlinkEvery = 2.3,
+		BlinkSeconds = 0.12,
+	},
+
+	-- The air on floor 13. Thick with dust: without a flashlight there is
+	-- nothing to see, and with one, a few metres.
+	DustyAir = {
+		-- Anyone higher than this is on floor 13.
+		AboveHeight = 172,
+		-- The dust thickens from the first to the second distance, in studs.
+		-- Beyond that nothing can be seen.
+		FogStart = 0,
+		FogEnd = 36,
+		-- The dust is black in the dark, and grey-brown around a flashlight.
+		FogColor = Color3.fromRGB(6, 5, 4),
+		LitFogColor = Color3.fromRGB(36, 32, 26),
+		-- Light that the dust throws back around the player.
+		GlowBrightness = 1.6,
+		GlowRange = 25,
+		-- Seconds for it to close in when the lift opens.
+		CloseIn = 5,
+		-- Specks floating around the player, and slow puffs of thicker dust.
+		SpecksPerSecond = 60,
+		PuffsPerSecond = 8,
+		SpeckOpacity = 0.55,
+		PuffOpacity = 0.075,
+		-- How far around the player it floats.
+		Around = 22,
+		-- The haze inside the flashlight's beam.
+		BeamOpacity = 0.1,
+		BeamLength = 17,
+	},
+
 	-- The screens in the office that show the real corridor.
 	Monitors = {
 		-- Old cameras are slow. This also keeps the cost down.

@@ -546,16 +546,17 @@ A creepy old lady behind the front desk. She stoops, smiles, and slowly turns he
 
 ### Floor 13
 
-Floor 13 should contain several distinct areas:
+Floor 13 is a real residential floor, far bigger than the others, and players spend most of the game here. The overseer removed the research laboratory: there is no reason for one in a residential building.
 
-1. Residents' lounge.
-2. Old apartments.
-3. Nursery.
-4. Laundry.
-5. Records archive.
-6. Maintenance corridor.
-7. Restricted research laboratory.
-8. Final chamber.
+A square of corridors runs around an open courtyard with a dead tree. Around it are the residents' lounge, a shared kitchen, flats A to H, Flat 13, a playroom, a laundry, a boiler room, a generator room, the caretaker's flat, a post room and stairs that lead nowhere.
+
+**What players do here** (overseer's plan): find things scattered across the floor, repair the lift's wiring, then collect power from abandoned appliances to run the generator and leave. The last room and the fight in it are on hold.
+
+**Atmosphere** (overseer's request, first version, waiting for feedback): abandoned for a very long time. Rotten wallpaper, damp, mould, cobwebs, fallen ceilings, and dust so thick that a flashlight is needed to see a few metres.
+
+**Crouching:** five fallen ceilings block the corridors and eight holes link rooms. Only someone crouching gets through.
+
+**Hidden batteries:** they sit inside old appliances that are hidden behind or under something. Eight places can be searched and four hold a battery, different every shift. Close by, a faint crackle and a small blinking light give them away. The whole team is told about each one.
 
 Use handcrafted environments and modular room variations.
 
@@ -712,9 +713,9 @@ Players must restore the electrical system.
 
 The Woman in White begins hunting them during this extended puzzle.
 
-### Act 4 — The Archive
+### Act 4 — The papers
 
-Players uncover:
+There is no archive room any more. The papers are spread over the flats. Players uncover:
 - Original building plans.
 - Fire reports.
 - The hotel register, with missing guests and researchers.

@@ -81,6 +81,9 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/FloorThirteenService` | The lift ride from floor 12 to floor 13: waiting for the team, the count, the dark, the doors, the dead lift. Settings in `ScareConfig.LiftRide` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/FloorThirteenRideController` | The sounds, the tune and the shaking of that ride. The shaking follows the head movement setting | Tested in Studio |
 | `Client/NumberGlitch` | Turns the 12 on a lift display into a 13, strip by strip, on each device. It changes shapes, never brightness | Tested in Studio |
+| `Server/Services/HiddenApplianceService` | Batteries hidden on floor 13: picks the places each shift, moves covers, counts what is found. Settings in `HotelConfig.HiddenAppliances` | Tested in Studio, 3 simulated players |
+| `Client/Controllers/HiddenApplianceController` | Their crackle and blinking light | Tested in Studio |
+| `Client/Controllers/DustyAirController` | Fog, floating dust and the flashlight's haze above a certain height. Settings in `HotelConfig.DustyAir`. It takes the Atmosphere out of Lighting meanwhile, because fog does nothing beside one | Tested in Studio. Not tested on a phone |
 | `Server/Services/FirstJobService` | The dead camera on floor 7: sends the team to the receptionist, then the monitors, fuse box, far lamps. The screens follow `CameraLive` on `Floor7.Cameras.CameraB` | Tested in Studio, 3 simulated players |
 | `Shared/Documents` | The words on every paper. Leave an empty line between paragraphs | Tested on PC and phone shapes |
 | `Server/Services/JournalService` | The team's journal: current job, items, papers. Papers are objects of kind `Paper` with a `Paper` attribute from `Documents` | Tested in Studio, 3 simulated players |
@@ -167,6 +170,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `FirstJobTest` | 3 | The whole first job, and what the watcher sees |
 | `TowelRoomTest` | 3 | Room 1207: the prompt and count, stragglers, the burst, being caught, getting out, the slam, and a shift that ends halfway |
 | `FloorThirteenTest` | 3 | The lift ride to floor 13, someone who never comes, the dead lift, and leaving halfway |
+| `Floor13Test` | 3 | Every crouch route, standing and crouched, and every hiding place |
 | `DoorSlamTest` | 3 | Doors slamming on floor 12: when they may, when they may not, and how often |
 | `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, the Observer at the window, and the reset. Keep the player windows uncovered: when Windows stops drawing one, the "being seen" checks can fail |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
@@ -215,7 +219,12 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add a `To...` button with that `Target` to every cab. Each cab's `ControlPanel` already has a dark button for every floor from 1 to 12, so a new stop takes the place of its dark one. Only working buttons glow. `LiftService.setLocked(stop, true)` closes a stop and darkens its button. `Workspace.Lobby.Lift` is a copy for show, 1000 studs back along Z: the same panel, doors, floor display and call button. Change it too when the cabs change. The lights also take about 3 seconds after a player lands in the hotel, so `Arrival.DarkSeconds` in `HotelConfig` keeps the screen dark, and the doors open after that.
 
 - Every cab is a copy of the same model, with `Stop` (its name) and `Display` (what the floor sign shows). It needs `DoorLeft`, `DoorRight`, `Space`, `Spots`, `Bulb`, a `Panel` and a `CallButton`. The last two have a `Target`, the stop they lead to.
-- To add a floor, copy a cab, move it, and change those attributes. Players are moved between cabs while the doors are shut, so floors can be anywhere on the map. Floor 13 will use this.
+- To add a floor, copy a cab, move it, and change those attributes. Players are moved between cabs while the doors are shut, so floors can be anywhere on the map. Floor 13 uses this.
+- Floor 13 is built by three scripts in `tools/`, which are not part of the game. Run them in Edit mode in this order: `Floor13Shell` (walls, doors, floors), `Floor13Decay` (furniture, hiding places, wreckage, cobwebs), `Floor13Look` (textures). Each replaces what it made before, so change the script and not the parts.
+- On the floor 13 map x runs the other way: map x is minus the game's X. Floor height is Y 180.
+- Its textures are our own (`art/floor13`), used by four MaterialVariants in MaterialService.
+- A gap for crouching needs an invisible `Duck` part 2.95 studs above the floor. Without it, someone standing is squeezed down and through.
+- `CanQuery = false` does nothing on a part that can still be bumped into.
 - The panel offers only one other stop. It needs a way to choose once there are three.
 - `Street` is what players see through the entrance. It is scenery only, about 430 parts, closed off by buildings so its edges never show.
 - `GroundFloor.Dressing` holds wall panelling, wallpaper and carpets. `GroundFloor.Furniture` holds everything else, grouped by room.

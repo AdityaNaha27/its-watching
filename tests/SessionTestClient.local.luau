@@ -173,6 +173,18 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		ReplicatedStorage.InteractionEvent:FireServer("door") ReplicatedStorage.InteractionEvent:FireServer(workspace)
 		ReplicatedStorage.FlashlightEvent:FireServer("on") ReplicatedStorage.LookEvent:FireServer(0 / 0) ReplicatedStorage.LookEvent:FireServer(9999)
 	elseif kind == "crouch" then require(script.Parent.Controllers.MovementController).toggleCrouch()
+	elseif kind == "crawl" then
+		-- Walks one way for a while, crouched or not, then stands up again.
+		local crouched, way, seconds = ...
+		local Movement = require(script.Parent.Controllers.MovementController)
+		task.spawn(function()
+			if crouched then Movement.toggleCrouch() task.wait(0.5) end
+			local human = game:GetService("Players").LocalPlayer.Character.Humanoid
+			local begun = os.clock()
+			while os.clock() - begun < seconds do human:Move(way, false) game:GetService("RunService").PreSimulation:Wait() end
+			human:Move(Vector3.zero, false)
+			if crouched then Movement.toggleCrouch() end
+		end)
 	elseif kind == "badStance" then ReplicatedStorage.StanceEvent:FireServer("Fly") ReplicatedStorage.StanceEvent:FireServer({})
 	elseif kind == "leave" then game:GetService("StudioTestService"):LeaveTest() end
 end)

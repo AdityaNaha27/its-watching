@@ -1,0 +1,137 @@
+--!strict
+-- Old batteries hidden on floor 13. Every place in Hotel.Floor13.Hidden can be
+-- searched, but only some hold anything, and which ones changes every shift.
+-- A place may have a Cover, which moves to its Opened offset, and an Appliance.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).HiddenAppliances
+local HotelService = require(script.Parent:WaitForChild("HotelService"))
+local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+local JournalService = require(script.Parent:WaitForChild("JournalService"))
+local ScareService = require(script.Parent:WaitForChild("ScareService"))
+
+type Place = { model: Model, cover: Model?, closed: CFrame?, appliance: Model }
+
+local HiddenApplianceService = {}
+
+local places: { Place } = {}
+local found = 0
+-- Goes up at every reset, so a cover still moving knows to stop.
+local run = 0
+
+local function getPlace(object: Instance): Place?
+	for _, place in places do
+		if place.cover == object or place.appliance == object then
+			return place
+		end
+	end
+	return nil
+end
+
+local function moveCover(cover: Model, from: CFrame, to: CFrame)
+	local this = run
+	local begun = os.clock()
+	while run == this do
+		local part = math.min((os.clock() - begun) / Config.CoverSeconds, 1)
+		cover:PivotTo(from:Lerp(to, TweenService:GetValue(part, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)))
+		if part == 1 then
+			return
+		end
+		RunService.Heartbeat:Wait()
+	end
+end
+
+local function openCover(player: Player, object: Instance)
+	local place = getPlace(object)
+	local cover = place and place.cover
+	if not place or not cover or not place.closed then
+		return
+	end
+	-- Once only.
+	CollectionService:RemoveTag(cover, "Interactable")
+	for _, piece in cover:GetDescendants() do
+		if piece:IsA("BasePart") then
+			piece.CanCollide = false
+		end
+	end
+	InteractionService.playSound("DoorCreak", cover.PrimaryPart :: BasePart)
+	local this = run
+	moveCover(cover, place.closed, place.closed * (cover:GetAttribute("Opened") :: CFrame))
+	if run ~= this then
+		return
+	end
+	if place.appliance.Parent then
+		CollectionService:AddTag(place.appliance, "Interactable")
+	else
+		InteractionService.say(player, "Nothing but dust")
+	end
+end
+
+local function take(player: Player, object: Instance)
+	local place = getPlace(object)
+	if not place or not object.Parent then
+		return
+	end
+	InteractionService.playSound("FuseFit", place.appliance.PrimaryPart :: BasePart)
+	object.Parent = nil
+	found += 1
+	InteractionService.announce(`{player.DisplayName} found a battery ({found}/{math.min(Config.Count, #places)})`)
+	JournalService.addItem(`Battery from an old {object:GetAttribute("Label")}`, player.DisplayName)
+end
+
+local function reset()
+	run += 1
+	found = 0
+	local order = table.clone(places)
+	Random.new():Shuffle(order)
+	for index, place in order do
+		local isUsed = index <= Config.Count
+		CollectionService:RemoveTag(place.appliance, "Interactable")
+		place.appliance.Parent = if isUsed then place.model else nil
+		if place.cover and place.closed then
+			place.cover:PivotTo(place.closed)
+			CollectionService:AddTag(place.cover, "Interactable")
+		elseif isUsed then
+			CollectionService:AddTag(place.appliance, "Interactable")
+		end
+	end
+end
+
+-- For the automatic tests.
+function HiddenApplianceService.getPlaces(): { Place }
+	return places
+end
+
+function HiddenApplianceService.getFound(): number
+	return found
+end
+
+function HiddenApplianceService.Init()
+	for _, model in (Workspace:WaitForChild("Hotel") :: any).Floor13.Hidden:GetChildren() do
+		local cover = model:FindFirstChild("Cover")
+		table.insert(places, {
+			model = model,
+			cover = cover,
+			closed = if cover then cover:GetPivot() else nil,
+			appliance = model.Appliance,
+		})
+	end
+	InteractionService.register("Cover", openCover)
+	InteractionService.register("Appliance", take)
+	HotelService.onReset(reset)
+	-- Straight to floor 13, without the lift ride.
+	ScareService.addShortcut("GoToFloor13", "Go to floor 13", function(player)
+		if player.Character then
+			player.Character:PivotTo(CFrame.lookAt(Vector3.new(0, 183, 1016), Vector3.new(0, 183, 1040)))
+		end
+	end)
+end
+
+HiddenApplianceService.Start = reset
+
+return HiddenApplianceService
