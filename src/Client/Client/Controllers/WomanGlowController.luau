@@ -4,6 +4,10 @@
 -- she stands still, so darkness never promises that she is gone. It works for
 -- any model tagged WomanInWhite. Settings are under WomanGlow in HotelConfig.
 --
+-- Three things make it: a light that falls on the walls, her skin and dress
+-- glowing a little themselves, and a pale mist behind her that her black hair
+-- stands out against. Without the last two the light hides her.
+--
 -- On low graphics lights have no shadows and shine through walls, which would
 -- give her away from the next room. So it also checks, a few directions at a
 -- time, whether the light can reach anything this player could see, and is off
@@ -27,14 +31,28 @@ local LOOKS_AROUND = 24
 local SIGHT = 40
 -- How long one sight of the light counts, in seconds.
 local REMEMBERED = 0.6
+local MIST_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
+-- The mist and the skin are only changed when they differ by this much.
+local STEP = 0.02
+
+type Mist = {
+	emitter: ParticleEmitter,
+	opacity: number,
+}
 
 type Glow = {
 	attachment: Attachment,
 	light: PointLight,
+	mists: { Mist },
+	skins: { SurfaceAppearance },
+	-- How strongly she glows now, from 0 standing still to 1 walking, and
+	-- what was last put on the mist and the skin.
+	walking: number,
+	mistNow: number,
+	skinNow: number,
 	params: RaycastParams,
 	last: Vector3,
 	speed: number,
-	strength: number,
 	ahead: number,
 	-- When the light was last found, and how much of it shows, from 0 to 1.
 	foundAt: number,
@@ -45,6 +63,58 @@ type Glow = {
 local WomanGlowController = {}
 
 local glows: { [Model]: Glow } = {}
+
+local function createMist(root: BasePart, height: number, size: number, opacity: number): Mist
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "GlowMist"
+	attachment.Parent = root
+	attachment.WorldPosition = root.Position + Vector3.new(0, height, 0)
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Texture = MIST_TEXTURE
+	emitter.Color = ColorSequence.new(Config.MistColor)
+	emitter.LightInfluence = 0
+	emitter.LightEmission = 0.5
+	-- It moves with her, and is drawn behind her.
+	emitter.LockedToPart = true
+	emitter.ZOffset = -1.6
+	emitter.Rate = 5
+	emitter.Lifetime = NumberRange.new(2.5, 3.5)
+	emitter.Speed = NumberRange.new(0.05, 0.2)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Rotation = NumberRange.new(0, 360)
+	emitter.RotSpeed = NumberRange.new(-8, 8)
+	emitter.Size = NumberSequence.new(size, size * 1.15)
+	emitter.Transparency = NumberSequence.new(1)
+	emitter.Parent = attachment
+	return { emitter = emitter, opacity = opacity }
+end
+
+local function setMist(glow: Glow, amount: number)
+	if math.abs(amount - glow.mistNow) < STEP and (amount > 0 or glow.mistNow == 0) then
+		return
+	end
+	glow.mistNow = amount
+	for _, mist in glow.mists do
+		local clear = 1 - mist.opacity * amount
+		mist.emitter.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.35, clear),
+			NumberSequenceKeypoint.new(0.65, clear),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		mist.emitter.Enabled = amount > 0
+	end
+end
+
+local function setSkin(glow: Glow, strength: number)
+	if math.abs(strength - glow.skinNow) < STEP then
+		return
+	end
+	glow.skinNow = strength
+	for _, skin in glow.skins do
+		skin.EmissiveStrength = strength
+	end
+end
 
 local function add(instance: Instance)
 	if not instance:IsA("Model") or not instance:IsDescendantOf(Workspace) or glows[instance] then
@@ -71,13 +141,28 @@ local function add(instance: Instance)
 	table.insert(ignored, instance)
 	params.FilterDescendantsInstances = ignored
 	params.RespectCanCollide = true
+	-- The skins that may glow have been given a picture of where. Her eyes,
+	-- mouth and hair stay black. This also finds her other face.
+	local skins = {}
+	for _, item in instance:GetDescendants() do
+		if item:IsA("SurfaceAppearance") and item:HasTag("WomanSkin") then
+			table.insert(skins, item)
+		end
+	end
 	glows[instance] = {
 		attachment = attachment,
 		light = light,
+		mists = {
+			createMist(root, 6.9, 3.6, Config.MistOpacity),
+			createMist(root, 4, 5, Config.MistOpacity * 0.75),
+		},
+		skins = skins,
+		walking = 0,
+		mistNow = 0,
+		skinNow = -1,
 		params = params,
 		last = instance:GetPivot().Position,
 		speed = 0,
-		strength = 0,
 		ahead = Config.Ahead,
 		foundAt = -math.huge,
 		shown = 0,
@@ -90,6 +175,12 @@ local function remove(instance: Instance)
 	if glow then
 		glows[instance :: Model] = nil
 		glow.attachment:Destroy()
+		for _, mist in glow.mists do
+			local parent = mist.emitter.Parent
+			if parent then
+				parent:Destroy()
+			end
+		end
 	end
 end
 
@@ -142,15 +233,15 @@ local function update(woman: Model, glow: Glow, deltaTime: number, eye: Vector3)
 	local speed = if moved > Config.JumpDistance then 0 else moved / math.max(deltaTime, 1e-3)
 	glow.speed += (speed - glow.speed) * (1 - math.exp(-4 * deltaTime))
 
-	local walking = math.clamp(glow.speed / Config.FullSpeed, 0, 1)
-	local wanted = Config.Still + (Config.Moving - Config.Still) * walking
-	local seconds = if wanted > glow.strength then Config.Rise else Config.Sink
-	glow.strength += (wanted - glow.strength) * (1 - math.exp(-3 * deltaTime / seconds))
+	local wanted = math.clamp(glow.speed / Config.FullSpeed, 0, 1)
+	local seconds = if wanted > glow.walking then Config.Rise else Config.Sink
+	glow.walking += (wanted - glow.walking) * (1 - math.exp(-3 * deltaTime / seconds))
 
 	local isNear = (at.Position - eye).Magnitude < Config.SeenWithin
 	if not isNear then
 		glow.light.Enabled = false
 		glow.shown = 0
+		setMist(glow, 0)
 		return
 	end
 
@@ -166,8 +257,13 @@ local function update(woman: Model, glow: Glow, deltaTime: number, eye: Vector3)
 	end
 	local isSeen = now - glow.foundAt < REMEMBERED
 	glow.shown += ((if isSeen then 1 else 0) - glow.shown) * (1 - math.exp(-6 * deltaTime))
-	glow.light.Brightness = glow.strength * glow.shown
+	local function between(still: number, moving: number): number
+		return still + (moving - still) * glow.walking
+	end
+	glow.light.Brightness = between(Config.Still, Config.Moving) * glow.shown
 	glow.light.Enabled = glow.shown > 0.02
+	setMist(glow, if glow.shown > 0.02 then between(Config.MistStill, 1) * glow.shown else 0)
+	setSkin(glow, between(Config.SkinStill, Config.SkinMoving))
 end
 
 function WomanGlowController.Start()

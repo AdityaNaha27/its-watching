@@ -280,6 +280,8 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - Black things are marked as metal and her eyeballs' surfaces face away from the light. Without that Roblox puts a shine on them and the sockets stop looking empty.
 - Until her pictures arrive she shows as plain white. They must be loaded in advance, both faces, before anyone can meet her. Not built yet.
 - The model is tagged `WomanInWhite`. `WomanGlowController` gives any tagged model in the Workspace her faint light, on each player's own device. It grows with her speed, which it measures itself, so whatever moves her only has to move the model. Settings: `WomanGlow` in `HotelConfig`.
+- Her glow has three parts: the light in front of her, her skin and dress glowing themselves (`EmissiveStrength`, on every SurfaceAppearance tagged `WomanSkin`, using its own colour picture as the mask), and two mist emitters drawn behind her. The mist is what makes her black hair visible in the dark: a see-through skin does not take `EmissiveStrength`.
+- A new skin for her needs its `EmissiveMaskContent` set in the place and the `WomanSkin` tag.
 - On low graphics lights shine through walls (seen in Studio at quality level 1). So the light is off for a player unless it can reach something they could see. Hiding spots do not count as being in the way, and neither does anything transparent.
 - She has no behaviour yet, and nothing in the game places her.
 

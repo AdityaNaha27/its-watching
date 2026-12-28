@@ -194,8 +194,16 @@ local HotelConfig = {
 		-- How far it reaches, in studs.
 		Range = 26,
 		-- How bright it is while she walks, and once she has stood still.
-		Moving = 1.8,
-		Still = 0.35,
+		Moving = 1.3,
+		Still = 0.3,
+		-- How strongly her own skin and dress glow, so the light does not hide
+		-- her.
+		SkinMoving = 3.4,
+		SkinStill = 0.9,
+		-- The pale mist behind her. Standing still leaves this part of it.
+		MistColor = Color3.fromRGB(176, 188, 212),
+		MistOpacity = 0.16,
+		MistStill = 0.3,
 		-- She counts as walking fully at this speed, in studs per second.
 		FullSpeed = 3,
 		-- Seconds for it to rise when she sets off, and to sink when she stops.
