@@ -554,9 +554,11 @@ A square of corridors runs around an open courtyard with a dead tree. Around it 
 
 **Atmosphere** (overseer's request, first version, waiting for feedback): abandoned for a very long time. Rotten wallpaper, damp, mould, cobwebs, fallen ceilings, and dust so thick that a flashlight is needed to see a few metres.
 
-**Crouching:** five fallen ceilings block the corridors and eight holes link rooms. Only someone crouching gets through.
+**Crouching:** eight holes link rooms, five fallen ceilings lie across corridors and doorways, and one storage cage has a gate jammed halfway. Only someone crouching gets through. Flat F and the bricked-up stairs can only be reached by crawling.
 
-**Hidden batteries:** they sit inside old appliances that are hidden behind or under something. Eight places can be searched and four hold a battery, different every shift. Close by, a faint crackle and a small blinking light give them away. The whole team is told about each one.
+**The corridors as a hunting ground:** the Woman in White will hunt here. She stays out of rooms, so every corridor she can reach must be part of a loop, with no dead ends. Only two fallen ceilings lie in the corridors, both in the south west, which cuts off one corner for anyone who cannot crouch. The other three lie in doorways. How she behaves waits for the overseer.
+
+**Hidden batteries:** they sit inside old appliances that are hidden behind or under something. Sixteen places can be searched and four hold a battery, different every shift. There is one in each of four parts of the floor, so the whole floor must be searched. Close by, a faint crackle and a small blinking light give them away. The whole team is told about each one.
 
 Use handcrafted environments and modular room variations.
 

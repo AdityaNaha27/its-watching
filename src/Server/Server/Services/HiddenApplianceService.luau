@@ -15,7 +15,7 @@ local InteractionService = require(script.Parent:WaitForChild("InteractionServic
 local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
 
-type Place = { model: Model, cover: Model?, closed: CFrame?, appliance: Model }
+type Place = { model: Model, cover: Model?, closed: CFrame?, appliance: Model, zone: string }
 
 local HiddenApplianceService = {}
 
@@ -84,13 +84,36 @@ local function take(player: Player, object: Instance)
 	JournalService.addItem(`Battery from an old {object:GetAttribute("Label")}`, player.DisplayName)
 end
 
+-- Which places hold something: as evenly as possible over the parts of the
+-- floor, so that nobody can stay in one corner and find them all.
+local function choose(order: { Place }): { [Place]: boolean }
+	local chosen: { [Place]: boolean } = {}
+	local perZone: { [string]: number } = {}
+	for _ = 1, math.min(Config.Count, #order) do
+		local best: Place? = nil
+		local fewest = math.huge
+		for _, place in order do
+			local count = perZone[place.zone] or 0
+			if not chosen[place] and count < fewest then
+				best, fewest = place, count
+			end
+		end
+		if best then
+			chosen[best] = true
+			perZone[best.zone] = fewest + 1
+		end
+	end
+	return chosen
+end
+
 local function reset()
 	run += 1
 	found = 0
 	local order = table.clone(places)
 	Random.new():Shuffle(order)
-	for index, place in order do
-		local isUsed = index <= Config.Count
+	local isChosen = choose(order)
+	for _, place in order do
+		local isUsed = isChosen[place] == true
 		CollectionService:RemoveTag(place.appliance, "Interactable")
 		place.appliance.Parent = if isUsed then place.model else nil
 		if place.cover and place.closed then
@@ -119,6 +142,7 @@ function HiddenApplianceService.Init()
 			cover = cover,
 			closed = if cover then cover:GetPivot() else nil,
 			appliance = model.Appliance,
+			zone = model:GetAttribute("Zone") or "",
 		})
 	end
 	InteractionService.register("Cover", openCover)

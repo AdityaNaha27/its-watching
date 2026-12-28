@@ -262,7 +262,7 @@ do
 		part(b, "Book", V3(random:NextNumber(0.2, 0.35), 0.95, 0.7), at(-66 + random:NextNumber(-4, 6), 0.16, 1062 + random:NextNumber(-5, 5), random:NextNumber(0, 360)) * CFrame.Angles(0, 0, rad(random:NextNumber(82, 96))), rgb(random:NextInteger(36, 80), random:NextInteger(30, 48), random:NextInteger(24, 40)), M.Fabric, false)
 	end
 	-- Piano, with the lid shut on something.
-	local p = at(-57, 0, 1072.2, 0)
+	local p = at(-50.4, 0, 1072.2, 0)
 	local piano = model("Piano")
 	part(piano, "Body", V3(6.4, 4.6, 1.8), p * CFrame.new(0, 2.3, 0.3), DARK, M.Wood)
 	part(piano, "Shelf", V3(6.2, 0.4, 1.4), p * CFrame.new(0, 2.5, -1.1), DARK, M.Wood)
@@ -270,7 +270,7 @@ do
 	for _, s in { -1, 1 } do
 		part(piano, "Leg", V3(0.35, 2.4, 0.35), p * CFrame.new(s * 2.8, 1.2, -1.5), DARK, M.Wood)
 	end
-	toppled(at(-58, 0, 1067.4, 40))
+	toppled(at(-52, 0, 1067.4, 40))
 	hide("Piano", "Lift the piano lid", "alarm clock", box("Lid", { { V3(6.4, 0.2, 1.9), p * CFrame.new(0, 4.72, 0.3), WOOD, M.Wood } }), CFrame.new(0, 0.95, 0.75) * CFrame.Angles(rad(68), 0, 0), p * CFrame.new(1.4, 4.62, 0.35), "clock")
 	-- Grandfather clock.
 	local c = at(-93.4, 0, 1071.2, 315)
@@ -388,7 +388,7 @@ end
 -- Flat B ---------------------------------------------------------------------
 
 do
-	sofa(at(-146, 0, 1084, 270), 5, false)
+	sofa(at(-146, 0, 1089.4, 270), 5, false)
 	sofa(at(-134, 0, 1093.4, 0), 3.4, true)
 	tableAt(at(-139, 0, 1082, 35), 3.6, 2.4, 1.5)
 	-- The ceiling came down across the room.
@@ -413,9 +413,550 @@ do
 	hide("Wardrobe", "Move the suitcase", "toy train", box("Case", { { V3(2.4, 1.6, 0.8), w * CFrame.new(-0.2, 7.55, -1.1), rgb(70, 48, 32), M.Leather }, { V3(0.7, 0.14, 0.2), w * CFrame.new(-0.2, 8.4, -1.1), DARK, M.Leather } }), CFrame.new(-1.9, 0, 0.3) * CFrame.Angles(0, rad(74), 0), w * CFrame.new(-0.1, 6.76, -0.35), "toy train")
 end
 
--- Fallen ceilings in the corridors: only a crouching person fits under -------
+-- The other rooms ------------------------------------------------------------
 
-for _, d in { { -154, 1074, 0 }, { -108, 1100, 90 }, { 154, 1086, 0 }, { 28, 1176, 90 }, { -23, 1030, 90 } } do
+-- Every hiding place belongs to a part of the floor, and the batteries are
+-- spread over those parts.
+for _, place in hidden:GetChildren() do
+	place:SetAttribute("Zone", "SouthWest")
+end
+local function zone(id: string, name: string)
+	(hidden:FindFirstChild(id) :: Instance):SetAttribute("Zone", name)
+end
+local function pipe(parent: Instance, base: CFrame, long: number, thick: number, color: Color3, isSolid: boolean?): Part
+	-- Lies along its own X.
+	local p = part(parent, "Pipe", V3(long, thick, thick), base, color, M.CorrodedMetal, isSolid)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+local UP = CFrame.Angles(0, 0, math.pi / 2)
+local function papers(base: CFrame, high: number)
+	-- A leaning pile of old newspapers.
+	local m = model("Newspapers")
+	local y = 0
+	while y < high do
+		local thick = random:NextNumber(0.5, 0.9)
+		part(m, "Pile", V3(1.5, thick, 1.1), base * CFrame.new(random:NextNumber(-0.09, 0.09), y + thick / 2, random:NextNumber(-0.09, 0.09)) * CFrame.Angles(0, random:NextNumber(-0.14, 0.14), 0), PAPER:Lerp(DARK, random:NextNumber(0.15, 0.5)), M.Fabric)
+		y += thick
+	end
+end
+local function crate(base: CFrame, size: number)
+	local m = model("Crate")
+	part(m, "Box", V3(size, size * 0.8, size), base * CFrame.new(0, size * 0.4, 0), WOOD, M.WoodPlanks)
+	for _, y in { 0.1, size * 0.8 - 0.1 } do
+		part(m, "Slat", V3(size + 0.08, 0.2, size + 0.08), base * CFrame.new(0, y, 0), DARK, M.Wood, false)
+	end
+end
+local function shelves(base: CFrame, w: number, high: number)
+	local m = model("Shelves")
+	for _, s in { -1, 1 } do
+		part(m, "Side", V3(0.2, high, 1.4), base * CFrame.new(s * w / 2, high / 2, 0), DARK, M.Wood)
+	end
+	for y = 0.4, high, 1.7 do
+		part(m, "Shelf", V3(w, 0.15, 1.4), base * CFrame.new(0, y, 0), WOOD, M.Wood)
+		for _ = 1, math.floor(w / 1.6) do
+			if random:NextNumber() < 0.6 then
+				local tall = random:NextNumber(0.4, 1.1)
+				part(m, "Thing", V3(random:NextNumber(0.4, 1), tall, 0.8), base * CFrame.new(random:NextNumber(-w / 2 + 0.6, w / 2 - 0.6), y + 0.08 + tall / 2, 0), ENAMEL:Lerp(WOOD, random:NextNumber()), M.CorrodedMetal, false)
+			end
+		end
+	end
+end
+local function frame(base: CFrame, w: number, high: number, tilt: number)
+	local m = model("Picture")
+	local c = base * CFrame.Angles(0, 0, rad(tilt))
+	part(m, "Frame", V3(w, high, 0.14), c, DARK, M.Wood, false)
+	part(m, "Canvas", V3(w - 0.3, high - 0.3, 0.05), c * CFrame.new(0, 0, -0.07), rgb(40, 36, 30), M.Fabric, false)
+end
+local function bath(base: CFrame)
+	local m = model("Bath")
+	part(m, "Bottom", V3(2.4, 0.4, 5.2), base * CFrame.new(0, 0.6, 0), ENAMEL, M.CorrodedMetal)
+	for _, s in { -1, 1 } do
+		part(m, "Side", V3(0.25, 1.7, 5.2), base * CFrame.new(s * 1.2, 1.4, 0), ENAMEL, M.CorrodedMetal)
+		part(m, "End", V3(2.4, 1.7, 0.25), base * CFrame.new(0, 1.4, s * 2.5), ENAMEL, M.CorrodedMetal)
+	end
+	part(m, "Scum", V3(2.2, 0.05, 4.8), base * CFrame.new(0, 1.3, 0), rgb(24, 26, 18), M.Slate, false)
+end
+local function basin(base: CFrame)
+	local m = model("Basin")
+	part(m, "Bowl", V3(1.9, 0.7, 1.4), base * CFrame.new(0, 2.6, 0), ENAMEL, M.CorrodedMetal)
+	part(m, "Leg", V3(0.5, 2.3, 0.5), base * CFrame.new(0, 1.15, 0.2), ENAMEL, M.CorrodedMetal)
+	part(m, "Mirror", V3(1.7, 2.2, 0.08), base * CFrame.new(0, 5, 0.62), rgb(26, 28, 26), M.Slate, false)
+end
+local function lamp(base: CFrame, color: Color3)
+	-- A bulb on a wire that still tries.
+	part(lights, "Wire", V3(0.06, 2, 0.06), base * CFrame.new(0, H - 1, 0), DARK, M.Fabric, false)
+	local bulb = part(lights, "Bulb", V3(0.5, 0.6, 0.5), base * CFrame.new(0, H - 2.2, 0), color, M.Neon, false)
+	local light = Instance.new("PointLight")
+	light.Color, light.Brightness, light.Range, light.Shadows = color, 0.5, 14, false
+	light.Parent = bulb
+	CollectionService:AddTag(bulb, "FailingLight")
+end
+-- A box with a lid, and something in it. `raise` is how far off its bottom.
+local function chest(id: string, prompt: string, label: string, kind: string, base: CFrame, size: Vector3, raise: number, color: Color3, material: Enum.Material)
+	local w, h, d = size.X, size.Y, size.Z
+	local m = model(id)
+	part(m, "Bottom", V3(w, 0.2, d), base * CFrame.new(0, 0.1, 0), color, material)
+	part(m, "Filling", V3(w - 0.4, raise, d - 0.4), base * CFrame.new(0, raise / 2, 0), CLOTH, M.Fabric)
+	for _, s in { -1, 1 } do
+		part(m, "Side", V3(0.2, h, d), base * CFrame.new(s * (w / 2 - 0.1), h / 2, 0), color, material)
+		part(m, "Long", V3(w, h, 0.2), base * CFrame.new(0, h / 2, s * (d / 2 - 0.1)), color, material)
+	end
+	hide(id, prompt, label, box("Lid", { { V3(w + 0.1, 0.2, d + 0.1), base * CFrame.new(0, h + 0.1, 0), color, material }, { V3(0.5, 0.3, 0.12), base * CFrame.new(0, h - 0.05, -d / 2 - 0.08), BRASS, M.CorrodedMetal } }), CFrame.new(0, d / 2, d / 2) * CFrame.Angles(rad(80), 0, 0), base * CFrame.new(0, raise, 0), kind)
+end
+
+-- Flat C: someone who never threw a newspaper away.
+do
+	for _, p in { { -147.5, 1121, 5 }, { -147.4, 1116, 6.4 }, { -145.4, 1121.4, 3.4 }, { -138, 1121.4, 6 }, { -136.2, 1121.5, 4 }, { -119, 1106, 6.6 }, { -119, 1108.2, 5 }, { -121, 1106, 3.6 }, { -118, 1118, 4.4 }, { -118.2, 1120.4, 7 }, { -130, 1113, 2 }, { -146, 1106, 5 } } do
+		papers(at(p[1], 0, p[2], random:NextNumber(60, 120)), p[3])
+	end
+	sofa(at(-129, 0, 1119.6, 0), 5, false)
+	tableAt(at(-137, 0, 1112, 20), 3.4, 2.4, 1.5)
+	toppled(at(-140, 0, 1109, 130))
+	bed(at(-146, 0, 1133.6, 270), 4)
+	papers(at(-134, 0, 1136, 0), 5)
+	papers(at(-134, 0, 1134.6, 0), 3)
+	counter(at(-125, 0, 1136.4, 0), 9, true)
+	tableAt(at(-128, 0, 1127.6, 8), 2.6, 2.4, 2.7)
+	local n = at(-147.4, 0, 1118.6, 270)
+	hide("Newspapers", "Drag the pile aside", "alarm clock", box("Pile", { { V3(1.7, 1.1, 1), n * CFrame.new(0, 0.55, -1), PAPER:Lerp(DARK, 0.3), M.Fabric }, { V3(1.6, 0.8, 1), n * CFrame.new(0.08, 1.5, -1), PAPER:Lerp(DARK, 0.45), M.Fabric } }), CFrame.new(1.1, 0, -1.6) * CFrame.Angles(0, rad(38), 0), n * CFrame.new(0, 0.05, 0.1), "clock")
+	zone("Newspapers", "NorthWest")
+end
+
+-- Flat E: one chair, one plate, one bird.
+do
+	tableAt(at(-92, 0, 1113, 0), 3, 2.6, 2.7)
+	chair(at(-92, 0, 1111, 180))
+	part(furniture, "Plate", V3(0.95, 0.06, 0.95), at(-92, 2.84, 1112.6, 6), ENAMEL, M.SmoothPlastic, false)
+	sofa(at(-112.6, 0, 1113, 270), 3.4, true)
+	part(furniture, "Rug", V3(9, 0.05, 7), at(-104, 0.04, 1114, 6), rgb(48, 40, 30), M.Carpet, false)
+	for i = 1, 3 do
+		frame(at(-105.4 + i * 3, 5.6, 1122.4, 0) * CFrame.new(0, i % 2 * 0.3, 0), 1.6, 2, i * 7 - 16)
+	end
+	bed(at(-101.6, 0, 1127, 90), 3)
+	wardrobe(at(-113, 0, 1125, 180))
+	counter(at(-86, 0, 1136.4, 0), 6, true)
+	-- The cage stands under its cloth.
+	local b = at(-114, 0, 1120, 0)
+	tableAt(b, 2.2, 2.2, 2.4)
+	local cage = model("Birdcage")
+	part(cage, "Tray", V3(1.7, 0.12, 1.7), b * CFrame.new(0, 2.56, 0), BRASS, M.CorrodedMetal, false)
+	part(cage, "Roof", V3(1.7, 0.12, 1.7), b * CFrame.new(0, 4.7, 0), BRASS, M.CorrodedMetal, false)
+	for i = 0, 5 do
+		for _, s in { -1, 1 } do
+			local x = -0.8 + i * 0.32
+			local one = part(cage, "Bar", V3(0.05, 2.1, 0.05), b * CFrame.new(x, 3.62, s * 0.8), BRASS, M.CorrodedMetal, false)
+			local two = part(cage, "Bar", V3(0.05, 2.1, 0.05), b * CFrame.new(s * 0.8, 3.62, x), BRASS, M.CorrodedMetal, false)
+			one.CanQuery, two.CanQuery = false, false
+		end
+	end
+	hide("Birdcage", "Pull off the cloth", "lantern", box("Cloth", { { V3(1.95, 2.4, 1.95), b * CFrame.new(0, 3.75, 0), SHEET, M.Fabric } }), CFrame.new(-2.5, -2.7, -0.4) * CFrame.Angles(0, 0.5, rad(86)), b * CFrame.new(0, 2.62, 0), "lantern")
+	zone("Birdcage", "NorthWest")
+end
+
+-- Flat D: a painter. Every canvas has been turned to face the wall.
+do
+	for i, p in { { -147, 1141.4, 200 }, { -139, 1141, 170 }, { -122, 1153, 310 } } do
+		local e = at(p[1], 0, p[2], p[3])
+		local m = model("Easel")
+		for _, s in { -1, 1 } do
+			part(m, "Leg", V3(0.16, 6, 0.16), e * CFrame.new(s * 0.9, 2.9, 0) * CFrame.Angles(rad(-9), 0, rad(s * 8)), WOOD, M.Wood, false)
+		end
+		part(m, "Leg", V3(0.16, 5.6, 0.16), e * CFrame.new(0, 2.7, 1.1) * CFrame.Angles(rad(16), 0, 0), WOOD, M.Wood, false)
+		part(m, "Ledge", V3(2.6, 0.14, 0.5), e * CFrame.new(0, 2.3, -0.2), WOOD, M.Wood, false)
+		if i ~= 2 then
+			part(m, "Canvas", V3(2.8, 3.2, 0.14), e * CFrame.new(0, 4, -0.1) * CFrame.Angles(rad(-9), 0, 0), SHEET, M.Fabric)
+		end
+	end
+	for i = 0, 6 do
+		local big = random:NextNumber(2.2, 3.8)
+		part(furniture, "Canvas", V3(big, big * 1.1, 0.14), at(-133 + i * 1.3, big * 0.53, 1139.4 + (i % 3) * 0.3, 0) * CFrame.Angles(rad(9), 0, 0), WOOD:Lerp(SHEET, 0.5), M.Fabric)
+	end
+	for _ = 1, 16 do
+		part(furniture, "Splash", V3(random:NextNumber(0.2, 0.9), 0.03, random:NextNumber(0.2, 0.7)), at(random:NextNumber(-148, -119), 0.05, random:NextNumber(1140, 1155), random:NextNumber(0, 360)), rgb(random:NextInteger(16, 60), random:NextInteger(16, 34), 20), M.SmoothPlastic, false)
+	end
+	tableAt(at(-131, 0, 1149, 15), 4, 2.6, 2.7)
+	bed(at(-146, 0, 1166, 270), 4)
+	counter(at(-124, 0, 1170.4, 0), 8, true)
+	toppled(at(-127, 0, 1163, 60))
+end
+
+-- Flat F: only crawling gets anyone in here. Somebody lived in it.
+do
+	for i = 0, 6 do
+		part(furniture, "Tin", V3(0.4, 0.55, 0.4), at(-103 + random:NextNumber(-2, 3), 0.28, 1146 + random:NextNumber(-2, 2), i * 40), ENAMEL, M.CorrodedMetal, false)
+	end
+	crate(at(-88, 0, 1141, 12), 2.6)
+	crate(at(-91, 0, 1140.4, -6), 2)
+	crate(at(-88.2, 2.08, 1141, 30), 1.7)
+	part(furniture, "Blanket", V3(4, 0.1, 6), at(-95, 0.06, 1149, 24), CLOTH, M.Fabric, false)
+	-- Tally marks, scratched into the wall.
+	for i = 0, 33 do
+		part(furniture, "Scratch", V3(0.05, 0.75, 0.03), at(-99 + (i % 17) * 0.36, 4.6 + math.floor(i / 17) * 1.1, 1156.46, 0) * CFrame.Angles(0, 0, if i % 5 == 4 then rad(62) else random:NextNumber(-0.08, 0.08)), rgb(150, 142, 122), M.SmoothPlastic, false)
+	end
+	bath(at(-85, 0, 1166, 0))
+	basin(at(-94, 0, 1170.8, 0))
+	shelves(at(-107, 0, 1170.7, 0), 6, 6)
+	local b = at(-111, 0, 1152.2, 270)
+	local m = model("Pallet")
+	for _, s in { -1, 1 } do
+		part(m, "Side", V3(0.2, 1.1, 5.8), b * CFrame.new(s * 1.45, 0.55, 0), WOOD, M.Wood)
+		part(m, "End", V3(3, 1.1, 0.2), b * CFrame.new(0, 0.55, s * 2.9), WOOD, M.Wood)
+	end
+	hide("Mattress", "Lift the mattress", "toy train", box("Mattress", { { V3(3.1, 0.6, 6), b * CFrame.new(0, 1.42, 0), rgb(96, 88, 70), M.Fabric } }), CFrame.new(-1.9, 1.2, 0) * CFrame.Angles(0, 0, rad(-74)), b * CFrame.new(0.2, 0.05, -0.6), "toy train")
+	zone("Mattress", "NorthWest")
+end
+
+-- The children's playroom.
+do
+	part(furniture, "Rug", V3(17, 0.05, 14), at(-64, 0.04, 1134, -5), rgb(74, 40, 34), M.Carpet, false)
+	-- Small chairs in a ring, all turned inwards. One lies on its back.
+	for i = 0, 6 do
+		local a = i / 7 * math.pi * 2
+		local c = CFrame.lookAt(V3(64 + math.cos(a) * 5, Y, 1134 + math.sin(a) * 5), V3(64, Y, 1134))
+		if i == 4 then
+			c = c * CFrame.new(0, 0.5, 0.6) * CFrame.Angles(rad(84), 0, 0)
+		end
+		local m = model("SmallChair")
+		part(m, "Seat", V3(1.1, 0.14, 1.1), c * CFrame.new(0, 1, 0), rgb(84, 40, 30), M.Wood, false)
+		legs(m, c, 0.45, 0.45, 1, 0.12, DARK)
+		part(m, "Back", V3(1.1, 1.1, 0.12), c * CFrame.new(0, 1.7, 0.5), rgb(84, 40, 30), M.Wood, false)
+	end
+	for _ = 1, 26 do
+		local s = random:NextNumber(0.35, 0.6)
+		part(furniture, "Block", V3(s, s, s), at(random:NextNumber(-78, -50), s / 2, random:NextNumber(1110, 1168), random:NextNumber(0, 360)), ({ rgb(92, 40, 30), rgb(44, 58, 70), rgb(98, 80, 38), rgb(48, 66, 44) })[random:NextInteger(1, 4)], M.Wood, false)
+	end
+	-- A rocking horse.
+	local h = at(-54, 0, 1150, 60)
+	local m = model("RockingHorse")
+	for _, s in { -1, 1 } do
+		part(m, "Rocker", V3(0.16, 0.3, 4), h * CFrame.new(s * 0.6, 0.2, 0), DARK, M.Wood, false)
+		for _, z in { -1, 1 } do
+			part(m, "Leg", V3(0.2, 1.6, 0.25), h * CFrame.new(s * 0.5, 1.1, z) * CFrame.Angles(rad(z * 12), 0, 0), WOOD, M.Wood, false)
+		end
+	end
+	part(m, "Body", V3(0.9, 0.9, 2.6), h * CFrame.new(0, 2.2, 0), rgb(104, 94, 76), M.Wood)
+	part(m, "Neck", V3(0.5, 1.5, 0.7), h * CFrame.new(0, 3, -1.3) * CFrame.Angles(rad(-24), 0, 0), rgb(104, 94, 76), M.Wood, false)
+	part(m, "Head", V3(0.5, 0.6, 1.2), h * CFrame.new(0, 3.7, -1.9) * CFrame.Angles(rad(-18), 0, 0), rgb(104, 94, 76), M.Wood, false)
+	shelves(at(-64, 0, 1170.7, 0), 9, 4)
+	shelves(at(-75, 0, 1170.7, 0), 7, 4)
+	for i, x in { -78, -73, -68.6 } do
+		frame(at(x, 5, 1105, 180), 1.6, 1.3, i * 9 - 15)
+	end
+	chest("ToyChest", "Open the toy chest", "toy train", "toy train", at(-79.8, 0, 1163, 270), V3(3.4, 1.8, 2), 0.9, rgb(70, 44, 32), M.Wood)
+	zone("ToyChest", "NorthWest")
+end
+
+-- The post room: a wall of letterboxes, and parcels nobody collected.
+do
+	local w = at(-25, 0, 1059.2, 0)
+	local m = model("Letterboxes")
+	part(m, "Back", V3(24, 6, 0.5), w * CFrame.new(0, 4, 0), DARK, M.Wood)
+	for row = 0, 3 do
+		for i = 0, 11 do
+			local isOpen = random:NextNumber() < 0.18
+			part(m, "Hole", V3(1.7, 1.2, 0.06), w * CFrame.new(-11 + i * 2, 1.8 + row * 1.45, -0.27), rgb(9, 8, 7), M.SmoothPlastic, false)
+			part(m, "Flap", V3(1.7, 1.2, 0.08), w * CFrame.new(-11 + i * 2, 1.8 + row * 1.45, -0.32) * (if isOpen then CFrame.new(-0.85, 0, -0.8) * CFrame.Angles(0, rad(82), 0) else CFrame.identity), BRASS, M.CorrodedMetal, false)
+		end
+	end
+	for _ = 1, 40 do
+		part(furniture, "Letter", V3(0.7, 0.02, 0.45), at(random:NextNumber(-38, -12), 0.07, random:NextNumber(1050, 1058), random:NextNumber(0, 360)), PAPER, M.SmoothPlastic, false)
+	end
+	tableAt(at(-34, 0, 1044, 90), 8, 2.8, 2.9)
+	for i = 1, 9 do
+		crate(at(-9 - (i % 3) * 2.6, 0, 1038 + math.floor(i / 3) * 2.8, i * 13), random:NextNumber(1.4, 2.3))
+	end
+	-- The rubbish chute.
+	pipe(furniture, at(-43, 5, 1055, 0) * UP, 8, 2.4, IRON)
+	part(furniture, "Hatch", V3(0.2, 1.6, 1.6), at(-41.7, 3.4, 1055, 0), ENAMEL, M.CorrodedMetal, false)
+	lamp(at(-24, 0, 1046, 0), rgb(196, 150, 92))
+end
+
+-- The stairs, bricked up. Only a crawl under the laundry wall leads here.
+do
+	local m = model("Stairs")
+	for i = 1, 12 do
+		local high, x = i * 0.72, 33.2 - i * 1.4
+		if x > 23 then
+			part(m, "Step", V3(1.4, high, 8), at(x, high / 2, 1044), WOOD, M.WoodPlanks)
+		else
+			part(m, "Step", V3(1.4, 0.3, 8), at(x, high - 0.15, 1044), WOOD, M.WoodPlanks)
+		end
+		part(m, "Baluster", V3(0.14, 3, 0.14), at(x, high + 1.5, 1047.8), DARK, M.Wood, false)
+	end
+	part(m, "Bricks", V3(1, H, 9), at(15.4, H / 2, 1044), rgb(74, 58, 50), M.Brick)
+	part(m, "Beneath", V3(0.3, 4.6, 8), at(22.6, 2.3, 1044), DARK, M.Wood)
+	-- The cupboard below them.
+	local u = at(19.4, 0, 1048, 180)
+	part(m, "Panel", V3(2.5, 6.2, 0.2), u * CFrame.new(-2.5, 3.1, 0), DARK, M.Wood)
+	part(m, "Panel", V3(2.6, 6.2, 0.2), u * CFrame.new(2.6, 3.1, 0), DARK, M.Wood)
+	part(m, "Panel", V3(2.7, 2.2, 0.2), u * CFrame.new(0, 5.1, 0), DARK, M.Wood)
+	hide("UnderStairs", "Open the cupboard", "lantern", box("Door", { { V3(2.6, 3.9, 0.18), u * CFrame.new(0, 2, -0.05), WOOD, M.Wood }, { V3(0.2, 0.2, 0.2), u * CFrame.new(1, 2, -0.22), BRASS, M.CorrodedMetal } }), CFrame.new(-1.3, 0, -1.3) * CFrame.Angles(0, rad(95), 0), u * CFrame.new(0.3, 0.05, 1.3), "lantern")
+	zone("UnderStairs", "SouthEast")
+	crate(at(39, 0, 1037, 20), 2.4)
+	crate(at(9, 0, 1055, 8), 2.8)
+	toppled(at(36, 0, 1055, 100))
+	for i = 0, 3 do
+		part(wreck, "Slab", V3(2.6, 0.3, 1.8), at(10 + i * 2, 0.2 + i * 0.12, 1040 + i, i * 50) * CFrame.Angles(0.1, 0, 0.08), PLASTER, M.Concrete, false)
+	end
+end
+
+-- The pram store.
+do
+	for i, p in { { -40, 1144, 30 }, { -34, 1145, 350 }, { -29, 1143.6, 80 }, { -12, 1146, 200 }, { -9, 1153, 140 }, { -38, 1156, 260 }, { -22, 1152, 180 } } do
+		local b = at(p[1], 0, p[2], p[3])
+		local m = model("Pram")
+		part(m, "Body", V3(1.7, 1.1, 3), b * CFrame.new(0, 2, 0), if i % 2 == 0 then rgb(30, 34, 38) else rgb(50, 36, 30), M.Fabric)
+		part(m, "Hood", V3(1.8, 1.4, 1.2), b * CFrame.new(0, 3, 0.9) * CFrame.Angles(rad(-14), 0, 0), rgb(24, 24, 26), M.Fabric, false)
+		part(m, "Handle", V3(1.6, 0.12, 0.12), b * CFrame.new(0, 3.3, -2.2), BRASS, M.CorrodedMetal, false)
+		for _, s in { -1, 1 } do
+			part(m, "Rod", V3(0.08, 0.08, 1.6), b * CFrame.new(s * 0.75, 2.9, -1.6) * CFrame.Angles(rad(30), 0, 0), BRASS, M.CorrodedMetal, false)
+			for _, z in { -1, 1 } do
+				pipe(m, b * CFrame.new(s * 0.9, 0.75, z), 0.12, 1.5, IRON, false)
+			end
+		end
+	end
+	shelves(at(-6, 0, 1164, 90), 10, 7)
+end
+
+-- The shared bathrooms.
+do
+	for i = 0, 3 do
+		bath(at(10 + i * 7.4, 0, 1144.4, 0))
+		if i > 0 then
+			part(furniture, "Screen", V3(0.2, 6.4, 7.4), at(6.3 + i * 7.4, 3.6, 1144.4, 0), ENAMEL, M.CorrodedMetal)
+		end
+	end
+	for i = 0, 4 do
+		basin(at(43.7, 0, 1152 + i * 4, 90))
+	end
+	for i, x in { 17.4, 32.2 } do
+		-- Curtains, half off their rail.
+		part(furniture, "Curtain", V3(4.6, 5.4, 0.1), at(x, 4.2, 1148.6, 0) * CFrame.Angles(0, 0, rad(i * 6 - 4)), SHEET, M.Fabric, false)
+	end
+	pipe(furniture, at(25, 8.2, 1141, 0), 39, 0.5, IRON, false)
+	toppled(at(14, 0, 1163, 30))
+end
+
+-- The laundry, with its machines, and the drying room beyond.
+do
+	for i = 0, 5 do
+		local b = at(52 + i * 3.2, 0, 1094, 0)
+		if i ~= 3 then
+			local m = model("Washer")
+			part(m, "Body", V3(2.8, 3.3, 2.6), b * CFrame.new(0, 1.65, 0), ENAMEL, M.CorrodedMetal)
+			part(m, "Door", V3(2, 2, 0.2), b * CFrame.new(0, 1.7, -1.4), IRON, M.CorrodedMetal, false)
+			part(m, "Knob", V3(0.2, 0.6, 0.2), b * CFrame.new(0.8, 1.7, -1.56), BRASS, M.CorrodedMetal, false)
+			part(m, "Dials", V3(1.6, 0.3, 0.08), b * CFrame.new(0, 2.95, -1.33), BRASS, M.CorrodedMetal, false)
+		else
+			local m = model("Washer")
+			part(m, "Back", V3(2.8, 3.3, 0.2), b * CFrame.new(0, 1.65, 1.2), ENAMEL, M.CorrodedMetal)
+			part(m, "Top", V3(2.8, 0.6, 2.6), b * CFrame.new(0, 3, 0), ENAMEL, M.CorrodedMetal)
+			part(m, "Bottom", V3(2.8, 0.7, 2.6), b * CFrame.new(0, 0.35, 0), ENAMEL, M.CorrodedMetal)
+			for _, s in { -1, 1 } do
+				part(m, "Side", V3(0.4, 2, 2.6), b * CFrame.new(s * 1.2, 1.7, 0), ENAMEL, M.CorrodedMetal)
+			end
+			hide("Washer", "Open the washing machine", "radio", box("Door", { { V3(2, 2, 0.2), b * CFrame.new(0, 1.7, -1.4), IRON, M.CorrodedMetal }, { V3(0.2, 0.6, 0.2), b * CFrame.new(0.8, 1.7, -1.56), BRASS, M.CorrodedMetal } }), CFrame.new(-1.1, 0, -1.1) * CFrame.Angles(0, rad(98), 0), b * CFrame.new(0, 0.72, -0.5), "radio")
+			zone("Washer", "SouthEast")
+		end
+	end
+	tableAt(at(74, 0, 1056, 0), 14, 4, 2.9)
+	for i = 0, 5 do
+		part(furniture, "Folded", V3(1.6, random:NextNumber(0.3, 1.1), 1.4), at(68.6 + i * 2.1, 3.3, 1056 + random:NextNumber(-0.8, 0.8), random:NextNumber(-12, 12)), SHEET:Lerp(DARK, random:NextNumber(0, 0.4)), M.Fabric, false)
+	end
+	for i = 0, 2 do
+		-- Coppers for boiling the sheets.
+		pipe(furniture, at(96.6, 1.6, 1058 + i * 5, 0) * UP, 3.2, 3.4, BRASS)
+	end
+	for _, z in { 1068, 1080 } do
+		part(furniture, "Line", V3(40, 0.05, 0.05), at(72, 7.6, z, 0), DARK, M.Fabric, false)
+	end
+	for i, p in { { 56, 1068 }, { 63, 1068 }, { 88, 1068 }, { 59, 1080 }, { 82, 1080 } } do
+		part(furniture, "Hanging", V3(4.6, 5.6 - i % 3, 0.08), at(p[1], 4.8 + i % 3 / 2, p[2], 0) * CFrame.Angles(0, 0, rad(i % 2 * 3)), SHEET:Lerp(DARK, 0.2), M.Fabric, false)
+	end
+	lamp(at(72, 0, 1074, 0), rgb(150, 176, 150))
+	-- Rows of sheets to walk between. Nothing can be seen past them.
+	for row = 0, 4 do
+		local z = 1039 + row * 5
+		part(furniture, "Line", V3(46, 0.05, 0.05), at(125, 7.6, z, 0), DARK, M.Fabric, false)
+		for i = 0, 7 do
+			if random:NextNumber() < 0.78 and math.abs(104 + i * 6 - 125) > 3 then
+				part(furniture, "Hanging", V3(5.2, 6.4, 0.08), at(104 + i * 6, 4.4, z, 0) * CFrame.Angles(random:NextNumber(-0.04, 0.04), 0, 0), SHEET:Lerp(DARK, random:NextNumber(0, 0.35)), M.Fabric, false)
+			end
+		end
+	end
+end
+
+-- The boiler room.
+do
+	local b = at(140, 0, 1080, 90)
+	local m = model("Boiler")
+	pipe(m, b * CFrame.new(0, 4, 0), 14, 7, IRON)
+	for _, x in { -5, 0, 5 } do
+		pipe(m, b * CFrame.new(x, 4, 0), 0.5, 7.4, BRASS, false)
+	end
+	part(m, "Bed", V3(13, 0.8, 6), b * CFrame.new(0, 0.4, 0), rgb(58, 50, 44), M.Brick)
+	part(m, "Mouth", V3(2.6, 2, 0.4), b * CFrame.new(0, 2.6, -3.4), rgb(20, 18, 16), M.CorrodedMetal, false)
+	pipe(m, b * CFrame.new(-4, 7.9, 0) * UP, 2.4, 1.6, IRON, false)
+	for i, x in { 104, 108, 112 } do
+		pipe(furniture, at(x, 8 - i * 0.6, 1080, 90), 29, 0.5, IRON, false)
+	end
+	pipe(furniture, at(118, 7.4, 1094.6, 0), 34, 0.8, IRON, false)
+	for _ = 1, 22 do
+		part(furniture, "Coal", V3(random:NextNumber(0.3, 0.9), random:NextNumber(0.3, 0.7), random:NextNumber(0.3, 0.9)), at(random:NextNumber(128, 134), 0.3, random:NextNumber(1068, 1075), random:NextNumber(0, 360)), rgb(16, 15, 15), M.Slate, false)
+	end
+	crate(at(104, 0, 1068, 14), 2.4)
+end
+
+-- The generator room. The generator is only a dead machine for now.
+do
+	local g = at(64, 0, 1138, 0)
+	local m = model("Generator")
+	part(m, "Bed", V3(16, 0.7, 8), g * CFrame.new(0, 0.35, 0), PLASTER, M.Concrete)
+	part(m, "Engine", V3(7, 4.2, 4.6), g * CFrame.new(-3.6, 2.8, 0), rgb(40, 50, 44), M.CorrodedMetal)
+	for i = 0, 3 do
+		pipe(m, g * CFrame.new(-6 + i * 1.6, 5.6, 0) * UP, 1.6, 1.1, IRON, false)
+	end
+	pipe(m, g * CFrame.new(3.4, 3.2, 0), 6, 4.6, rgb(52, 42, 34))
+	pipe(m, g * CFrame.new(0.2, 3.2, 0), 0.8, 5.6, IRON)
+	pipe(m, g * CFrame.new(-6.4, 7.6, 0) * UP, 3, 0.8, IRON, false)
+	-- Switchboards along the wall.
+	for i = 0, 3 do
+		local s = at(82.8, 0, 1126 + i * 4.2, 90)
+		part(m, "Cabinet", V3(3.8, 6.4, 1.2), s * CFrame.new(0, 3.2, 0), rgb(44, 48, 44), M.CorrodedMetal)
+		for k = 0, 2 do
+			pipe(m, s * CFrame.new(-1.1 + k * 1.1, 4.8, -0.62) * CFrame.Angles(0, math.pi / 2, 0), 0.08, 0.8, PAPER, false)
+		end
+		part(m, "Lever", V3(0.2, 1.1, 0.3), s * CFrame.new(0, 2.6, -0.8), rgb(80, 30, 24), M.CorrodedMetal, false)
+	end
+	for i = 0, 3 do
+		pipe(furniture, at(48.4, 1.4, 1140 + i * 3, 0) * UP, 2.8, 2, rgb(56, 38, 30))
+	end
+end
+
+-- The caretaker's flat, behind the generator room.
+do
+	local d = at(94, 0, 1134.6, 0)
+	tableAt(d, 6, 2.8, 2.8)
+	chair(at(94, 0, 1132, 180))
+	-- A key for every door on the floor. Most hooks are empty.
+	local k = at(104, 5, 1137.3, 0)
+	part(furniture, "KeyBoard", V3(7, 3, 0.2), k, DARK, M.Wood, false)
+	for i = 0, 20 do
+		if random:NextNumber() < 0.3 then
+			part(furniture, "Key", V3(0.12, 0.6, 0.06), k * CFrame.new(-3 + (i % 7), 1 - math.floor(i / 7) * 0.95, -0.14), BRASS, M.CorrodedMetal, false)
+		end
+	end
+	shelves(at(92, 0, 1105.3, 180), 8, 7)
+	sofa(at(117.6, 0, 1121, 90), 4, false)
+	bed(at(145.6, 0, 1134, 90), 3)
+	wardrobe(at(134, 0, 1136.4, 0))
+	counter(at(134, 0, 1121.4, 0), 8, true)
+	bath(at(147, 0, 1118.6, 0))
+	crate(at(87, 0, 1126, 0), 2.6)
+end
+
+-- Storage cages, one for every flat.
+do
+	local function mesh(base: CFrame, w: number)
+		local wall = part(furniture, "Mesh", V3(w, H, 0.3), base * CFrame.new(0, H / 2, 0), IRON, M.CorrodedMetal)
+		wall.Transparency = 1
+		wall.CastShadow = false
+		for i = 0, math.floor(w / 0.8) do
+			part(furniture, "Wire", V3(0.07, H, 0.07), base * CFrame.new(-w / 2 + i * 0.8, H / 2, 0), IRON, M.CorrodedMetal, false).CastShadow = false
+		end
+		for _, y in { 0.2, 3, 6, 8.8 } do
+			part(furniture, "Rail", V3(w, 0.14, 0.14), base * CFrame.new(0, y, 0), IRON, M.CorrodedMetal, false)
+		end
+	end
+	for i = 0, 4 do
+		local x = 90 + i * 11
+		mesh(at(x + 5.5, 0, 1166, 90), 11.4)
+		if i ~= 2 then
+			mesh(at(x, 0, 1160.4, 0), 11)
+			crate(at(x - 2, 0, 1168, i * 20), 2.8)
+			crate(at(x + 2.4, 0, 1169, i * 31), 2.2)
+			crate(at(x - 1.8, 2.24, 1168, i * 47), 1.8)
+			if i % 2 == 1 then
+				chair(at(x + 1.4, 0, 1164, i * 50))
+			end
+		else
+			-- This gate is jammed halfway up.
+			mesh(at(x - 3.7, 0, 1160.4, 0), 3.6)
+			mesh(at(x + 3.7, 0, 1160.4, 0), 3.6)
+			local gate = part(furniture, "Gate", V3(3.8, H - 3.6, 0.4), at(x, 3.6 + (H - 3.6) / 2, 1160.4, 0), IRON, M.CorrodedMetal)
+			gate.Color = rgb(44, 40, 36)
+			local duck = part(furniture, "Duck", V3(3.8, 0.65, 0.8), at(x, 3.275, 1160.4, 0), DARK, M.Wood)
+			duck.Transparency = 1
+			crate(at(x + 3.4, 0, 1169.4, 10), 2.4)
+			chest("Trunk", "Open the trunk", "radio", "radio", at(x - 1.6, 0, 1169.8, 0), V3(3.4, 1.7, 2), 0.7, rgb(58, 46, 34), M.Leather)
+			zone("Trunk", "East")
+		end
+	end
+	mesh(at(87.2, 0, 1160.4, 0), 5.4)
+	for i = 0, 4 do
+		crate(at(100 + i * 9, 0, 1141 + i % 2 * 1.4, i * 17), random:NextNumber(1.8, 3))
+	end
+	shelves(at(122, 0, 1139.4, 180), 10, 7)
+	lamp(at(134, 0, 1151, 0), rgb(196, 150, 92))
+end
+
+-- Flat G: music.
+do
+	local p = at(52.2, 0, 1194, 270)
+	local piano = model("GrandPiano")
+	part(piano, "Body", V3(6, 1.3, 7), at(60, 3.2, 1198, 25), DARK, M.Wood)
+	for _, s in { -1, 1 } do
+		part(piano, "Leg", V3(0.5, 2.6, 0.5), at(60, 1.3, 1198, 25) * CFrame.new(s * 2.4, 0, -2.6), DARK, M.Wood)
+	end
+	part(piano, "Leg", V3(0.5, 2.6, 0.5), at(60, 1.3, 1198, 25) * CFrame.new(0, 0, 2.8), DARK, M.Wood)
+	part(piano, "Keys", V3(5.2, 0.12, 1), at(60, 3.1, 1198, 25) * CFrame.new(0, 0, -3.9), PAPER, M.SmoothPlastic, false)
+	part(piano, "Lid", V3(6, 0.15, 7), at(60, 3.2, 1198, 25) * CFrame.new(1.6, 2.9, 0) * CFrame.Angles(0, 0, rad(-46)), DARK, M.Wood, false)
+	shelves(p, 8, 7)
+	sofa(at(73, 0, 1203.6, 0), 5, true)
+	for _ = 1, 22 do
+		part(furniture, "Music", V3(0.8, 0.02, 1.1), at(random:NextNumber(54, 76), 0.07, random:NextNumber(1188, 1204), random:NextNumber(0, 360)), PAPER, M.SmoothPlastic, false)
+	end
+	counter(at(90, 0, 1181.8, 180), 9, true)
+	tableAt(at(90, 0, 1197, 10), 3.6, 3, 2.7)
+	chair(at(90, 0, 1194.6, 190))
+	bed(at(57, 0, 1226, 270), 4)
+	wardrobe(at(70, 0, 1230.4, 0))
+	bed(at(82, 0, 1226, 270), 3)
+	toppled(at(92, 0, 1212, 70))
+end
+
+-- Flat H: packed to leave, all of it still by the door.
+do
+	for i, p in { { 106, 1184 }, { 108.6, 1183.4 }, { 111, 1184.2 }, { 107.4, 1186.6 }, { 114, 1183.6 } } do
+		part(furniture, "Case", V3(2.6, random:NextNumber(1.5, 2.1), 0.9), at(p[1], 1, p[2], i * 19), ({ rgb(70, 48, 32), rgb(46, 36, 30), rgb(58, 50, 38) })[i % 3 + 1], M.Leather)
+	end
+	sofa(at(120.6, 0, 1203.6, 0), 6, true)
+	sofa(at(104, 0, 1199.6, 300), 3.4, true)
+	for i, p in { { 121, 1195 }, { 125, 1190 } } do
+		local b = at(p[1], 0, p[2], i * 40)
+		sheeted("SheetedChair", b, 2, 3.2, 2)
+	end
+	for i = 0, 3 do
+		-- Pale squares where pictures used to hang.
+		part(furniture, "Ghost", V3(1.7, 2.2, 0.03), at(104 + i * 6.4, 5.4, 1205.48, 0), rgb(112, 104, 78), M.Fabric, false)
+	end
+	counter(at(145, 0, 1204.4, 0), 6.6, true)
+	tableAt(at(140, 0, 1191, 0), 4.4, 3, 2.7)
+	toppled(at(137, 0, 1187, 140))
+	bed(at(119.4, 0, 1227, 90), 4)
+	bed(at(146, 0, 1227, 90), 3)
+	wardrobe(at(130, 0, 1230.4, 0))
+	chest("PackedCase", "Open the suitcase", "alarm clock", "clock", at(133, 0, 1210.6, 200), V3(3.2, 1.1, 1.8), 0.24, rgb(70, 48, 32), M.Leather)
+	zone("PackedCase", "East")
+end
+
+-- Fallen ceilings: only a crouching person fits under -------------------------
+--
+-- Two lie in the corridors, both in the south west. The others lie in doorways,
+-- so that whatever hunts in the corridors can always walk round in a loop.
+
+for _, d in { { -154, 1074, 0 }, { -23, 1030, 90 }, { -64, 1104, 0 }, { 125, 1065, 0 }, { -116, 1146, 90 } } do
 	local base = at(d[1], 0, d[2], d[3])
 	local block = part(wreck, "Blocker", V3(7, H - 3.6, 1.6), base * CFrame.new(0, 3.6 + (H - 3.6) / 2, 0), rgb(30, 26, 22), M.Concrete)
 	block.Transparency = 1

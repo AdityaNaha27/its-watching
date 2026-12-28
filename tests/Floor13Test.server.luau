@@ -58,7 +58,7 @@ local ok, err = pcall(function()
 		task.wait(seconds + 1.2)
 		return where(p)
 	end
-	for _, d in { { "corridor, south west", -12, 1030, -1, 0, -29 }, { "corridor, west", -154, 1064, 0, 1, 1081 }, { "corridor, middle", -99, 1100, -1, 0, -118 }, { "corridor, east", 154, 1076, 0, 1, 1093 }, { "corridor, north", 38, 1176, -1, 0, 21 }, { "kitchen into flat B", -90, 1088, -1, 0, -100 }, { "flat C into flat E", -121, 1130, 1, 0, -111 }, { "flat F into the playroom", -88, 1150, 1, 0, -76 }, { "laundry under the stairs", 51, 1050, -1, 0, 39 }, { "laundry into the boiler room", 95, 1090, 1, 0, 105 }, { "generator room into the caretaker's", 79, 1118, 1, 0, 89 }, { "flat G into flat H", 95, 1217, 1, 0, 105 }, { "flat E into flat F", -106, 1133, 0, 1, 1143 } } do
+	for _, d in { { "corridor, south west", -12, 1030, -1, 0, -29 }, { "corridor, west", -154, 1064, 0, 1, 1081 }, { "into the playroom from the corridor", -64, 1099.6, 0, 1, 1109 }, { "drying room into the boiler room", 125, 1059, 0, 1, 1071 }, { "flat D into flat F", -122, 1146, 1, 0, -110 }, { "kitchen into flat B", -90, 1088, -1, 0, -100 }, { "flat C into flat E", -121, 1130, 1, 0, -111 }, { "flat F into the playroom", -88, 1150, 1, 0, -76 }, { "laundry under the stairs", 51, 1050, -1, 0, 39 }, { "laundry into the boiler room", 95, 1090, 1, 0, 105 }, { "generator room into the caretaker's", 79, 1118, 1, 0, 89 }, { "flat G into flat H", 95, 1217, 1, 0, 105 }, { "flat E into flat F", -106, 1133, 0, 1, 1143 }, { "into the jammed cage", 112, 1155.6, 0, 1, 1164 } } do
 		local axis = if d[4] ~= 0 then function(v) return -v.X * d[4] end else function(v) return v.Z * d[5] end
 		local goal = d[6] * (if d[4] ~= 0 then d[4] else d[5])
 		at(a, d[2], d[3])
@@ -70,7 +70,12 @@ local ok, err = pcall(function()
 
 	local places = Hidden.getPlaces()
 	local function used() local n = 0 for _, place in places do if place.appliance.Parent then n += 1 end end return n end
-	check("eight places to search", #places == 8, #places)
+	check("sixteen places to search", #places == 16, #places)
+	local zones = {}
+	for _, place in places do if place.appliance.Parent then zones[place.zone] = (zones[place.zone] or 0) + 1 end end
+	local most, kinds = 0, 0
+	for _, n in zones do most, kinds = math.max(most, n), kinds + 1 end
+	check("spread over four parts of the floor", kinds == 4 and most == Numbers.Count / 4, most)
 	check("only some hold a battery", used() == Numbers.Count, used())
 	local first = {}
 	for _, place in places do first[place.model.Name] = place.appliance.Parent ~= nil end
