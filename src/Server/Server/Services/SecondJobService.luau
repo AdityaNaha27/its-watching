@@ -69,6 +69,8 @@ local function updateJob()
 		job = "The bath in room 1204 is draining. The key to room 1207 is at the bottom."
 	elseif isPlugOut and isValveOpen then
 		job = "The drain valve is open. Go back to the bath in room 1204."
+	elseif isValveOpen then
+		job = "The drain valve is open. Pull the plug in the bath in room 1204."
 	elseif isPlugOut then
 		job = "The key to room 1207 is in the bath in room 1204, but the water will not drain. Find the valve. It must be somewhere on this floor."
 	elseif isKeySeen then
@@ -188,16 +190,19 @@ local function useBath(player: Player)
 		bath:SetAttribute("Prompt", "Pull the plug")
 		InteractionService.playSound("WaterReach", tub)
 		InteractionService.say(player, "Too deep, and something moved. It needs draining")
-		InteractionService.announce(`{player.DisplayName} can see the key, at the bottom of a bath in room 1204`)
+		InteractionService.announce(`{player.DisplayName} can see the key at the bottom of a bath in room 1204. Find a way to empty it`)
 	elseif not isPlugOut then
 		isPlugOut = true
 		bath:SetAttribute("Prompt", "Look at the drain")
 		getPart(bath, "ChainIn").Transparency = 1
 		getPart(bath, "PlugOut").Transparency = 0
 		InteractionService.playSound("PlugPull", tub)
-		InteractionService.say(player, "The plug is out, but the water isn't moving. The drain valve must be shut")
-		InteractionService.announce("The bath in room 1204 won't drain. Find the valve that opens it")
-	else
+		-- With the valve already open, the water goes by itself.
+		if not isValveOpen then
+			InteractionService.say(player, "The plug is out, but the water isn't moving. The drain valve must be shut")
+			InteractionService.announce("The bath in room 1204 won't drain. Find the valve that opens it")
+		end
+	elseif not isValveOpen then
 		InteractionService.say(player, "The water isn't moving. The drain valve must be shut")
 	end
 	updateJob()
@@ -217,6 +222,11 @@ end
 local function useValve(player: Player)
 	if isValveOpen then
 		InteractionService.say(player, "It won't turn any further")
+		return
+	end
+	-- Nobody knows yet what it is for.
+	if not isKeySeen then
+		InteractionService.say(player, "Oops, better not touch that")
 		return
 	end
 	local this = run
@@ -240,22 +250,18 @@ local function useValve(player: Player)
 	setUsable(valve, true)
 	-- In the walls, so it is heard wherever anyone is.
 	InteractionService.playEverywhere("PipeGroan")
-	local isExpected = isPlugOut
-	if isExpected then
-		InteractionService.announce(`{player.DisplayName} opened the drain valve. Go back to the bath in room 1204`)
-		updateJob()
-	else
-		-- Found before anyone knew what it was for.
-		InteractionService.say(player, "It turns. Water moves somewhere in the walls")
-	end
-	-- The water waits for a witness, or somebody alone would miss it.
-	while run == this and not isSomebodyAtBath() do
+	InteractionService.announce(
+		if isPlugOut
+			then `{player.DisplayName} opened the drain valve. Go back to the bath in room 1204`
+			else `{player.DisplayName} opened the drain valve. Now pull the plug in the bath in room 1204`
+	)
+	updateJob()
+	-- The water waits for the plug, and for a witness, or somebody alone would
+	-- miss it.
+	while run == this and not (isPlugOut and isSomebodyAtBath()) do
 		task.wait(0.3)
 	end
 	if run == this then
-		if not isExpected then
-			InteractionService.announce("The bath in room 1204 is draining")
-		end
 		drain()
 	end
 end

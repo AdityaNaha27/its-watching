@@ -178,8 +178,9 @@ local function crate(base: CFrame)
 			board(m, tall - 0.04, d - 0.04, 0.12, base * CFrame.new(s * (w / 2 - 0.06), y, 0) * CFrame.Angles(0, math.pi / 2, 0) * FLAT, 0.5)
 		end
 		for _, z in { -1, 1 } do
-			-- Corner posts stand taller, and hold the lid up.
-			part(m, "Post", V3(0.3, top, 0.3), base * CFrame.new(s * (w / 2 - 0.1), top / 2, z * (d / 2 - 0.1)), DARKBROWN, M.Wood)
+			-- Thin iron pins hold the lid up, so that they hide next to nothing.
+			part(m, "Post", V3(0.3, rim, 0.3), base * CFrame.new(s * (w / 2 - 0.1), rim / 2, z * (d / 2 - 0.1)), DARKBROWN, M.Wood)
+			strap(m, V3(0.05, gap + 0.06, 0.05), base * CFrame.new(s * (w / 2 - 0.06), rim + gap / 2, z * (d / 2 - 0.06)))
 			strap(m, V3(0.36, 0.35, 0.36), base * CFrame.new(s * (w / 2 - 0.1), 0.3, z * (d / 2 - 0.1)))
 		end
 		for _, x in { -1, 1 } do
