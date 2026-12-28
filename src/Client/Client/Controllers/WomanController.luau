@@ -20,7 +20,7 @@ local FLAT = Vector3.new(1, 0, 1)
 local DRAWN_WITHIN = 75
 -- Moving further than this at once is being placed.
 local JUMP = 12
-local HUMS = { Walk = true, Rock = true, Stand = true }
+local HUMS = { Walk = true, Rock = true, Stand = true, Door = true }
 -- Where to look for something low over her head: studs ahead of her.
 local OVERHEAD = { 2.6, 1.3, 0, -0.9 }
 

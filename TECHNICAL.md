@@ -81,6 +81,8 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/FloorThirteenService` | The lift ride from floor 12 to floor 13: waiting for the team, the count, the dark, the doors, the dead lift. Settings in `ScareConfig.LiftRide` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/FloorThirteenRideController` | The sounds, the tune and the shaking of that ride. The shaking follows the head movement setting | Tested in Studio |
 | `Client/NumberGlitch` | Turns the 12 on a lift display into a 13, strip by strip, on each device. It changes shapes, never brightness | Tested in Studio |
+| `Server/Services/WomanService` | The Woman in White on floor 13: wandering, hearing, searching rooms, opening doors. Settings in `ScareConfig.Woman` | Tested in Studio, 3 simulated players |
+| `Server/WalkMap` | Where a tall walker fits on a floor, and the way from one place to another | Tested in Studio |
 | `Server/Services/HiddenApplianceService` | Batteries hidden on floor 13: picks the places each shift, moves covers, counts what is found. Settings in `HotelConfig.HiddenAppliances` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/HiddenApplianceController` | Their crackle and blinking light | Tested in Studio |
 | `Client/Controllers/DustyAirController` | Fog, floating dust and the flashlight's haze above a certain height. Settings in `HotelConfig.DustyAir`. It takes the Atmosphere out of Lighting meanwhile, because fog does nothing beside one | Tested in Studio. Not tested on a phone |
@@ -173,6 +175,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `TowelRoomTest` | 3 | Room 1207: the prompt and count, stragglers, the burst, being caught, getting out, the slam, and a shift that ends halfway |
 | `FloorThirteenTest` | 3 | The lift ride to floor 13, someone who never comes, the dead lift, and leaving halfway |
 | `Floor13Test` | 3 | Every crouch route, standing and crouched, and every hiding place |
+| `WomanTest` | 3 | The Woman in White's map, coming and going, hearing, shut doors, ducking, and where she cannot follow |
 | `HidingTest` | 3 | Every hiding spot, one player each, two at once, dying and leaving while inside, the reset |
 | `DoorSlamTest` | 3 | Doors slamming on floor 12: when they may, when they may not, and how often |
 | `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, the Observer at the window, and the reset. Keep the player windows uncovered: when Windows stops drawing one, the "being seen" checks can fail |
@@ -270,20 +273,28 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 ## The Woman in White model
 
 - In the place, not in Git: `ReplicatedStorage.Assets.WomanInWhite`. The importable file, its pictures and everything that made it are in `art/woman-in-white`. Uploading needs the file in `art/floor13`, the folder Studio may read.
-- Uploaded model asset 114479045294634. Scream head picture 119414112783599, its shine picture 72100997359136. Assets 124650892435306, 127626277378132, 108045779676636, 137462108812851 and 94458175979372 are earlier tries and unused.
-- 28,838 triangles in five skinned parts (head, arms, legs, dress, hair) sharing 134 joints. 26 of them are `Face` joints that carry her face from rest to the scream. Not measured on a real phone.
+- Uploaded model asset 76383755524480. Scream head picture 119414112783599, its shine picture 72100997359136. Assets 114479045294634, 124650892435306, 127626277378132, 108045779676636, 137462108812851 and 94458175979372 are earlier tries and unused.
+- 29,298 triangles in five skinned parts (head, arms, legs, dress, hair) sharing 134 joints. 26 of them are `Face` joints that carry her face from rest to the scream. Not measured on a real phone.
 - `Shared/WomanPoses` holds `stand`, `cradle` and `scream`. Each joint's `CFrame` is how it was built times the turn (and shift) in the pose, so keep the built `CFrame` before posing.
 - For the scream, swap the head's `Resting` SurfaceAppearance for the model's `Scream` one.
 - The importer turned her round. `RootPart.PivotOffset` corrects it, so place her with `PivotTo`, never by setting `RootPart.CFrame`. The pivot is on the floor and she faces -Z.
 - Her skin and dress are darkened with `SurfaceAppearance.Color`, or a torch bleaches her white.
 - Floor 13 is grey so that she is the palest thing on it (overseer's choice). `DustyAirController` also makes that floor colder through a `ColdFloor` colour correction, set by the `Cold` values under `DustyAir`. The earlier green and brown texture ids are noted in `tools/Floor13Look.luau`.
 - Black things are marked as metal and her eyeballs' surfaces face away from the light. Without that Roblox puts a shine on them and the sockets stop looking empty.
-- Until her pictures arrive she shows as plain white. They must be loaded in advance, both faces, before anyone can meet her. Not built yet.
+- Until her pictures arrive she shows as plain white. `Woman.preload` fetches both faces ahead of time, by drawing them in a 2 pixel frame once a player is in the hotel.
 - The model is tagged `WomanInWhite`. `WomanGlowController` gives any tagged model in the Workspace her faint light, on each player's own device. It grows with her speed, which it measures itself, so whatever moves her only has to move the model. Settings: `WomanGlow` in `HotelConfig`.
 - Her glow has three parts: the light in front of her, her skin and dress glowing themselves (`EmissiveStrength`, on every SurfaceAppearance tagged `WomanSkin`, using its own colour picture as the mask), and two mist emitters drawn behind her. The mist is what makes her black hair visible in the dark: a see-through skin does not take `EmissiveStrength`.
 - A new skin for her needs its `EmissiveMaskContent` set in the place and the `WomanSkin` tag.
 - On low graphics lights shine through walls (seen in Studio at quality level 1). So the light is off for a player unless it can reach something they could see. Hiding spots do not count as being in the way, and neither does anything transparent.
-- She has no behaviour yet, and nothing in the game places her.
+- `Client/Woman` bends her joints: walk, stand, look about, duck, rock. Her legs reach up to mid thigh under the dress, so that no cut end shows when she steps.
+- Her humming is original: `art/woman-in-white/hum.py` makes it from nothing. Asset 134640521601490.
+
+### How she gets about
+
+- `WomanService` decides where she is and what she does, and tells everyone through the `At` and `Mode` attributes of `WomanEvent`. `WomanController` draws her from those.
+- She does not use Roblox's pathfinding, which could not enter the tiled rooms. `Server/WalkMap` measures floor 13 one square stud at a time, once, when someone first arrives (under a second). Moving walls or furniture needs nothing else. Gaps to crawl through and rooms behind fallen ceilings are left out by themselves, and so is everything before Z 1024, which keeps her away from the lift.
+- Anything that should draw her calls `WomanService.makeNoise(place, studs)`. Running, walking close by and using doors already do.
+- Settings are under `Woman` in `ScareConfig`. In the test menu: "Woman in White: she comes to where you are".
 
 ## Floor 12
 

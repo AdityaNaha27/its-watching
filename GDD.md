@@ -212,6 +212,16 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 - A faint cold glow falls on the walls and floor around her, so a dark corner turns pale before she comes round it. She glows a little herself, with a pale mist behind her that her black hair stands out against. It sinks to almost nothing when she stands still.
 - Only when she catches someone: the same face in rage, with a tall black open mouth and her hair lifting away.
 
+### How she hunts (approved by the overseer, 28 December 2026)
+
+- Searching she walks at 9.5, a little faster than a player walks (8.5). Chasing she is as fast as a player who runs (15), and players tire after 6 seconds, so they must hide, crawl or lose her.
+- She hums while she wanders and stops humming to listen. She rocks her empty arms. A door swings slowly open before she comes through.
+- When she sees someone she stands still for about a second while her arms open, and then she runs.
+- Caught: her screaming face for about a second, then black. The player loses one of 3 lives and wakes at the lift. She cannot come near the lift or the first corridor.
+- Nobody left: the host picks trying floor 13 again (3 new lives, batteries back) or the lobby. Players who fully died escape if the team escapes.
+- One battery is carried at a time. Dying or leaving puts it back where it was found. Each battery in the generator makes it louder, brings back some lights, and makes her a little faster and more alert. Four power the lift.
+- Someone out of lives can buy 3 more for 10 Robux, at most twice in one try. They wake at the lift and everything done so far counts.
+
 ### Backstory
 
 She was a woman who died alongside her infant during the original fire on Floor 13, approximately 213 years ago.

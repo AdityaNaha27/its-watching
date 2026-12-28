@@ -616,9 +616,9 @@ local ScareConfig = {
 
 		-- Her humming is an original recording, made for this game. In studs.
 		HumId = 134640521601490,
-		HumVolume = 0.9,
-		HumNear = 9,
-		HumFar = 62,
+		HumVolume = 2.6,
+		HumNear = 14,
+		HumFar = 70,
 		HumFadeSeconds = 0.7,
 		-- Bare feet, from Pro Sound Effects.
 		StepId = 9114523629,
