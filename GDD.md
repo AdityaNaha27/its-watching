@@ -201,11 +201,15 @@ The Woman in White is the primary physical hunting threat.
 
 ### Appearance
 
-- Very tall and slender.
-- Long black hair covering her face.
-- A long white dress.
-- Unnatural posture and movement.
-- An unsettling, ghostlike presence.
+Final design, approved by the overseer from his own drawing on 28 December 2026:
+
+- About 8 studs tall, extremely frail and thin, with pale mottled skin.
+- Hollow black eye sockets with a stern flat top edge. No eyebrows.
+- A long, thin, slightly open black mouth whose corners vanish under her hair, and a sharp jaw.
+- Straight black hair with a centre parting, falling past her waist.
+- An old off-white dress with ripped elbow-length sleeves and a ripped, burnt hem. Barefoot.
+- Her arms are empty. She rocks a baby that is not there.
+- Only when she catches someone: the same face in rage, with a tall black open mouth and her hair lifting away.
 
 ### Backstory
 

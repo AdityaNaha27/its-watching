@@ -267,6 +267,19 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - Skins are only fetched when drawn, so `Observer.preload` draws both copies once in a 2 pixel frame.
 - On a security screen he only shows in front of something lit. In the dark end of a corridor he disappears.
 
+## The Woman in White model
+
+- In the place, not in Git: `ReplicatedStorage.Assets.WomanInWhite`. The importable file, its pictures and everything that made it are in `art/woman-in-white`. Uploading needs the file in `art/floor13`, the folder Studio may read.
+- Uploaded model asset 114479045294634. Scream head picture 119414112783599, its shine picture 72100997359136. Assets 124650892435306, 127626277378132, 108045779676636, 137462108812851 and 94458175979372 are earlier tries and unused.
+- 28,838 triangles in five skinned parts (head, arms, legs, dress, hair) sharing 134 joints. 26 of them are `Face` joints that carry her face from rest to the scream. Not measured on a real phone.
+- `Shared/WomanPoses` holds `stand`, `cradle` and `scream`. Each joint's `CFrame` is how it was built times the turn (and shift) in the pose, so keep the built `CFrame` before posing.
+- For the scream, swap the head's `Resting` SurfaceAppearance for the model's `Scream` one.
+- The importer turned her round. `RootPart.PivotOffset` corrects it, so place her with `PivotTo`, never by setting `RootPart.CFrame`. The pivot is on the floor and she faces -Z.
+- Her skin and dress are darkened with `SurfaceAppearance.Color`, or a torch bleaches her white.
+- Black things are marked as metal and her eyeballs' surfaces face away from the light. Without that Roblox puts a shine on them and the sockets stop looking empty.
+- Until her pictures arrive she shows as plain white. They must be loaded in advance, both faces, before anyone can meet her. Not built yet.
+- She has no behaviour yet, and nothing in the game places her.
+
 ## Floor 12
 
 - In the place, not in Git: `Hotel.Floor12` and its lift cab `Hotel.LiftFloor12`, 60 studs above floor 7. Built from copies of floor 7's doors, lamps and room 704, so change both if the look changes.
