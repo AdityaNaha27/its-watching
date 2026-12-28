@@ -1,8 +1,9 @@
 --!strict
 -- Wardrobes and crates that a player can hide inside. One fits in each. Whoever
 -- hides cannot be hurt: anything that hunts must ask isHidden first.
--- A spot has the "HidingSpot" tag, a Door, and three places as attributes:
--- Inside and Outside for the body, and Eye for looking out.
+-- A spot has the "HidingSpot" tag and a Door, which may be a lid. Swing is how
+-- far that turns to open, in degrees. Inside and Outside are places for the
+-- body, Over is one to climb across on the way, and Eye is for looking out.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -63,7 +64,21 @@ end
 
 local function swing(spot: Spot, from: number, to: number): boolean
 	return move(spot, Config.DoorSeconds, function(part)
-		spot.door:PivotTo(spot.closed * CFrame.Angles(0, math.rad(from + (to - from) * part), 0))
+		local turned = (spot.model:GetAttribute("Swing") :: Vector3) * math.rad(from + (to - from) * part)
+		spot.door:PivotTo(spot.closed * CFrame.Angles(turned.X, turned.Y, turned.Z))
+	end)
+end
+
+-- Straight in, or up and over the edge.
+local function carry(spot: Spot, character: Model, from: CFrame, to: CFrame): boolean
+	local over = spot.model:GetAttribute("Over")
+	if typeof(over) ~= "CFrame" then
+		return move(spot, Config.StepSeconds, function(part)
+			character:PivotTo(from:Lerp(to, part))
+		end)
+	end
+	return move(spot, Config.ClimbSeconds, function(part)
+		character:PivotTo(from:Lerp(over, part):Lerp(over:Lerp(to, part), part))
 	end)
 end
 
@@ -97,7 +112,6 @@ local function enter(player: Player, spot: Spot, character: Model, root: BasePar
 	spotOf[player] = spot
 	spot.wasLit = character:GetAttribute("Flashlight") == true
 	spot.model:SetAttribute("Prompt", TAKEN)
-	character:SetAttribute("Flashlight", false)
 	character:SetAttribute("Hiding", spot.model.Name)
 	InteractionService.playSound("DoorCreak", spot.door.PrimaryPart :: BasePart)
 	root.Anchored = true
@@ -118,13 +132,12 @@ local function enter(player: Player, spot: Spot, character: Model, root: BasePar
 		end
 	end)
 	local from, inside = character:GetPivot(), spot.model:GetAttribute("Inside") :: CFrame
-	if
-		swing(spot, 0, Config.DoorOpens)
-		and move(spot, Config.StepSeconds, function(part)
-			character:PivotTo(from:Lerp(inside, part))
-		end)
-		and swing(spot, Config.DoorOpens, 0)
-	then
+	if not swing(spot, 0, 1) or not carry(spot, character, from, inside) then
+		return
+	end
+	-- They see where they climb, and then it goes dark.
+	character:SetAttribute("Flashlight", false)
+	if swing(spot, 1, 0) then
 		InteractionService.playSound("DoorClose", spot.door.PrimaryPart :: BasePart)
 		spot.isMoving = false
 	end
@@ -139,10 +152,8 @@ local function leave(player: Player, spot: Spot)
 	InteractionService.playSound("DoorCreak", spot.door.PrimaryPart :: BasePart)
 	local inside, outside = spot.model:GetAttribute("Inside") :: CFrame, spot.model:GetAttribute("Outside") :: CFrame
 	if
-		not swing(spot, 0, Config.DoorOpens)
-		or not move(spot, Config.StepSeconds, function(part)
-			character:PivotTo(inside:Lerp(outside, part))
-		end)
+		not swing(spot, 0, 1)
+		or not carry(spot, character, inside, outside)
 	then
 		return
 	end
@@ -157,7 +168,7 @@ local function leave(player: Player, spot: Spot)
 	end
 	spotOf[player] = nil
 	spot.player, spot.character = nil, nil
-	if swing(spot, Config.DoorOpens, 0) then
+	if swing(spot, 1, 0) then
 		spot.isMoving = false
 		spot.model:SetAttribute("Prompt", PROMPT)
 	end

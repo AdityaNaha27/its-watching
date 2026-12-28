@@ -49,7 +49,7 @@ local ok, err = pcall(function()
 
 	local Hiding = require(script.Parent.Services.HidingService)
 	local Numbers = Config.Hiding
-	local moving = Numbers.DoorSeconds * 2 + Numbers.StepSeconds + 0.5
+	local moving = Numbers.DoorSeconds * 2 + Numbers.ClimbSeconds + 0.5
 	local spots = workspace.Hotel.Floor13.HidingSpots:GetChildren()
 	local function before(p, spot) p.Character:PivotTo(spot:GetAttribute("Outside")) task.wait(0.4) end
 	local function hiding(p) return p.Character and p.Character:GetAttribute("Hiding") end
@@ -110,7 +110,7 @@ local ok, err = pcall(function()
 	before(loser, second)
 	remote:FireClient(loser, "use", second)
 	-- Gone while the door is still moving.
-	task.wait(0.4)
+	task.wait(0.3)
 	if loser == a then
 		loser.Character:Destroy()
 	else

@@ -3,6 +3,7 @@
 -- around a little, slowly getting used to the dark, with their own heart and
 -- breath in their ears. Settings are under Hiding in HotelConfig.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -18,6 +19,7 @@ local AFTER_CAMERA = Enum.RenderPriority.Camera.Value + 1
 local HidingController = {}
 
 local random = Random.new()
+local hatless: { [BasePart]: Model } = {}
 
 local function createSound(name: string, id: number, isLooped: boolean): Sound
 	local sound = Instance.new("Sound")
@@ -59,6 +61,28 @@ function HidingController.Start()
 	-- Seconds since they climbed in, or nil.
 	local since: number? = nil
 
+	-- Hats would stick out through the lid of a crate.
+	RunService.PreRender:Connect(function()
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			if character and character:GetAttribute("Hiding") and character:GetAttribute("Stance") == "Crouch" then
+				for _, item in character:GetChildren() do
+					local handle = if item:IsA("Accessory") then item:FindFirstChild("Handle") else nil
+					if handle and handle:IsA("BasePart") then
+						handle.LocalTransparencyModifier = 1
+						hatless[handle] = character
+					end
+				end
+			end
+		end
+		for handle, character in hatless do
+			if not character:GetAttribute("Hiding") then
+				hatless[handle] = nil
+				handle.LocalTransparencyModifier = 0
+			end
+		end
+	end)
+
 	RunService:BindToRenderStep("Hiding", AFTER_CAMERA, function(deltaTime: number)
 		local spot = HidingPlace.get()
 		if not spot then
@@ -82,17 +106,21 @@ function HidingController.Start()
 
 		-- They turn round to face the gaps, and may then look about a little.
 		local eye = spot:GetAttribute("Eye") :: CFrame
-		local settled = math.clamp(passed / Config.TurnSeconds, 0, 1)
+		local isCrate = spot:GetAttribute("Stance") == "Crouch"
+		local turnSeconds = Config.TurnSeconds + (if isCrate then Config.ClimbSeconds - Config.StepSeconds else 0)
+		local settled = math.clamp(passed / turnSeconds, 0, 1)
 		settled = settled * settled * (3 - 2 * settled)
 		local camera = Workspace.CurrentCamera
 		local pitch, yaw = eye.Rotation:ToObjectSpace(camera.CFrame.Rotation):ToOrientation()
-		local sideways = math.rad(180 + (Config.LookSideways - 180) * settled)
+		local sideways = math.rad(180 + ((if isCrate then Config.LookSidewaysCrate else Config.LookSideways) - 180) * settled)
 		local upwards = math.rad(80 + (Config.LookUpDown - 80) * settled)
 		local look = CFrame.fromOrientation(math.clamp(pitch, -upwards, upwards), math.clamp(yaw, -sideways, sideways), 0)
-		local at = camera.CFrame.Position:Lerp(eye.Position, settled)
+		-- Their eyes go where the body goes, and only then to the gap.
+		local arrived = math.clamp((passed - turnSeconds + 0.5) / 0.5, 0, 1)
+		local at = camera.CFrame.Position:Lerp(eye.Position, arrived * arrived * (3 - 2 * arrived))
 		camera.CFrame = CFrame.new(at) * eye.Rotation * look
 
-		local dark = math.clamp((passed - 0.8) / Config.EyesSeconds, 0, 1)
+		local dark = math.clamp((passed - turnSeconds) / Config.EyesSeconds, 0, 1)
 		eyes.CFrame = eye * CFrame.new(0, 0, -1.2)
 		sight.Enabled = true
 		sight.Brightness = Config.SightBrightness * dark

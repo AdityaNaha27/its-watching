@@ -225,7 +225,7 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - To add a floor, copy a cab, move it, and change those attributes. Players are moved between cabs while the doors are shut, so floors can be anywhere on the map. Floor 13 uses this.
 - Floor 13 is built by three scripts in `tools/`, which are not part of the game. Run them in Edit mode in this order: `Floor13Shell` (walls, doors, floors), `Floor13Decay` (furniture, hiding places, wreckage, cobwebs), `Floor13Look` (textures). `Floor13Hiding` (wardrobes and crates to hide in) can run at any time after the shell. Each replaces what it made before, so change the script and not the parts.
 - On the floor 13 map x runs the other way: map x is minus the game's X. Floor height is Y 180.
-- Its textures are our own (`art/floor13`), used by four MaterialVariants in MaterialService.
+- Its textures are our own (`art/floor13`), used by MaterialVariants in MaterialService: four from `Floor13Look`, and `OldWood` from `Floor13Hiding`.
 - A gap for crouching needs an invisible `Duck` part 2.95 studs above the floor. Without it, someone standing is squeezed down and through.
 - `CanQuery = false` does nothing on a part that can still be bumped into.
 - The panel offers only one other stop. It needs a way to choose once there are three.

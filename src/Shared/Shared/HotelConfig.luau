@@ -127,13 +127,16 @@ local HotelConfig = {
 
 	-- Wardrobes and crates to hide in.
 	Hiding = {
-		-- How long the door takes, how far it opens, and the step in or out.
+		-- How long the door or lid takes, the step into a wardrobe, and the climb
+		-- over the edge of a crate.
 		DoorSeconds = 0.35,
-		DoorOpens = 100,
 		StepSeconds = 0.35,
+		ClimbSeconds = 0.8,
 		-- Turning round to the gaps, and how far they can look about, in degrees.
 		TurnSeconds = 1.05,
 		LookSideways = 50,
+		-- A crate has a gap all round.
+		LookSidewaysCrate = 68,
 		LookUpDown = 22,
 		-- Without a flashlight there is nothing to see, so eyes get used to the
 		-- dark: a dim cold light that only the one hiding sees.
