@@ -125,6 +125,30 @@ local HotelConfig = {
 		BlinkSeconds = 0.12,
 	},
 
+	-- Wardrobes and crates to hide in.
+	Hiding = {
+		-- How long the door takes, how far it opens, and the step in or out.
+		DoorSeconds = 0.35,
+		DoorOpens = 100,
+		StepSeconds = 0.35,
+		-- Turning round to the gaps, and how far they can look about, in degrees.
+		TurnSeconds = 1.05,
+		LookSideways = 50,
+		LookUpDown = 22,
+		-- Without a flashlight there is nothing to see, so eyes get used to the
+		-- dark: a dim cold light that only the one hiding sees.
+		EyesSeconds = 2.5,
+		SightColor = Color3.fromRGB(150, 172, 184),
+		SightBrightness = 2.4,
+		SightRange = 40,
+		-- Only they hear these. The heart is from APM Music, in the Creator Store.
+		HeartId = 9043365842,
+		HeartSpeed = 0.85,
+		HeartVolume = 0.5,
+		BreathVolume = 1.4,
+		BreathEvery = 3.4,
+	},
+
 	-- The air on floor 13. Thick with dust: without a flashlight there is
 	-- nothing to see, and with one, a few metres.
 	DustyAir = {

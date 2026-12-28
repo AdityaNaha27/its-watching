@@ -1,0 +1,110 @@
+--!strict
+-- What hiding is like for this player: eyes against the gaps, able to look
+-- around a little, slowly getting used to the dark, with their own heart and
+-- breath in their ears. Settings are under Hiding in HotelConfig.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local Workspace = game:GetService("Workspace")
+
+local HotelConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig"))
+local HidingPlace = require(script.Parent.Parent:WaitForChild("HidingPlace"))
+local MovementController = require(script.Parent:WaitForChild("MovementController"))
+
+local Config = HotelConfig.Hiding
+local AFTER_CAMERA = Enum.RenderPriority.Camera.Value + 1
+
+local HidingController = {}
+
+local random = Random.new()
+
+local function createSound(name: string, id: number, isLooped: boolean): Sound
+	local sound = Instance.new("Sound")
+	sound.Name = name
+	sound.SoundId = `rbxassetid://{id}`
+	sound.Looped = isLooped
+	sound.Volume = 0
+	sound.Parent = SoundService
+	return sound
+end
+
+function HidingController.Start()
+	-- Just outside the door, so that the door itself stays dark.
+	local eyes = Instance.new("Part")
+	eyes.Name = "HidingEyes"
+	eyes.Anchored = true
+	eyes.CanCollide, eyes.CanQuery, eyes.CanTouch = false, false, false
+	eyes.Transparency = 1
+	eyes.Size = Vector3.new(0.2, 0.2, 0.2)
+	eyes.Parent = Workspace
+	local sight = Instance.new("SpotLight")
+	sight.Face = Enum.NormalId.Front
+	sight.Color = Config.SightColor
+	sight.Angle = 130
+	sight.Range = Config.SightRange
+	sight.Brightness = 0
+	sight.Shadows = false
+	sight.Enabled = false
+	sight.Parent = eyes
+
+	local heart = createSound("Heart", Config.HeartId, true)
+	heart.PlaybackSpeed = Config.HeartSpeed
+	local breaths = {}
+	for _, id in HotelConfig.Sound.Breaths do
+		table.insert(breaths, createSound("Breath", id, false))
+	end
+	local nextBreathAt = 0
+
+	-- Seconds since they climbed in, or nil.
+	local since: number? = nil
+
+	RunService:BindToRenderStep("Hiding", AFTER_CAMERA, function(deltaTime: number)
+		local spot = HidingPlace.get()
+		if not spot then
+			if since then
+				since = nil
+				MovementController.setHeld(nil)
+				sight.Enabled = false
+				heart:Stop()
+			end
+			return
+		end
+		if not since then
+			since = 0
+			MovementController.setHeld(if spot:GetAttribute("Stance") == "Crouch" then "Crouch" else "Stand")
+			heart.Volume = 0
+			heart:Play()
+			nextBreathAt = os.clock() + 1.6
+		end
+		since = (since :: number) + deltaTime
+		local passed = since :: number
+
+		-- They turn round to face the gaps, and may then look about a little.
+		local eye = spot:GetAttribute("Eye") :: CFrame
+		local settled = math.clamp(passed / Config.TurnSeconds, 0, 1)
+		settled = settled * settled * (3 - 2 * settled)
+		local camera = Workspace.CurrentCamera
+		local pitch, yaw = eye.Rotation:ToObjectSpace(camera.CFrame.Rotation):ToOrientation()
+		local sideways = math.rad(180 + (Config.LookSideways - 180) * settled)
+		local upwards = math.rad(80 + (Config.LookUpDown - 80) * settled)
+		local look = CFrame.fromOrientation(math.clamp(pitch, -upwards, upwards), math.clamp(yaw, -sideways, sideways), 0)
+		local at = camera.CFrame.Position:Lerp(eye.Position, settled)
+		camera.CFrame = CFrame.new(at) * eye.Rotation * look
+
+		local dark = math.clamp((passed - 0.8) / Config.EyesSeconds, 0, 1)
+		eyes.CFrame = eye * CFrame.new(0, 0, -1.2)
+		sight.Enabled = true
+		sight.Brightness = Config.SightBrightness * dark
+		heart.Volume = Config.HeartVolume * math.clamp(passed / 1.5, 0, 1)
+		if os.clock() > nextBreathAt then
+			local breath = breaths[random:NextInteger(1, #breaths)]
+			breath.Volume = Config.BreathVolume * random:NextNumber(0.8, 1.1)
+			breath.PlaybackSpeed = random:NextNumber(0.9, 1)
+			breath:Play()
+			nextBreathAt = os.clock() + random:NextNumber(Config.BreathEvery * 0.85, Config.BreathEvery * 1.2)
+		end
+	end)
+end
+
+return HidingController

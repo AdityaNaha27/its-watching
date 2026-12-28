@@ -41,6 +41,8 @@ local wantsCrouch = false
 local isTouchRunning = false
 local touchRunEndsAt = 0
 local isCrouched = false
+-- Set while something else decides how they stand.
+local held: "Stand" | "Crouch" | nil = nil
 -- 0 standing, 1 fully down.
 local crouchAmount = 0
 local stance: Stance = "Stand"
@@ -77,7 +79,17 @@ function MovementController.setControls(on: boolean)
 end
 
 function MovementController.toggleCrouch()
-	wantsCrouch = not wantsCrouch
+	if not held then
+		wantsCrouch = not wantsCrouch
+	end
+end
+
+-- Keeps this player standing or crouched, for example inside a crate. With
+-- nil they are free again, and stand up.
+function MovementController.setHeld(stanceToHold: "Stand" | "Crouch" | nil)
+	held = stanceToHold
+	isTouchRunning = false
+	wantsCrouch = stanceToHold == "Crouch"
 end
 
 local function setStance(new: Stance)
@@ -153,7 +165,7 @@ local function updateMovement(deltaTime: number)
 		isTouchRunning = false
 	end
 	local wantsSprint = context.Enabled and (isTouchRunning or sprintAction:GetState() == true)
-	local isSprinting = wantsSprint and isMoving and isForwards and not isCrouched and not isWinded
+	local isSprinting = wantsSprint and not held and isMoving and isForwards and not isCrouched and not isWinded
 	updateBreath(isSprinting, deltaTime)
 	setStance(if isCrouched then "Crouch" elseif isSprinting then "Sprint" else "Stand")
 
@@ -200,7 +212,7 @@ local function onCharacter(body: Model)
 	character, humanoid = body, human
 	root = body:FindFirstChild("HumanoidRootPart") :: BasePart
 	standingHip = human.HipHeight
-	wantsCrouch, isCrouched, crouchAmount = false, false, 0
+	wantsCrouch, isCrouched, crouchAmount, held = false, false, 0, nil
 	breath, isWinded, stance = 1, false, "Stand"
 	MovementController.setControls(true)
 end

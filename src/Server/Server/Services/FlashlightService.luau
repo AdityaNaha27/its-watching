@@ -55,7 +55,8 @@ function FlashlightService.Init()
 			return
 		end
 		lastSwitch[player] = now
-		if wasOn then
+		-- Nor inside a wardrobe, where it would shine through the gaps.
+		if wasOn or character:GetAttribute("Hiding") then
 			return
 		end
 		character:SetAttribute("Flashlight", on)

@@ -556,7 +556,9 @@ A square of corridors runs around an open courtyard with a dead tree. Around it 
 
 **Crouching:** eight holes link rooms, five fallen ceilings lie across corridors and doorways, and one storage cage has a gate jammed halfway. Only someone crouching gets through. Flat F and the bricked-up stairs can only be reached by crawling.
 
-**The corridors as a hunting ground:** the Woman in White will hunt here. She stays out of rooms, so every corridor she can reach must be part of a loop, with no dead ends. Only two fallen ceilings lie in the corridors, both in the south west, which cuts off one corner for anyone who cannot crouch. The other three lie in doorways. How she behaves waits for the overseer.
+**The corridors as a hunting ground:** the Woman in White will hunt here. She may enter any room (overseer's decision). Crawling is her only weakness: she cannot get through a gap that needs crouching. Every corridor she can reach is part of a loop, with no dead ends. Only two fallen ceilings lie in the corridors, both in the south west, so there she must go through rooms. The other three lie in doorways. How she looks and behaves waits for the overseer.
+
+**Hiding:** fifteen green wardrobes and crates, nine in the corridors and six in rooms, each for one player. Inside it is almost black, with narrow gaps to peek through, a heartbeat and breathing. The flashlight goes out. She can never hurt someone who is hiding, even if she saw them climb in. In that case she comes to stand right outside for a while, then leaves. The door creaks both ways, so coming out too early can bring her back.
 
 **Hidden batteries:** they sit inside old appliances that are hidden behind or under something. Sixteen places can be searched and four hold a battery, different every shift. There is one in each of four parts of the floor, so the whole floor must be searched. Close by, a faint crackle and a small blinking light give them away. The whole team is told about each one.
 

@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig"))
+local HidingPlace = require(script.Parent.Parent:WaitForChild("HidingPlace"))
 local HotelSounds = require(script.Parent.Parent:WaitForChild("HotelSounds"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
@@ -65,6 +66,11 @@ local function findTarget(): Instance?
 	local character = localPlayer.Character
 	if not character or not canAct() then
 		return nil
+	end
+	-- From in there, the only thing within reach is the door.
+	local hiding = HidingPlace.get()
+	if hiding then
+		return hiding
 	end
 	local params = RaycastParams.new()
 	local ignored: { Instance } = {}
@@ -140,7 +146,8 @@ local function announce(text: string)
 end
 
 local function drawPrompt()
-	local word = if target then target:GetAttribute("Prompt") else nil
+	local isHiding = target ~= nil and target == HidingPlace.get()
+	local word = if isHiding then "Get out" elseif target then target:GetAttribute("Prompt") else nil
 	local input = UserInputService.PreferredInput
 	local isTouch = input == Enum.PreferredInput.Touch
 	local text = ""
@@ -152,10 +159,10 @@ local function drawPrompt()
 	end
 	shownText = text
 	-- The office monitors ask for their words lower down, off the screens.
-	local isLow = target ~= nil and target:GetAttribute("PromptLow") == true
+	local isLow = isHiding or target ~= nil and target:GetAttribute("PromptLow") == true
 	prompt.Position = UDim2.fromScale(0.5, if isLow then 0.9 else 0.56)
 	tapButton.button.Position = UDim2.fromScale(0.5, if isLow then 0.82 else 0.55)
-	dot.Visible = text ~= ""
+	dot.Visible = text ~= "" and not isHiding
 	prompt.Text = if isTouch then "" else text
 	tapButton.setVisible(isTouch and text ~= "")
 	tapButton.setText(string.upper(text))

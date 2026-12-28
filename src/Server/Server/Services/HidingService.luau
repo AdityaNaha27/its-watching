@@ -1,0 +1,211 @@
+--!strict
+-- Wardrobes and crates that a player can hide inside. One fits in each. Whoever
+-- hides cannot be hurt: anything that hunts must ask isHidden first.
+-- A spot has the "HidingSpot" tag, a Door, and three places as attributes:
+-- Inside and Outside for the body, and Eye for looking out.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Hiding
+local HotelService = require(script.Parent:WaitForChild("HotelService"))
+local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+
+type Spot = {
+	model: Model,
+	door: Model,
+	closed: CFrame,
+	player: Player?,
+	character: Model?,
+	-- Getting in or out, when nothing else can happen to it.
+	isMoving: boolean,
+	wasLit: boolean,
+	-- Goes up whenever it is emptied, so a move under way knows to stop.
+	run: number,
+}
+
+local HidingService = {}
+
+local TAG = "HidingSpot"
+local PROMPT = "Hide inside"
+local TAKEN = "Someone is hiding here"
+
+local spots: { [Instance]: Spot } = {}
+local spotOf: { [Player]: Spot } = {}
+
+-- True from the moment they climb in until they climb out.
+function HidingService.isHidden(player: Player): boolean
+	return spotOf[player] ~= nil
+end
+
+-- The wardrobe or crate they are in, for something that saw them go in.
+function HidingService.getSpot(player: Player): Model?
+	local spot = spotOf[player]
+	return if spot then spot.model else nil
+end
+
+local function move(spot: Spot, seconds: number, step: (number) -> ()): boolean
+	local this = spot.run
+	local begun = os.clock()
+	while spot.run == this do
+		local part = math.min((os.clock() - begun) / seconds, 1)
+		step(TweenService:GetValue(part, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut))
+		if part == 1 then
+			return true
+		end
+		RunService.Heartbeat:Wait()
+	end
+	return false
+end
+
+local function swing(spot: Spot, from: number, to: number): boolean
+	return move(spot, Config.DoorSeconds, function(part)
+		spot.door:PivotTo(spot.closed * CFrame.Angles(0, math.rad(from + (to - from) * part), 0))
+	end)
+end
+
+local function getRoot(character: Model): BasePart?
+	local root = character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root else nil
+end
+
+-- Empties a spot at once, whatever was going on.
+local function release(spot: Spot)
+	spot.run += 1
+	spot.isMoving = false
+	local player, character = spot.player, spot.character
+	spot.player, spot.character = nil, nil
+	if player and spotOf[player] == spot then
+		spotOf[player] = nil
+	end
+	if character then
+		character:SetAttribute("Hiding", nil)
+		local root = getRoot(character)
+		if root and character.Parent then
+			root.Anchored = false
+		end
+	end
+	spot.door:PivotTo(spot.closed)
+	spot.model:SetAttribute("Prompt", PROMPT)
+end
+
+local function enter(player: Player, spot: Spot, character: Model, root: BasePart)
+	spot.player, spot.character, spot.isMoving = player, character, true
+	spotOf[player] = spot
+	spot.wasLit = character:GetAttribute("Flashlight") == true
+	spot.model:SetAttribute("Prompt", TAKEN)
+	character:SetAttribute("Flashlight", false)
+	character:SetAttribute("Hiding", spot.model.Name)
+	InteractionService.playSound("DoorCreak", spot.door.PrimaryPart :: BasePart)
+	root.Anchored = true
+	-- Dead, or their body is gone, which happens whenever they leave.
+	local this = spot.run
+	local function onLost()
+		if spot.run == this and spot.character == character then
+			release(spot)
+		end
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Died:Once(onLost)
+	end
+	character.AncestryChanged:Connect(function()
+		if not character:IsDescendantOf(workspace) then
+			onLost()
+		end
+	end)
+	local from, inside = character:GetPivot(), spot.model:GetAttribute("Inside") :: CFrame
+	if
+		swing(spot, 0, Config.DoorOpens)
+		and move(spot, Config.StepSeconds, function(part)
+			character:PivotTo(from:Lerp(inside, part))
+		end)
+		and swing(spot, Config.DoorOpens, 0)
+	then
+		InteractionService.playSound("DoorClose", spot.door.PrimaryPart :: BasePart)
+		spot.isMoving = false
+	end
+end
+
+local function leave(player: Player, spot: Spot)
+	local character = spot.character
+	if spot.isMoving or not character then
+		return
+	end
+	spot.isMoving = true
+	InteractionService.playSound("DoorCreak", spot.door.PrimaryPart :: BasePart)
+	local inside, outside = spot.model:GetAttribute("Inside") :: CFrame, spot.model:GetAttribute("Outside") :: CFrame
+	if
+		not swing(spot, 0, Config.DoorOpens)
+		or not move(spot, Config.StepSeconds, function(part)
+			character:PivotTo(inside:Lerp(outside, part))
+		end)
+	then
+		return
+	end
+	-- They are out. The door falls shut behind them.
+	local root = getRoot(character)
+	if root then
+		root.Anchored = false
+	end
+	character:SetAttribute("Hiding", nil)
+	if spot.wasLit then
+		character:SetAttribute("Flashlight", true)
+	end
+	spotOf[player] = nil
+	spot.player, spot.character = nil, nil
+	if swing(spot, Config.DoorOpens, 0) then
+		spot.isMoving = false
+		spot.model:SetAttribute("Prompt", PROMPT)
+	end
+end
+
+local function onUse(player: Player, object: Instance)
+	local own = spotOf[player]
+	if own then
+		leave(player, own)
+		return
+	end
+	local spot = spots[object]
+	if not spot then
+		return
+	end
+	if spot.player then
+		InteractionService.say(player, TAKEN)
+		return
+	end
+	local character = player.Character
+	local root = character and getRoot(character)
+	-- Anchored means that something already holds them.
+	if spot.isMoving or not character or not root or root.Anchored then
+		return
+	end
+	enter(player, spot, character, root)
+end
+
+function HidingService.Init()
+	for _, model in CollectionService:GetTagged(TAG) do
+		if model:IsA("Model") and model:IsDescendantOf(workspace) then
+			local door = model:FindFirstChild("Door") :: Model
+			spots[model] = { model = model, door = door, closed = door:GetPivot(), isMoving = false, wasLit = false, run = 0 }
+			model:SetAttribute("Prompt", PROMPT)
+		end
+	end
+	InteractionService.register("Hide", onUse)
+	HotelService.onReset(function()
+		for _, spot in spots do
+			release(spot)
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		local spot = spotOf[player]
+		if spot then
+			release(spot)
+		end
+	end)
+end
+
+return HidingService
