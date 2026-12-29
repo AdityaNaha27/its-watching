@@ -95,6 +95,12 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			if door:IsA("Model") and door.Leaf:FindFirstChild("Crying") then out.crying = true end
 		end
 		remote:FireServer("scare", out)
+	elseif kind == "opening" then
+		local gui, camera = game:GetService("Players").LocalPlayer.PlayerGui, workspace.CurrentCamera
+		local music = game:GetService("SoundService").OpeningMusic
+		local others = 0
+		for _, item in gui:GetChildren() do if item:IsA("ScreenGui") and item.Name ~= "Opening" and item.Enabled then others += 1 end end
+		remote:FireServer("window", { on = gui.Opening.Enabled, others = others, corridor = workspace:FindFirstChild("OpeningCorridor") ~= nil, held = camera.CameraType == Enum.CameraType.Scriptable, view = camera.FieldOfView, music = music.IsPlaying and music.TimePosition or -1, news = gui.Opening.News.ImageTransparency == 0, title = gui.Opening.Title.TextTransparency < 0.1, bulb = workspace.Hotel.Lift.Bulb:FindFirstChildOfClass("PointLight").Brightness })
 	elseif kind == "window" then
 		remote:FireServer("window", { him = workspace:FindFirstChild("Observer") ~= nil, roof = game:GetService("SoundService"):FindFirstChild("Roof") ~= nil })
 	elseif kind == "towel" then

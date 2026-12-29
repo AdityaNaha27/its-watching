@@ -3,6 +3,9 @@
 local Players = game:GetService("Players")
 local Real = require(script.Parent.Services.SessionService)
 
+-- Every shift would start 40 seconds later.
+require(script.Parent.Services.OpeningService).setSkipped(true)
+
 local Test = { team = nil }
 local order = Players:GetPlayers()
 -- A new player can have a lobby before any other script hears they arrived.

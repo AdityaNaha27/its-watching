@@ -46,7 +46,7 @@ local function clientsAgree()
 		local want = canon(Session.getSnapshot())
 		for _, p in Session.getPlayers() do if seen[p] ~= want then return false end end
 		return true
-	end, 5)
+	end, 20) -- Five windows on one computer start slowly.
 end
 local function orderMatches()
 	local s = Session.getPlayers()

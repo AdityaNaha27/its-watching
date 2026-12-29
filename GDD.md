@@ -64,24 +64,37 @@ The game's story should be discovered gradually through environmental clues, doc
 
 ## The original tragedy
 
-Approximately 213 years before the present, a devastating fire occurred on the thirteenth floor.
+When the building was still family homes, a fire broke out on its thirteenth floor at 1:13 at night. Nine people died.
 
-A woman and her infant were trapped in the fire and did not survive.
+One of them was a young mother. She had got out, and went back in for her baby boy. He died too.
 
-The incident was subsequently erased from official records, and the floor was sealed away.
+The floor was sealed. When the building became a hotel, the thirteenth floor was rubbed out of the plans, its button was taken out of the lift and its number off the signs. The hotel says it has twelve floors. Who decided this is never said.
 
 ### History of the building
 
 | When | What |
 |---|---|
-| About 213 years ago | The fire |
-| About 100 years ago | The building goes up as an apartment complex |
-| 60 years ago | It is refurbished as the Meridian Hotel |
+| About 100 years ago | The building goes up as homes for families, with 13 floors |
+| Before the refurbishment | The fire on the thirteenth floor, at 1:13 at night. Nine dead |
+| 60 years ago | It is refurbished as the Meridian Hotel, with twelve floors |
 | Now | Still open, run down and nearly empty. Guarded at night |
 
 Floor 13 was never converted. It is still apartments.
 
-**Deliberate clue:** the fire is older than the building. Players first learn that the hotel used to be apartments, assume the mother lived there, and think the mystery is solved. Then they find the date of the fire, about a century before the apartments existed. The dates in documents must never quietly "fix" this. Players should be able to notice it, and the game should not explain it.
+**Changed on 29 December 2026:** the fire used to be 213 years ago, older than the building. The overseer wants players to understand early that this is the floor that was lost, so the fire now belongs to the time of the family homes, and the opening shows it.
+
+## The opening
+
+About 40 seconds, in the closed lift, at the start of every shift. The whole team sees it at the same moment. It cannot be skipped (overseer's choice). It does not play again when a team tries floor 13 again.
+
+1. The lift's bulb dies on the first five blows of the orchestra (Verdi, "Dies Irae").
+2. The thirteenth floor as it was: warm, clean, lived in. A clock turns to 1:13.
+3. The fire. Neighbours run towards the player as dark shapes. One woman with long hair runs the other way, back into the smoke. "My baby!" This is all that is ever shown of her here.
+4. The music stops dead. The news: nine dead in 13th floor fire, among them a mother and her baby son.
+5. The floor is erased: rubbed out of the plan, its button unscrewed and covered with a plate, its number scraped off the sign. An advert: twelve floors of comfort.
+6. Black. "Welcome to the Meridian". The doors open.
+
+The blank plate is really there, above the 11 button in every lift.
 
 The woman's presence remained on Floor 13.
 
@@ -227,7 +240,7 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 
 ### Backstory
 
-She was a woman who died alongside her infant during the original fire on Floor 13, approximately 213 years ago.
+She was a woman who died alongside her infant in the fire on Floor 13, when the building was still family homes. She had already got out, and went back for him.
 
 After her death, she continued wandering the floor searching for her baby.
 
@@ -645,7 +658,7 @@ Items may include:
 
 ### Journal
 
-**Built so far:** one journal shared by the team, with the current job, the key items and who found them, and every paper found. It empties after each shift. Reading does not pause the game. Papers are optional: they tell the story and are never needed to finish a job. The first six are in the office, front desk, storeroom, room 704, staff room and electrical room. The security log ends mid-sentence in a hand smeared down the page in soot. It is soot and never blood: Roblox can take down uploaded pictures of realistic blood whatever the age label. The newspaper covers the last two residents moving out and the renovation into a hotel. It mentions twelve floors, and never a thirteenth or a fire. There is only one fire in the story, the old one, and no paper found this early may hint that another happened.
+**Built so far:** one journal shared by the team, with the current job, the key items and who found them, and every paper found. It empties after each shift. Reading does not pause the game. Papers are optional: they tell the story and are never needed to finish a job. The first six are in the office, front desk, storeroom, room 704, staff room and electrical room. The security log ends mid-sentence in a hand smeared down the page in soot. It is soot and never blood: Roblox can take down uploaded pictures of realistic blood whatever the age label. The newspaper covers the last two residents moving out and the renovation into a hotel. It mentions twelve floors, and never a thirteenth or a fire. There is only one fire in the story, the one in the opening, and no paper found this early may hint that another happened.
 
 Create a journal that records:
 

@@ -33,6 +33,8 @@ end
 
 local resetListeners: { () -> () } = {}
 local readyListeners: { () -> () } = {}
+-- What the team sees in the closed lift. Yields until it is over.
+local opening: ((isStillOn: () -> boolean) -> ())? = nil
 
 -- Calls the listener when the last player has left, to put things back.
 function HotelService.onReset(listener: () -> ())
@@ -46,6 +48,11 @@ end
 -- Calls the listener once the whole team is standing in the lift.
 function HotelService.onTeamReady(listener: () -> ())
 	table.insert(readyListeners, listener)
+end
+
+-- Plays something once the whole team is there, before anyone is told.
+function HotelService.beforeDoors(play: (isStillOn: () -> boolean) -> ())
+	opening = play
 end
 
 -- Where people appear: a folder of parts named Spot1 to Spot5.
@@ -150,6 +157,11 @@ local function openWhenReady(team: Team)
 		task.wait(0.2)
 	end
 	task.wait(Config.Arrival.PauseSeconds)
+	if opening and arrival == this and team.phase == "InRun" and not hasOpened then
+		opening(function()
+			return arrival == this and team.phase == "InRun"
+		end)
+	end
 	if arrival == this and team.phase == "InRun" and not hasOpened then
 		hasOpened = true
 		for _, listener in readyListeners do

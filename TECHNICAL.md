@@ -184,6 +184,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, the Observer at the window, and the reset. Keep the player windows uncovered: when Windows stops drawing one, the "being seen" checks can fail |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
+| `OpeningTest` | 3 | The opening: everyone together, falling halfway, their own view afterwards, a shift that ends halfway |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
 
 To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Leave ten seconds between tests, or their results get mixed up. Remove all the copies afterwards. `AdmissionTest` and `TravelTest` take three to five minutes.
@@ -303,6 +304,14 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - New wording means drawing the page again and uploading it. Keep `Text` in `Documents` the same as the picture.
 - Fonts are free for commercial use: Nothing You Could Do, Homemade Apple, Cedarville Cursive, Kalam, Patrick Hand, Old Standard TT, Special Elite.
 - Images 71009702423713 (rejected by Roblox for realistic blood) and 75584508744364, and model 82145895433369, are earlier tries. Never use them. Images and models cannot be archived through Open Cloud.
+
+## The opening
+
+- `OpeningService` hooks into `HotelService.beforeDoors`: everyone is in the closed lift, the opening plays, then the doors open. Someone who joins halfway waits in the lift until it is over.
+- `OpeningController` draws everything from the clock, so a slow device skips frames and stays with the music. All times are in `OpeningConfig`.
+- `OpeningStage` puts a copy of `Assets.OpeningCorridor` right under the hotel, on that player's screen only. The mother and the neighbours are the Woman in White's body, all dark, with plain arms. `Woman.build(scale)` must do the scaling: scaling her afterwards stretches her.
+- `art/opening/intro_art.py` draws the pictures. All 12 were approved by Roblox.
+- The test menu has "Opening". `TestTeam` skips it, so the other tests do not wait 40 seconds.
 
 ## Before uploading anything
 
