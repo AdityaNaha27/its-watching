@@ -24,6 +24,9 @@ for name, v in VARIANTS do
 	variant.ColorMap = `rbxassetid://{v[2]}`
 	-- The wallpaper looks wet and oily with one.
 	variant.NormalMap = if v[3] then `rbxassetid://{v[3]}` else ""
+	-- Without this the walls shine a little, and every light beside one makes a
+	-- bright patch like a lamp.
+	variant.RoughnessMap = if name == "RottenWallpaper" then "rbxassetid://97345873844519" else ""
 	variant.StudsPerTile = v[4]
 	variant.MaterialPattern = Enum.MaterialPattern.Regular
 	variant.Parent = MaterialService

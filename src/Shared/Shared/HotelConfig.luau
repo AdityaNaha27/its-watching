@@ -194,8 +194,8 @@ local HotelConfig = {
 		-- How far it reaches, in studs.
 		Range = 26,
 		-- How bright it is while she walks, and once she has stood still.
-		Moving = 1.3,
-		Still = 0.3,
+		Moving = 2,
+		Still = 0.45,
 		-- How strongly her own skin and dress glow, so the light does not hide
 		-- her.
 		SkinMoving = 3.4,
@@ -211,7 +211,7 @@ local HotelConfig = {
 		Sink = 4,
 		-- The light floats this far in front of her and above the floor, so
 		-- she is pale from the front and a dark shape from behind.
-		Ahead = 2.4,
+		Ahead = 1.6,
 		Height = 3.6,
 		-- Beyond this distance the light is off.
 		SeenWithin = 90,
