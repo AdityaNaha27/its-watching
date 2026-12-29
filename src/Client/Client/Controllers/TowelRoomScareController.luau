@@ -138,35 +138,48 @@ local function getLooseTowel(room: Instance): BasePart?
 	return if towel and towel:IsA("BasePart") then towel else nil
 end
 
--- A ragged hole with nothing but black behind it. Still solid, so nobody can
--- walk out of the room through it.
+-- A ragged hole with nothing but black behind it. The unseen solid blocks stay
+-- where they are, so nobody can walk out of the room through it.
 local function tearHole(room: Instance, hole: Vector3)
 	local walls = room:FindFirstChild("Walls")
 	for _, part in if walls then walls:GetChildren() else {} do
-		if not part:IsA("BasePart") then
+		if not part:IsA("BasePart") or part.Name == "Solid" then
 			continue
 		end
 		local isMiddle = math.abs(part.Position.Y - 124.5) < 1
 		local away = ((part.Position - hole) * FLAT).Magnitude
-		if away < Config.HoleRadius + (if isMiddle and part.Name == "Towels" then Config.HoleRagged else 0) then
-			if part.Name == "Towels" then
+		if part.Name == "Towels" then
+			if away < Config.HoleRadius + (if isMiddle then Config.HoleRagged else 0) then
 				part.Transparency = 1
 				table.insert(undo, function()
 					part.Transparency = 0
 				end)
-			else
-				local color, material, transparency = part.Color, part.Material, part.Transparency
-				-- The only finish that stays black in a flashlight's beam.
-				part.Color = Color3.new(0, 0, 0)
-				part.Material = Enum.Material.Neon
-				-- The solid ones are unseen until now.
-				part.Transparency = 0
-				table.insert(undo, function()
-					part.Color, part.Material, part.Transparency = color, material, transparency
-				end)
 			end
+		elseif away < Config.HoleRadius + Config.HoleRagged then
+			-- The thin dark boards behind the towels.
+			part.Transparency = 1
+			table.insert(undo, function()
+				part.Transparency = 0
+			end)
 		end
 	end
+	-- One black sheet right behind the towels, so no wall shows through. Black
+	-- Neon is the only finish that stays black in a flashlight's beam.
+	local outward = ((hole - Config.Middle) * FLAT).Unit
+	local at = Vector3.new(hole.X, 124.5, hole.Z) + outward * 0.75
+	local sheet = Instance.new("Part")
+	sheet.Name = "HoleBlack"
+	sheet.Anchored = true
+	sheet.CanCollide, sheet.CanQuery, sheet.CanTouch = false, false, false
+	sheet.CastShadow = false
+	sheet.Color = Color3.new(0, 0, 0)
+	sheet.Material = Enum.Material.Neon
+	sheet.Size = Vector3.new((Config.HoleRadius + Config.HoleRagged) * 2 + 2, 9, 0.1)
+	sheet.CFrame = CFrame.lookAt(at, at + outward)
+	sheet.Parent = Workspace
+	table.insert(undo, function()
+		sheet:Destroy()
+	end)
 end
 
 local function burstTowels(room: Instance, hole: Vector3, inward: Vector3)
