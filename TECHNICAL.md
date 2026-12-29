@@ -281,6 +281,15 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - A new prop is only the look, with `CanCollide`, `CanTouch` and `CanQuery` off. The old solid parts stay invisible under it and carry the attribute `Solid`, so hiding, the Woman's paths and the batteries do not change. `Shared/See.isSolid` says what blocks a view: anything that casts a ray to see must use it, or she sees people through the furniture.
 - The receptionist keeps her old joints and face. The new clothes and hair are welded to `UpperTorso`, `LowerTorso` and `Head`, and shaped for the pose in `ReceptionistController`. Her Humanoid needs `AutomaticScalingEnabled` off, or Roblox shrinks the new parts when the game starts.
 
+- `art/props/show.py` makes the pram, bath, grand piano, generator and switch cabinet, `papers.py` the six loose sheets. Uploaded: pram 109180387665708, bath 130527113911600, piano 72525552667039, generator 89324606867805, cabinet 95284053770578, papers 86473114477614. Triangles: 6,300, 2,900, 4,400, 7,000, 1,300 and about 200 a sheet.
+- The storeroom pram is moved by `ScareService`, which moves every part in `Furniture.Store`. Only the parts that were solid to begin with become solid again when it goes home.
+
+## Surfaces
+
+- Pictures and the script that makes them: `art/walls` (`surf.py`).
+- Wood panels: a `Texture` called `Panel` on both sides of each `Panelling` part (also the front desk, the counter behind it and the feet of the columns). One tile is one carved panel, and `StudsPerTileU` is fitted so that a wall always holds whole panels. Pictures 79791995734878 (relief 107172331715833, shine 118852555047426), and rotten for floor 13: 118772229095668 (relief 93476381865721).
+- Old metal: the `OldMetal` material variant on every CorrodedMetal part. Pictures 129741469153547, 128008512062514, 112612753340237. The colour a part had before is in its `ColorBefore` attribute. Rows of equal parts, like the letterboxes, need a `Texture` with a random offset instead, or they all show the same patch.
+
 ## Walls that flicker
 
 - It happens when two surfaces lie in exactly the same place. When adding parts, leave at least 0.015 studs between surfaces that can both be seen.

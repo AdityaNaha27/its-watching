@@ -56,7 +56,7 @@ local hasLaughed = false
 local run = 0
 local hasVisitedFloor7 = false
 local hasSeenPram = false
-local pram: { parts: { [BasePart]: CFrame }, middle: Vector3 }
+local pram: { parts: { [BasePart]: CFrame }, solid: { [BasePart]: boolean }, middle: Vector3 }
 local isPramMoved = false
 
 -- Looking around -------------------------------------------------------------
@@ -447,7 +447,7 @@ local function movePram(to: CFrame?)
 	for part, frame in pram.parts do
 		part.CFrame = if to then to * home:ToObjectSpace(frame) else frame
 		-- Nobody may be shut in by it.
-		part.CanCollide = to == nil
+		part.CanCollide = to == nil and pram.solid[part] == true
 	end
 end
 
@@ -722,16 +722,17 @@ function ScareService.Init()
 	testEvent.Parent = ReplicatedStorage
 	testEvent.OnServerEvent:Connect(onTest)
 
-	local parts = {}
+	local parts, solid = {}, {}
 	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
 	for _, part in (hotel :: any).GroundFloor.Furniture.Store:GetChildren() do
 		if part:IsA("BasePart") then
 			parts[part] = part.CFrame
+			solid[part] = part.CanCollide
 			low = low:Min(part.Position)
 			high = high:Max(part.Position)
 		end
 	end
-	pram = { parts = parts, middle = (low + high) / 2 }
+	pram = { parts = parts, solid = solid, middle = (low + high) / 2 }
 
 	HotelService.onReset(reset)
 	HotelService.onTeamReady(direct)

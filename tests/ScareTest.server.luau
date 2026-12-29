@@ -128,18 +128,21 @@ local ok, err = pcall(function()
 	over()
 
 	local store = hotel.GroundFloor.Furniture.Store
-	local handle, home = store.Handle, store.Handle.Position
+	-- Its body: the one part that is solid, and has to be again once it is home.
+	local body
+	for _, part in store:GetChildren() do if part:IsA("BasePart") and part.CanCollide then body = part end end
+	local home = body.Position
 	check("the pram waits until it has been seen", not Scares.trigger("Pram"))
 	at(b, 47, 3.1, 983) task.wait(1.2)
-	check("and never moves in front of anyone", not Scares.trigger("Pram") and handle.Position == home)
+	check("and never moves in front of anyone", not Scares.trigger("Pram") and body.Position == home)
 	at(b, 36.5, 3.1, 990)
-	check("then it is in the corridor", Scares.trigger("Pram") and (handle.Position - home).Magnitude > 20 and handle.CanCollide == false, handle.Position)
+	check("then it is in the corridor", Scares.trigger("Pram") and (body.Position - home).Magnitude > 20 and body.CanCollide == false, body.Position)
 	over()
 	check("silence for somebody alone", Scares.trigger("Silence"))
 	over()
 
 	remote:FireClient(a, "send", "CancelRun")
-	check("everything is put back afterwards", waitFor(function() return handle.Position == home and handle.CanCollide and door:GetAttribute("Prompt") == "Open" and Scares.getActive() == nil end, 20))
+	check("everything is put back afterwards", waitFor(function() return body.Position == home and body.CanCollide and door:GetAttribute("Prompt") == "Open" and Scares.getActive() == nil end, 20))
 
 	-- A second shift, where the director works by itself.
 	Settings.Director.FirstAfter = NumberRange.new(0, 0)
