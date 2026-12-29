@@ -271,6 +271,21 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - Skins are only fetched when drawn, so `Observer.preload` draws both copies once in a 2 pixel frame.
 - On a security screen he only shows in front of something lit. In the dark end of a corridor he disappears.
 
+## Props and the receptionist's body
+
+- `art/props/kit.py` makes models from shapes described in code: mesh, unwrapping, colour, bump and shine pictures, then one GLB. `furn.py` has the sofa and bed, `rec.py` the receptionist. It needs Python with bpy, numpy, scipy, scikit-image and fast-simplification.
+- Uploaded model assets: receptionist 77056902849063, sofa 110355027677999, bed 118348464431965. Assets 95514997227443 and 132197358677240 are earlier receptionists and unused.
+- The importer turns models round by half a turn, so place a part with `at * CFrame.Angles(0, math.pi, 0) * importedCFrame`.
+- Keep the bump picture at 1024 when the colour is 2048. The receptionist's clothes never showed with both at 2048.
+- Triangles: receptionist about 16,000, sofa 6,300, bed 6,800. Not measured on a real phone.
+- A new prop is only the look. The old parts stay invisible under it as the solid shape, so hiding, the Woman's paths and the batteries do not change. Anything tall enough to hide a player must also be checked against what the Woman can see through.
+- The receptionist keeps her old joints and face. The new clothes and hair are welded to `UpperTorso`, `LowerTorso` and `Head`, and shaped for the pose in `ReceptionistController`. Her Humanoid needs `AutomaticScalingEnabled` off, or Roblox shrinks the new parts when the game starts.
+
+## Walls that flicker
+
+- It happens when two surfaces lie in exactly the same place. When adding parts, leave at least 0.015 studs between surfaces that can both be seen.
+- Torn wallpaper is one flat `TornWallpaper` part with a decal (`art/walls`), never stacked blocks. The decal needs its `RoughnessMap` or it shines like a lamp.
+
 ## The Woman in White model
 
 - In the place, not in Git: `ReplicatedStorage.Assets.WomanInWhite`. The importable file, its pictures and everything that made it are in `art/woman-in-white`. Uploading needs the file in `art/floor13`, the folder Studio may read.
