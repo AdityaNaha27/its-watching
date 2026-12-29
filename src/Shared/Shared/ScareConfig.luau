@@ -593,7 +593,9 @@ local ScareConfig = {
 		DarkSeconds = 0.9,
 		-- How long she is there the second time.
 		CloseSeconds = 0.55,
-		LastLineSeconds = 3.2,
+		LastLineSeconds = 4.4,
+		-- From her last words until the gate behind her rattles shut in the dark.
+		GateShutsAfter = 2.2,
 		NearReturns = { { 0.12, 0.35 }, { 0.3, 0.35 }, { 0.6, 0.3 } },
 		-- Her head tips over by this many degrees, and goes on tipping.
 		Tilt = 17,
@@ -626,6 +628,14 @@ local ScareConfig = {
 		-- The lock turns, and the gate folds back.
 		OpensAfter = 0.9,
 		OpenSeconds = 2.3,
+		-- Pulled shut in the dark, much faster, with a bang at the end. Heard
+		-- from the lift at this part of its loudness.
+		ShutSeconds = 1.15,
+		ShutVolume = 2.4,
+		BangId = 9116799448,
+		BangRegion = NumberRange.new(4.45, 5.2),
+		BangVolume = 1.3,
+		FarLoudness = 0.6,
 		-- Recordings by Pro Sound Effects: the crackle of the line, the click as
 		-- it dies, and the gate. Region picks the seconds that are played.
 		LineId = 9112780743,
@@ -644,6 +654,18 @@ local ScareConfig = {
 		Swing = 16,
 		SwingSeconds = 1.5,
 		SwingSettles = 4.5,
+	},
+
+	-- Being caught by the Woman in White costs a life. Someone with none left
+	-- watches the others until they escape or nobody is left.
+	Lives = {
+		Count = 3,
+		-- How long "2 lives left" stays on the black screen.
+		CountSeconds = 2.4,
+		OutText = "She has you now.",
+		OutSeconds = 4,
+		NobodyText = "Nobody left.",
+		FadeSeconds = 1,
 	},
 
 	-- The Woman in White on floor 13: how she wanders and searches.

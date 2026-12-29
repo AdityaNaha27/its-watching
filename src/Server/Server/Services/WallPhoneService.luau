@@ -1,5 +1,6 @@
 --!strict
--- The old telephone at the end of floor 13's first corridor. It starts to ring
+-- The old telephone at the end of floor 13's first corridor. The gate beside it
+-- stands open until FirstSightService shuts it in the dark. It starts to ring
 -- after the Woman in White has first been seen, until somebody answers. Then
 -- the receptionist tells the whole team about her, the line dies, and the gate
 -- beside it opens. The server decides when. WallPhoneController shows it, from
@@ -155,17 +156,23 @@ local function reset()
 	run += 1
 	setUsable(phone, false)
 	setCall("Quiet")
-	setGate(false)
+	setGate(true)
 end
 
 -- Once she has gone. The telephone waits a little longer.
 function WallPhoneService.begin()
 	local this = run
+	setGate(false)
 	task.delay(Config.RingAfter, function()
 		if run == this then
 			ring()
 		end
 	end)
+end
+
+-- In the dark, as the Woman in White leaves.
+function WallPhoneService.shutGate()
+	setGate(false)
 end
 
 -- For the test menu, which skips the call.
@@ -189,6 +196,7 @@ function WallPhoneService.Init()
 	-- Puts everyone near the gate, shuts it, and lets it ring.
 	ScareService.addShortcut("WallPhone", "Floor 13: the telephone rings", function()
 		reset()
+		setGate(false)
 		for index, player in getTeam() do
 			if player.Character then
 				local spot = Vector3.new((index % 3 - 1) * 1.8, 183, 1002)

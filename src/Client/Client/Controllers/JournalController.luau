@@ -3,6 +3,7 @@
 -- items found, and every paper so far. The game carries on while it is open.
 
 local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
@@ -115,6 +116,10 @@ local function drawJournal()
 	title.Text = "Journal"
 	if tab == "Job" then
 		addLine(if state.job == "" then "Wait for the lift to arrive." else state.job, Theme.Ink, 1.1)
+		local lives = Players.LocalPlayer:GetAttribute("Lives")
+		if type(lives) == "number" and lives > 0 then
+			addLine(if lives == 1 then "You have 1 life left." else `You have {lives} lives left.`, if lives == 1 then Theme.Stamp else Theme.InkFaded)
+		end
 	elseif tab == "Items" then
 		if #state.items == 0 then
 			addLine("Nothing found yet.", Theme.InkFaded)
@@ -357,6 +362,11 @@ local function bindKeys()
 		end
 	end)
 	context.Parent = ReplicatedStorage
+end
+
+-- For something that needs the whole screen.
+function JournalController.close()
+	setOpen(false)
 end
 
 function JournalController.isOpen(): boolean

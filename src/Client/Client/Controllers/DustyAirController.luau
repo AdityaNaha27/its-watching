@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).DustyAir
+local Eyes = require(script.Parent.Parent:WaitForChild("Eyes"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
 -- After the flashlight has been placed.
@@ -164,7 +165,7 @@ function DustyAirController.Start()
 		cold.Contrast = Config.ColdContrast * eased
 		cloud.CFrame = CFrame.new(camera.CFrame.Position)
 
-		local character = Players.LocalPlayer.Character
+		local character = Eyes.get().Character
 		local isLit = character ~= nil and character:GetAttribute("Flashlight") == true
 		lit += ((if isLit then 1 else 0) - lit) * (1 - math.exp(-9 * deltaTime))
 		Lighting.FogColor = Config.FogColor:Lerp(Config.LitFogColor, lit)

@@ -182,6 +182,11 @@ local function bindKeys()
 	context.Parent = ReplicatedStorage
 end
 
+-- For something that needs the whole screen.
+function HotelMenuController.close()
+	setOpen(false)
+end
+
 function HotelMenuController.Start()
 	create()
 	bindKeys()

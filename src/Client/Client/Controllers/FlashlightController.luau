@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Flashlight
+local Eyes = require(script.Parent.Parent:WaitForChild("Eyes"))
 local HotelSounds = require(script.Parent.Parent:WaitForChild("HotelSounds"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
@@ -102,14 +103,11 @@ local function add(player: Player, character: Model)
 	}
 end
 
-local function setOn(player: Player, torch: Torch, on: boolean)
+local function setOn(torch: Torch, on: boolean)
 	torch.isOn = on
 	for _, light in torch.lights do
 		light.Enabled = on
 	end
-	local isOwn = player == Players.LocalPlayer
-	torch.body.Transparency = if on and not isOwn then 0 else 1
-	torch.lens.Transparency = if on and not isOwn then 0 else 1
 	HotelSounds.play(if on then "FlashlightOn" else "FlashlightOff", torch.body)
 end
 
@@ -127,9 +125,15 @@ local function update(deltaTime: number)
 		end
 		local on = character:GetAttribute("Flashlight") == true
 		if on ~= torch.isOn then
-			setOn(player, torch, on)
+			setOn(torch, on)
 		end
-		if player == Players.LocalPlayer then
+		-- Never seen by whoever looks along it.
+		local isOwn = player == Eyes.get()
+		local shown = if on and not isOwn then 0 else 1
+		if torch.body.Transparency ~= shown then
+			torch.body.Transparency, torch.lens.Transparency = shown, shown
+		end
+		if isOwn then
 			if HotelController.isInside() then
 				-- Trails slightly behind the eyes, like a real hand.
 				local eyes = Workspace.CurrentCamera.CFrame

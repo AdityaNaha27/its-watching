@@ -33,6 +33,8 @@ end
 
 local resetListeners: { () -> () } = {}
 local readyListeners: { () -> () } = {}
+-- Says whether someone may have a body right now.
+local mayAppear: ((Player) -> boolean)? = nil
 -- What the team sees in the closed lift. Yields until it is over.
 local opening: ((isStillOn: () -> boolean) -> ())? = nil
 
@@ -53,6 +55,11 @@ end
 -- Plays something once the whole team is there, before anyone is told.
 function HotelService.beforeDoors(play: (isStillOn: () -> boolean) -> ())
 	opening = play
+end
+
+-- For LivesService: nobody without lives gets a body.
+function HotelService.setAppearCheck(check: (Player) -> boolean)
+	mayAppear = check
 end
 
 -- Where people appear: a folder of parts named Spot1 to Spot5.
@@ -105,7 +112,7 @@ local function spawnPlayer(player: Player)
 	while player.Parent == Players and player.Presence ~= Enum.PlayerPresence.Connected do
 		task.wait(0.2)
 	end
-	if player.Parent ~= Players or not isOnRun(player) then
+	if player.Parent ~= Players or not isOnRun(player) or (mayAppear and not mayAppear(player)) then
 		return
 	end
 
@@ -138,6 +145,22 @@ local function spawnPlayer(player: Player)
 	end)
 	-- The player's screen stays dark until it sees this.
 	character:SetAttribute("Placed", true)
+end
+
+-- Takes someone's body away. They stay on the shift, and only watch.
+function HotelService.takeBody(player: Player)
+	local character = player.Character
+	if character then
+		player.Character = nil
+		character:Destroy()
+	end
+end
+
+-- A new body, in the lift. Yields.
+function HotelService.bringBack(player: Player)
+	if inside[player] then
+		spawnPlayer(player)
+	end
 end
 
 local function openWhenReady(team: Team)

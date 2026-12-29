@@ -79,9 +79,39 @@ local function swing(phone: Model)
 	end
 end
 
+-- It is far away for anyone still by the lift.
+local function getLoudness(gate: Model): number
+	local distance = (Workspace.CurrentCamera.CFrame.Position - gate:GetPivot().Position).Magnitude
+	return math.clamp(1 - (distance - 15) / 60, Config.FarLoudness, 1)
+end
+
+-- Pulled along quickly, by somebody nobody can see.
+local function slamGate(gate: Model, rattle: Sound, bang: Sound)
+	gateCount += 1
+	local this = gateCount
+	local loudness = getLoudness(gate)
+	rattle.Volume = Config.ShutVolume * loudness
+	rattle.PlaybackSpeed = 1.5
+	rattle:Play()
+	local begun = os.clock()
+	while gateCount == this do
+		local part = math.min((os.clock() - begun) / Config.ShutSeconds, 1)
+		FoldingGate.place(gate, 1 - part ^ 1.6)
+		if part == 1 then
+			rattle:Stop()
+			bang.Volume = Config.BangVolume * loudness
+			bang:Play()
+			break
+		end
+		RunService.PreRender:Wait()
+	end
+end
+
 local function foldGate(gate: Model, rattle: Sound, creak: Sound)
 	gateCount += 1
 	local this = gateCount
+	rattle.Volume = Config.GateVolume
+	rattle.PlaybackSpeed = 1
 	rattle:Play()
 	local hasCreaked = false
 	local begun = os.clock()
@@ -116,6 +146,8 @@ function WallPhoneController.Start()
 	playOnly(rattle, Config.GateRegion)
 	local creak = makeSound("GateCreak", Config.CreakId, false)
 	creak.Volume = Config.CreakVolume
+	local bang = makeSound("GateBang", Config.BangId, false)
+	playOnly(bang, Config.BangRegion)
 	-- Far away, round a corner.
 	local hum = makeSound("FarHum", ScareConfig.Woman.HumId, true)
 	equalize(hum, 0, -3, -14)
@@ -171,6 +203,8 @@ function WallPhoneController.Start()
 			else
 				FoldingGate.place(gate, 1)
 			end
+		elseif HotelController.isInside() then
+			task.spawn(slamGate, gate, rattle, bang)
 		else
 			gateCount += 1
 			FoldingGate.place(gate, 0)

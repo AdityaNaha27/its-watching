@@ -240,6 +240,14 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 - One battery is carried at a time. Dying or leaving puts it back where it was found. Each battery in the generator makes it louder, brings back some lights, and makes her a little faster and more alert. Four power the lift.
 - Someone out of lives can buy 3 more for 10 Robux, at most twice in one try. They wake at the lift and everything done so far counts.
 
+**Lives** (plan approved and built 29 December 2026):
+
+- While the screen is black it says "2 lives left", then "1 life left". The journal shows it too. Nothing stays on screen. Only being caught costs a life, never a fall.
+- The last one: "She has you now." No blood and no body. Then they see through a teammate's eyes and can change whose. Their chat only reaches others who are out, so they cannot warn anyone.
+- All gone: "Nobody left." The host picks "Try floor 13 again" or "Back to the lobby", and the others see who is choosing. If the host leaves, the next one chooses.
+- Again means 3 new lives, the batteries back in new places, and waking in front of the lift with the gate open. The opening, her first appearance and the call are not repeated.
+- Lives belong to the player, so leaving and coming back does not refill them.
+
 ### Backstory
 
 She was a woman who died alongside her infant in the fire on Floor 13, when the building was still family homes. She had already got out, and went back for him.
@@ -734,10 +742,10 @@ Only subtle signs of the Observer should appear.
 4. It is hauled back up, with a lot of creaking metal and gears. A bell rings at every floor: 9, 10, 11, 12.
 5. At 12 the 2 breaks up and slowly turns into a 3, under a very high, rising scream of metal. The red number never goes out.
 6. At 13 the sound lets go, the last bell rings, and the doors open slowly on a long, dim corridor. Faint music box notes come down it.
-   **Her first appearance** (the overseer's idea, approved and built 29 December 2026, about 22 seconds): the Woman in White stands under the far light, facing them, without humming. The tune stops dead when she speaks: "My baby... is that you?" The far light fails and she is gone. Two seconds of nothing. The closer light goes dark, and comes on with her under it, head tipping over, for half a second with one quiet breath. Dark again: "You're not my baby." The light returns on an empty corridor. Feet are held for all of it, but everyone may look where they like. Flashlights stay dead and the dust stays thin until she has gone. Her words are only written, never heard.
+   **Her first appearance** (the overseer's idea, approved and built 29 December 2026, about 22 seconds): the Woman in White stands under the far light, facing them, without humming. The tune stops dead when she speaks: "My baby... is that you?" The far light fails and she is gone. Two seconds of nothing. The closer light goes dark, and comes on with her under it, head tipping over, for half a second with one quiet breath. Dark again: "You're not my baby." In that dark a gate rattles shut. The light returns on an empty corridor. Feet are held for all of it, but everyone may look where they like. Flashlights stay dead and the dust stays thin until she has gone. Her words are only written, never heard.
 7. Once everybody has stepped out, the lift goes dead. Nobody is told. Anyone who tries a button reads "The lift is dead".
 
-**The telephone** (approved and built 29 December 2026, about 30 seconds from answering to the open gate): a rusty folding gate closes the end of the first corridor. Five seconds after the Woman in White has gone, an old wall telephone beside it starts to ring, and it rings until somebody answers. The receiver is left hanging on its cord, and the whole team hears the receptionist, wherever they stand:
+**The telephone** (approved and built 29 December 2026, about 30 seconds from answering to the open gate): a rusty folding gate stands open at the end of the first corridor, and she is seen in front of it. It rattles shut in the dark after her last words, as if she had gone through and shut the team in (the overseer's idea to leave it open at first). Five seconds after the Woman in White has gone, an old wall telephone beside it starts to ring, and it rings until somebody answers. The receiver is left hanging on its cord, and the whole team hears the receptionist, wherever they stand:
 
 1. "Thirteen? Goodness. Nobody's been up there since the fire, dears."
 2. "I lived two doors down from her. She got out, you know. Then she went back for her little boy."

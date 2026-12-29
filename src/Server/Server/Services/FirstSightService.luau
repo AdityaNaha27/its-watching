@@ -16,6 +16,7 @@ local Config = ScareConfig.FirstSight
 local FlashlightService = require(script.Parent:WaitForChild("FlashlightService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
+local WallPhoneService = require(script.Parent:WaitForChild("WallPhoneService"))
 local WomanService = require(script.Parent:WaitForChild("WomanService"))
 
 type Lamp = { part: BasePart, light: PointLight, brightness: number, color: Color3, boost: number, isFailing: boolean }
@@ -139,7 +140,12 @@ local function seeThem(this: number): boolean
 	setLamp(near, 0)
 	WomanService.hide()
 	event:FireAllClients("Speak", 2)
-	if not pause(this, Config.LastLineSeconds) then
+	-- It stood open behind her until now.
+	if not pause(this, Config.GateShutsAfter) then
+		return false
+	end
+	WallPhoneService.shutGate()
+	if not pause(this, Config.LastLineSeconds - Config.GateShutsAfter) then
 		return false
 	end
 	event:FireAllClients("End")
@@ -211,6 +217,7 @@ function FirstSightService.Init()
 			end
 		end
 		task.wait(0.6)
+		WallPhoneService.openGate()
 		FlashlightService.setDead(true)
 		FirstSightService.play()
 		FlashlightService.setDead(false)

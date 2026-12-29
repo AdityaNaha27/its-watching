@@ -30,7 +30,9 @@ local function run()
 	local function use(p, o) remote:FireClient(p, "use", o) task.wait(0.7) end
 	local function all(text) return heard(a, text) and heard(b, text) and heard(c, text) end
 
-	check("quiet and shut at first", Phone.getState().call == "Quiet" and not Phone.getState().isOpen and blocker.CanCollide)
+	check("quiet and open at first", Phone.getState().call == "Quiet" and Phone.getState().isOpen and not blocker.CanCollide)
+	Phone.shutGate() task.wait(0.3)
+	check("shut once she has gone", not Phone.getState().isOpen and blocker.CanCollide)
 	at(a, -1, 1021) at(b, 0, 950) at(c, 1, 955) task.wait(1)
 	use(a, phone) check("nothing to answer yet", Phone.getState().call == "Quiet")
 	use(a, blocker) check("the gate is locked", heard(a, "Locked") and not heard(b, "Locked"))
@@ -72,7 +74,7 @@ local function run()
 
 	local host = if Test.isHost(b) then b else c
 	remote:FireClient(host, "send", "CancelRun")
-	check("all put back afterwards", waitFor(function() return Phone.getState().call == "Quiet" and not Phone.getState().isOpen and blocker.CanCollide and blocker:HasTag("Interactable") and not phone:HasTag("Interactable") end, 20))
+	check("all put back afterwards", waitFor(function() return Phone.getState().call == "Quiet" and Phone.getState().isOpen and not blocker.CanCollide and not blocker:HasTag("Interactable") and not phone:HasTag("Interactable") end, 20))
 end
 task.spawn(function()
 	local ok, problem = pcall(run)

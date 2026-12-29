@@ -1,0 +1,226 @@
+--!strict
+-- Three lives each on floor 13. Being caught by the Woman in White costs one.
+-- Someone with none left has no body and watches the others. When nobody is
+-- left, the host picks: floor 13 again, or the lobby. Lives belong to a user id,
+-- so leaving and coming back does not refill them. LivesController shows it all.
+-- Settings are under Lives in ScareConfig.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ScareConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig"))
+local Config = ScareConfig.Lives
+local HiddenApplianceService = require(script.Parent:WaitForChild("HiddenApplianceService"))
+local HotelService = require(script.Parent:WaitForChild("HotelService"))
+local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+local JournalService = require(script.Parent:WaitForChild("JournalService"))
+local ScareService = require(script.Parent:WaitForChild("ScareService"))
+local SessionService = require(script.Parent:WaitForChild("SessionService"))
+local WallPhoneService = require(script.Parent:WaitForChild("WallPhoneService"))
+local WomanService = require(script.Parent:WaitForChild("WomanService"))
+
+local LivesService = {}
+
+local WATCHES_PER_SECOND = 5
+
+local event: RemoteEvent
+local lives: { [number]: number } = {}
+local hasBegun = false
+local isNobodyLeft = false
+-- While floor 13 is being put back for another try.
+local isStartingAgain = false
+-- Goes up whenever everything is put back.
+local run = 0
+local lastWatch: { [Player]: number } = {}
+
+local function getTeam(): { Player }
+	local team = {}
+	for _, player in Players:GetPlayers() do
+		if HotelService.isInside(player) then
+			table.insert(team, player)
+		end
+	end
+	return team
+end
+
+function LivesService.getLives(player: Player): number
+	return lives[player.UserId] or Config.Count
+end
+
+function LivesService.isOut(player: Player): boolean
+	return LivesService.getLives(player) <= 0
+end
+
+local function show(player: Player)
+	player:SetAttribute("Lives", if hasBegun then LivesService.getLives(player) else nil)
+	player:SetAttribute("Out", if LivesService.isOut(player) then true else nil)
+end
+
+-- What surrounds a teammate has to reach whoever watches them.
+local function follow(player: Player, target: Player)
+	local root = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		player.ReplicationFocus = root
+	end
+end
+
+local function checkNobodyLeft()
+	if isStartingAgain then
+		return
+	end
+	local team = getTeam()
+	local isOver = #team > 0
+	for _, player in team do
+		if not LivesService.isOut(player) then
+			isOver = false
+		end
+	end
+	if isOver ~= isNobodyLeft then
+		isNobodyLeft = isOver
+		event:SetAttribute("NobodyLeft", isOver)
+		if isOver then
+			WomanService.hide()
+		end
+	end
+end
+
+function LivesService.loseLife(player: Player)
+	if not HotelService.isInside(player) or LivesService.isOut(player) then
+		return
+	end
+	hasBegun = true
+	local left = LivesService.getLives(player) - 1
+	lives[player.UserId] = left
+	show(player)
+	for _, other in getTeam() do
+		if other ~= player then
+			InteractionService.say(other, if left > 0 then `She caught {player.DisplayName}` else `She has taken {player.DisplayName}`)
+		end
+	end
+	if left > 0 then
+		event:FireClient(player, "Lost", left)
+		return
+	end
+	event:FireClient(player, "Out")
+	HotelService.takeBody(player)
+	for _, other in getTeam() do
+		if not LivesService.isOut(other) then
+			follow(player, other)
+			break
+		end
+	end
+	checkNobodyLeft()
+end
+
+-- Gives someone all their lives back, and a body by the lift. Yields.
+function LivesService.revive(player: Player)
+	lives[player.UserId] = nil
+	show(player)
+	player.ReplicationFocus = nil
+	checkNobodyLeft()
+	if not player.Character then
+		HotelService.bringBack(player)
+		-- In front of the lift, where everybody wakes up.
+		if player.Character then
+			local place = (table.find(getTeam(), player) or 1) - 1
+			local spot = ScareConfig.Woman.WakeAt + Vector3.new((place % 3 - 1) * 1.8, 0, place // 3 * 2)
+			player.Character:PivotTo(CFrame.lookAt(spot, spot + Vector3.zAxis))
+		end
+	end
+end
+
+local function startAgain()
+	isStartingAgain = true
+	event:FireAllClients("Again")
+	WomanService.hide()
+	HiddenApplianceService.startOver()
+	WallPhoneService.openGate()
+	JournalService.setJob("The lift has no power. Find the generator on this floor. If the humming stops, hide.")
+	local this = run
+	-- Every screen is black by then.
+	task.wait(Config.FadeSeconds + 0.2)
+	if run ~= this then
+		return
+	end
+	for _, player in getTeam() do
+		task.spawn(LivesService.revive, player)
+	end
+	isStartingAgain = false
+	task.wait(3)
+	if run == this then
+		InteractionService.announce("Floor 13 has you again. Find the generator")
+	end
+end
+
+local function onRequest(player: Player, action: unknown, target: unknown)
+	if not HotelService.isInside(player) or not LivesService.isOut(player) then
+		return
+	end
+	if action == "Watch" then
+		local now = os.clock()
+		if now - (lastWatch[player] or 0) < 1 / WATCHES_PER_SECOND then
+			return
+		end
+		lastWatch[player] = now
+		if typeof(target) == "Instance" and target:IsA("Player") and HotelService.isInside(target) and not LivesService.isOut(target) then
+			follow(player, target)
+		end
+	elseif action == "Again" and isNobodyLeft and SessionService.isHost(player) then
+		-- Once only.
+		isNobodyLeft = false
+		event:SetAttribute("NobodyLeft", false)
+		startAgain()
+	end
+end
+
+-- From here on, the journal says how many lives are left.
+function LivesService.begin()
+	hasBegun = true
+	for _, player in getTeam() do
+		show(player)
+	end
+end
+
+function LivesService.isNobodyLeft(): boolean
+	return isNobodyLeft
+end
+
+function LivesService.Init()
+	event = Instance.new("RemoteEvent")
+	event.Name = "LivesEvent"
+	event:SetAttribute("NobodyLeft", false)
+	event.Parent = ReplicatedStorage
+	event.OnServerEvent:Connect(onRequest)
+	HotelService.setAppearCheck(function(player)
+		return not LivesService.isOut(player)
+	end)
+	WomanService.onCaught(LivesService.loseLife)
+	HotelService.onReset(function()
+		run += 1
+		table.clear(lives)
+		hasBegun, isNobodyLeft, isStartingAgain = false, false, false
+		event:SetAttribute("NobodyLeft", false)
+		for _, player in Players:GetPlayers() do
+			show(player)
+			player.ReplicationFocus = nil
+		end
+	end)
+	-- Someone came back, or the last one standing has left.
+	SessionService.onChanged(function()
+		task.defer(function()
+			if hasBegun then
+				for _, player in getTeam() do
+					show(player)
+				end
+				checkNobodyLeft()
+			end
+		end)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		lastWatch[player] = nil
+	end)
+	-- Without being caught first.
+	ScareService.addShortcut("LoseLife", "Floor 13: lose one life", LivesService.loseLife)
+end
+
+return LivesService

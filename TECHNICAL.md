@@ -97,6 +97,10 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/WallPhoneService` | The telephone and the gate on floor 13. `FloorThirteenService` calls `begin` once everyone can walk. Sets `Call` on `Floor13.WallPhone` and `Open` on `Floor13.Gate`. Settings in `ScareConfig.WallPhone`, words in `Dialogue.WallPhone` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/WallPhoneController` | The receiver on its cord, the line, her far humming, and the gate folding, from those two attributes | Tested in Studio, 1 and 3 simulated players |
 | `Shared/FoldingGate` | Where each bar and slat of the gate goes for how far it is open | Tested in Studio |
+| `Server/Services/LivesService` | Lives by user id, who is out, nobody left, another try. Sets `Lives` and `Out` on each player and `NobodyLeft` on `LivesEvent`. `revive` is ready for the 10 Robux purchase. Settings in `ScareConfig.Lives` | Tested in Studio, 1 and 3 simulated players |
+| `Client/Controllers/LivesController` | The words on the black screen and the host's choice | Tested in Studio, 1 and 3 simulated players |
+| `Client/Controllers/WatchController` | Seeing through a teammate's eyes, and changing whose | Tested in Studio, 3 simulated players |
+| `Client/Eyes` | Whose eyes this player looks through. The flashlight and the dust are drawn for them | Tested in Studio, 3 simulated players |
 | `Server/Services/ScareService` | Chooses when a scare happens and to whom. 5 to 7 a shift, one at a time. Each has its own limit, in `MostPerShift` and `MostPerPlayer` in `ScareConfig`. Runs the shared ones | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareController` | The scares only one player sees or hears. Reports back if they were never seen, so they can return later | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareMenuController` | The developer's test menu: K, or TEST on a phone. The server checks who is asking | Tested in Studio. Being hidden from other players needs the live game |
@@ -189,6 +193,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
 | `OpeningTest` | 3 | The opening: everyone together, falling halfway, their own view afterwards, a shift that ends halfway |
 | `WallPhoneTest` | 3 | The telephone and the gate: too early, too far, two at once, whoever answers leaving the game, the order of everything, walking through, the reset |
+| `LivesTest` | 3 | Being caught three times, falling, watching, chat, nobody left, another try, the host or the last one alive leaving |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
 
 To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Leave ten seconds between tests, or their results get mixed up. Remove all the copies afterwards. `AdmissionTest` and `TravelTest` take three to five minutes.
@@ -299,6 +304,14 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - The server only switches the invisible `Blocker`. The folded end stays solid (`Stack`), which leaves 3.6 studs to walk through. `WomanService` leaves the blocker out of her map, which is measured while the gate is shut.
 - The test menu's "Go to floor 13" opens the gate. "Floor 13: the telephone rings" shuts it and starts the call.
 - `require` from the command bar or a tool gives a separate copy of a service. Use the test menu's shortcuts to start things in a running game.
+
+## Lives
+
+- Someone who is out has no character at all (`HotelService.takeBody`) but is still `isInside`. Anything that waits for the whole team must skip them with `LivesService.isOut`.
+- `ReplicationFocus` follows whoever they watch, or the place around that teammate would not be sent to them.
+- Whether someone may have a body is asked through `HotelService.setAppearCheck`.
+- During a multiplayer test every player window is listed by `list_roblox_studios`. They can be captured and filmed there, though they are marked as not responsive.
+- After changing a test in `tests/`, copy it again before running it.
 
 ## Surfaces
 

@@ -15,6 +15,7 @@ local FlashlightService = require(script.Parent:WaitForChild("FlashlightService"
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local JournalService = require(script.Parent:WaitForChild("JournalService"))
+local LivesService = require(script.Parent:WaitForChild("LivesService"))
 local LiftService = require(script.Parent:WaitForChild("LiftService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
 local TowelRoomService = require(script.Parent:WaitForChild("TowelRoomService"))
@@ -276,6 +277,7 @@ local function play(this: number)
 	stage = "Arrived"
 	JournalService.setJob("The lift has stopped on a floor that is not on its panel. Find out where you are.")
 	WallPhoneService.begin()
+	LivesService.begin()
 	if dieBehindThem(this) then
 		stage = "Dead"
 		-- Nobody is told. The dark buttons can be pressed, and then they find out.

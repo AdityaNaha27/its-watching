@@ -5,6 +5,7 @@
 local TextChatService = game:GetService("TextChatService")
 local Players = game:GetService("Players")
 
+local LivesService = require(script.Parent:WaitForChild("LivesService"))
 local SessionService = require(script.Parent:WaitForChild("SessionService"))
 
 local TeamChatService = {}
@@ -17,6 +18,11 @@ function TeamChatService.areTogether(first: Player?, second: Player?): boolean
 	return team ~= nil and team == SessionService.getTeam(second)
 end
 
+-- Someone who is out sees where she is, so only others who are out hear them.
+function TeamChatService.mayWarn(from: Player?, to: Player?): boolean
+	return from == nil or to == nil or not LivesService.isOut(from) or LivesService.isOut(to)
+end
+
 local function watch(channel: Instance)
 	if not channel:IsA("TextChannel") then
 		return
@@ -26,10 +32,8 @@ local function watch(channel: Instance)
 		if not message.TextSource then
 			return true
 		end
-		return TeamChatService.areTogether(
-			Players:GetPlayerByUserId(message.TextSource.UserId),
-			Players:GetPlayerByUserId(target.UserId)
-		)
+		local from, to = Players:GetPlayerByUserId(message.TextSource.UserId), Players:GetPlayerByUserId(target.UserId)
+		return TeamChatService.areTogether(from, to) and TeamChatService.mayWarn(from, to)
 	end
 end
 

@@ -506,7 +506,8 @@ local function catch(this: number, person: Person)
 			task.spawn(listener, player)
 		end
 		task.wait(2.5)
-		if run == this and player.Parent then
+		-- Not if that was their last life.
+		if run == this and player.Parent and player.Character == character then
 			InteractionService.say(player, "You wake up by the lift")
 		end
 	end)

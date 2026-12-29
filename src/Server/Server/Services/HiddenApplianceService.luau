@@ -126,6 +126,12 @@ local function reset()
 	end
 end
 
+-- When the team tries floor 13 again: every battery goes back, in new places.
+function HiddenApplianceService.startOver()
+	JournalService.removeItems("Battery")
+	reset()
+end
+
 -- For the automatic tests.
 function HiddenApplianceService.getPlaces(): { Place }
 	return places
