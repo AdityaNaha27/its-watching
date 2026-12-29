@@ -96,6 +96,7 @@ local function throwTowel(template: BasePart, from: Vector3, velocity: Vector3)
 	local this = current
 	local towel = template:Clone()
 	towel.Name = "Thrown"
+	towel:ClearAllChildren()
 	towel.Anchored = true
 	towel.CanCollide = false
 	towel.CanQuery = false
@@ -134,8 +135,13 @@ end
 
 local function getLooseTowel(room: Instance): BasePart?
 	local loose = room:FindFirstChild("Loose")
-	local towel = loose and loose:FindFirstChild("Scattered")
-	return if towel and towel:IsA("BasePart") then towel else nil
+	for _, towel in if loose then loose:GetChildren() else {} do
+		-- A grey one. Black ones are made of two layers.
+		if towel.Name == "Scattered" and towel:IsA("BasePart") and not towel:FindFirstChild("Cloth") then
+			return towel
+		end
+	end
+	return nil
 end
 
 -- A ragged hole with nothing but black behind it. The unseen solid blocks stay
@@ -151,8 +157,17 @@ local function tearHole(room: Instance, hole: Vector3)
 		if part.Name == "Towels" then
 			if away < Config.HoleRadius + (if isMiddle then Config.HoleRagged else 0) then
 				part.Transparency = 1
+				-- The see-through layer of cloth on black and maroon ones.
+				local cloth = part:FindFirstChild("Cloth")
+				local usual = if cloth and cloth:IsA("BasePart") then cloth.Transparency else 0
+				if cloth and cloth:IsA("BasePart") then
+					cloth.Transparency = 1
+				end
 				table.insert(undo, function()
 					part.Transparency = 0
+					if cloth and cloth:IsA("BasePart") then
+						cloth.Transparency = usual
+					end
 				end)
 			end
 		elseif away < Config.HoleRadius + Config.HoleRagged then
