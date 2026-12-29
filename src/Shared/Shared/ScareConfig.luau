@@ -69,10 +69,9 @@ local ScareConfig = {
 	-- 5. Room 704 is open, though nobody opened it. Has no numbers of its own.
 
 	-- 11. A screen shows the office from behind the person watching it, and the
-	-- Observer stooping in the doorway.
+	-- Observer stooping in the doorway. Part of the story: it happens to whoever
+	-- checks the cameras after the fuse, and never at random.
 	OfficeFromBehind = {
-		WaitSeconds = 45,
-		LongestSeconds = 14,
 		StaticSeconds = 0.4,
 		FramesPerSecond = 8,
 		-- How bright the picture is in the corners.
@@ -99,10 +98,12 @@ local ScareConfig = {
 		LookStoop = 0.4,
 		LookTilt = 0.35,
 
-		-- The one jump scare. If they keep watching him for this long, he runs at
-		-- the camera and screams on every screen. If they look away first, he is
-		-- simply gone.
-		StareSeconds = 2.2,
+		-- The one jump scare, in seconds from the moment they look. The calm ends
+		-- with static on one screen, and there he is. At ScreamAt his face fills
+		-- every screen. They are let go this long after the scream.
+		AppearsAt = 1.9,
+		ScreamAt = 5,
+		LetGoAfter = 0.7,
 		-- The security camera zooms in on him, his head snaps round to it, he
 		-- stares into it, then he runs.
 		ZoomSeconds = 0.3,

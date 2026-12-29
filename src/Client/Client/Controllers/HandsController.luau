@@ -126,8 +126,8 @@ local function announce(text: string)
 	end
 	isAnnouncing = true
 	while #waiting > 0 do
-		-- Someone still arriving sees it once the screen clears.
-		while #waiting > 0 and not HotelController.isInside() do
+		-- Someone still arriving, or in a scene, sees it once that is over.
+		while #waiting > 0 and (not HotelController.isInside() or localPlayer:GetAttribute("InScene")) do
 			task.wait(0.2)
 		end
 		local nextText = table.remove(waiting, 1)

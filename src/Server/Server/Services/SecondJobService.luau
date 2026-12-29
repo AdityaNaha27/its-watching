@@ -112,17 +112,7 @@ end
 
 local function onRechecked()
 	local this = run
-	-- The one at the screens gets a moment alone with them first.
-	task.wait(Config.ScareAfter)
-	if run ~= this then
-		return
-	end
-	ScareService.offer("OfficeFromBehind")
-	local earliest = os.clock() + Config.RingAfter
-	local latest = os.clock() + Config.RingLatest
-	while run == this and os.clock() < latest and (os.clock() < earliest or ScareService.getActive() ~= nil) do
-		task.wait(0.5)
-	end
+	task.wait(Config.RingAfter)
 	if run == this then
 		ring()
 	end

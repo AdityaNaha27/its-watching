@@ -1,6 +1,7 @@
 --!strict
 -- Shows the scares that only this player sees or hears. The server decides
--- when. Nothing here moves the camera or takes control away.
+-- when. Nothing here moves the camera, except that whoever checks the office
+-- cameras after the fuse is held there by CameraDeskController.
 -- Every number is in ScareConfig.
 
 local ContentProvider = game:GetService("ContentProvider")
@@ -15,11 +16,13 @@ local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig"))
 local See = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("See"))
 local Figure = require(Client:WaitForChild("Figure"))
+local LobbySounds = require(Client:WaitForChild("LobbySounds"))
 local LiveFeed = require(Client:WaitForChild("LiveFeed"))
 local Observer = require(Client:WaitForChild("Observer"))
 local ObserverPoses = require(Client:WaitForChild("ObserverPoses"))
 local ObserverScream = require(Client:WaitForChild("ObserverScream"))
 local SecurityFeed = require(Client:WaitForChild("SecurityFeed"))
+local CameraDeskController = require(script.Parent:WaitForChild("CameraDeskController"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local OfficeMonitorController = require(script.Parent:WaitForChild("OfficeMonitorController"))
@@ -147,31 +150,6 @@ function handlers.ExtraPerson(this, cameraName, other: Player?)
 	return wasSeen
 end
 
--- Waits until they have watched the screen for long enough ("caught"), have
--- seen it and looked away ("gone"), or never looked at all ("missed").
-local function waitForStare(this: number, point: Vector3, waitSeconds: number, stareSeconds: number, isVisible: () -> boolean): string
-	local begun, seen, away = os.clock(), 0, 0
-	while not isStopped(this) do
-		local passed = task.wait(0.05)
-		local angle = degreesTo(point)
-		if angle < Config.Look.SeenDegrees and isVisible() then
-			seen += passed
-			away = 0
-			if seen >= stareSeconds then
-				return "caught"
-			end
-		elseif angle > Config.Look.AwayDegrees then
-			away += passed
-		end
-		if seen >= Config.Look.SeenSeconds and away > Config.Look.AwaySeconds then
-			return "gone"
-		elseif seen < Config.Look.SeenSeconds and os.clock() - begun > waitSeconds then
-			return "missed"
-		end
-	end
-	return "missed"
-end
-
 type Face = { feed: SecurityFeed.Feed, observer: Observer.Observer }
 
 -- His face, ready but hidden, in front of all six screens.
@@ -293,8 +271,9 @@ local function runAtCamera(this: number, live: LiveFeed.LiveFeed, feed: Security
 	end
 end
 
--- Every screen: him, then nothing, then the hotel again.
-local function screamOnScreens(this: number, faces: { Face })
+-- Every screen: him, then nothing, then the hotel again. `onScreamed` is called
+-- when his face has gone.
+local function screamOnScreens(this: number, faces: { Face }, onScreamed: () -> ())
 	local settings = Config.OfficeFromBehind
 	for index, face in faces do
 		OfficeMonitorController.setCovered(index, true)
@@ -313,6 +292,7 @@ local function screamOnScreens(this: number, faces: { Face })
 		face.feed.setNotice("NO SIGNAL")
 		face.feed.setStatic(0.1)
 	end
+	onScreamed()
 	local deadUntil = os.clock() + settings.DeadSeconds
 	while not isStopped(this) and os.clock() < deadUntil do
 		for _, face in faces do
@@ -322,19 +302,27 @@ local function screamOnScreens(this: number, faces: { Face })
 	end
 end
 
-function handlers.OfficeFromBehind(this)
+-- For the one who checked the cameras, and for teammates at the desk. Only the
+-- first is held at the screens.
+function handlers.OfficeFromBehind(this, isWatcher: boolean)
+	local begun = os.clock()
 	local settings = Config.OfficeFromBehind
 	local office = (Workspace :: any).Hotel.Office :: Model
 	local monitor = (office :: any).Monitors.Monitor5 :: BasePart
+	local function waitUntil(seconds: number)
+		while not isStopped(this) and os.clock() - begun < seconds do
+			RunService.PreRender:Wait()
+		end
+	end
 	-- High in the far corner, looking back at the desk and the doorway.
 	local eye = Instance.new("Model")
 	eye:SetAttribute("View", CFrame.lookAt(Vector3.new(3, -12.6, 1010), Vector3.new(-3.4, -15.8, 988)))
 
-	waitUntilUnwatched(this, monitor.Position, 6)
+	-- Everything is made ready while the screens still look normal.
 	local feed = SecurityFeed.new(monitor, localPlayer:WaitForChild("PlayerGui"), "OfficeBehind")
+	feed.gui.Enabled = false
 	feed.setLabel("OFFICE")
 	feed.setStatic(1)
-	OfficeMonitorController.setCovered(5, true)
 	feed.setNotice("")
 	local live = LiveFeed.new(feed, office, eye, settings.Darkest, {
 		from = settings.Backlight.From,
@@ -352,7 +340,12 @@ function handlers.OfficeFromBehind(this)
 	-- Cut off with the picture. Only its echo is left to ring.
 	local scream = ObserverScream.prepare(settings.ScreamLead + settings.ScreamSeconds)
 	live.step()
-	task.wait(settings.StaticSeconds)
+
+	waitUntil(settings.AppearsAt)
+	OfficeMonitorController.setCovered(5, true)
+	feed.gui.Enabled = true
+	LobbySounds.PlayStatic(monitor, settings.StaticSeconds)
+	waitUntil(settings.AppearsAt + settings.StaticSeconds)
 	feed.setStatic(0)
 
 	local isShowing = true
@@ -368,8 +361,9 @@ function handlers.OfficeFromBehind(this)
 			task.wait(1 / settings.FramesPerSecond)
 		end
 	end)
-	local result = waitForStare(this, monitor.Position, settings.WaitSeconds, settings.StareSeconds, isNear(monitor.Position))
-	if result == "caught" then
+	waitUntil(settings.ScreamAt - settings.ZoomSeconds - settings.SnapSeconds - settings.HoldSeconds - settings.RunSeconds)
+	-- A teammate who has walked away by now is spared.
+	if not isStopped(this) and (isWatcher or isNear(monitor.Position)()) then
 		stance.isHeld = true
 		local view = eye:GetAttribute("View") :: CFrame
 		local face = snapToCamera(this, live, feed, observer, view)
@@ -377,10 +371,11 @@ function handlers.OfficeFromBehind(this)
 			scream.play(1, 0)
 		end)
 		feed.gui.Enabled = false
-		screamOnScreens(this, faces)
-	else
-		feed.setStatic(1)
-		task.wait(0.25)
+		screamOnScreens(this, faces, function()
+			if isWatcher then
+				task.delay(settings.LetGoAfter, CameraDeskController.close)
+			end
+		end)
 	end
 	isShowing = false
 	scream.destroy()
@@ -392,7 +387,10 @@ function handlers.OfficeFromBehind(this)
 	end
 	feed.gui:Destroy()
 	eye:Destroy()
-	return result ~= "missed"
+	if isWatcher then
+		CameraDeskController.close()
+	end
+	return true
 end
 
 function handlers.AcrossStreet(this)

@@ -579,7 +579,7 @@ Also on this floor, up to twice a shift, a door slams while someone is in a room
 
 Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without the overseer's approval. A shift uses five to seven of these, picked at random, with long gaps. In one shift the baby may cry up to three times, each player may hear the breath once, and everything else, including the feet under a door, happens once at most. Something new always comes before a repeat. None takes control away from the player.
 
-- **Office monitors** (only the watcher sees): a figure on floor 7 with its back to the camera; one more person than is really up there; the office itself from behind the watcher, with somebody in the doorway.
+- **Office monitors** (only the watcher sees): a figure on floor 7 with its back to the camera; one more person than is really up there.
 - **Floor 7:** a closed room knocks back; room 704 stands open when they return; light and two feet under a door, which step away; a baby crying behind a door, which stops dead when someone reaches it.
 - **Ground floor:** the pram from the storeroom blocks the corridor, facing them; somebody across the street, gone after a look away (only one player sees).
 - **Anywhere, to someone alone:** every sound stops, then one breath behind them.
@@ -588,15 +588,17 @@ Turned down by the overseer: passing footsteps, the desk bell, the staring recep
 
 ### The one jumpscare
 
-Asked for by the overseer on 27 December 2026. It grows out of the office monitor scare, so it can happen once a shift at most, and only to whoever is watching.
+Asked for by the overseer on 27 December 2026. Changed on 30 December 2026, because it was too easy to miss: it is now part of the story and happens once in every shift.
 
-1. The Observer stoops in the doorway, looking at the watcher's back, seen only on the office screen. If they look away in time, he is simply gone.
-2. If they keep staring, the security camera zooms in on him. His head snaps round to it, he stares into it for half a second, then he runs at it.
-3. His face fills all six screens, head tilted, jaw and eyes far too wide, with a scream.
-4. All six screens lose signal for four seconds. Then they work again and he is gone.
-5. Everyone else hears a slow, echoing laugh from far away. The watcher does not.
+1. Pressing E at the office desk moves the player's view in until all six screens fill it. E steps back. This works all night.
+2. After the fuse is fitted, the first player to check the cameras is held there, with no way out offered. If somebody was already watching, it starts for them a few seconds later.
+3. About two calm seconds. Then static on one screen, and it shows the office from behind them, with the Observer stooping in the doorway.
+4. The security camera zooms in on him. His head snaps round to it, he stares into it for half a second, then he runs at it.
+5. Five seconds after they looked, his face fills all six screens, head tilted, jaw and eyes far too wide, with a scream.
+6. All six screens lose signal for four seconds, and the player is put back at the desk. Then the phone rings.
+7. Teammates at the desk see and hear it on the screens too, but are free to walk away. Everyone else hears a slow, echoing laugh from far away.
 
-Their view and movement are never taken over. There is no fast flashing.
+If the player leaves the game before the scream, it waits for the next one to check. There is no fast flashing.
 
 ### The receptionist
 

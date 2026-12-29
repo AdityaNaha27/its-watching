@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig"))
+local CameraDeskService = require(script.Parent:WaitForChild("CameraDeskService"))
 local DoorService = require(script.Parent:WaitForChild("DoorService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
@@ -52,6 +53,9 @@ local isCounted = false
 local waitingFor: Player? = nil
 -- He has already laughed for the others during this scare.
 local hasLaughed = false
+-- The jumpscare on the cameras, and who watches it over their shoulder.
+local BEHIND = "OfficeFromBehind"
+local audience: { [Player]: boolean } = {}
 -- Goes up at every reset, so an old scare knows to stop.
 local run = 0
 local hasVisitedFloor7 = false
@@ -249,24 +253,66 @@ add("ExtraPerson", {
 	end,
 })
 
-add("OfficeFromBehind", {
-	label = "11. Watched from behind",
+-- Shows him behind whoever checks the cameras after the fuse. They are held
+-- there until it is over. Teammates at the desk see it too, but may walk away.
+-- `onDone` hears whether it came as far as the scream. Nothing random may get
+-- in the way of it.
+local function showBehind(watcher: Player, onDone: (wasScreamed: boolean) -> ()): boolean
+	if activeName == BEHIND then
+		return false
+	end
+	if activeName then
+		event:FireAllClients("Clear")
+		finish(activeName)
+	end
+	table.clear(audience)
+	for _, person in pickPeople(nil, isAtMonitors) do
+		if person.player ~= watcher then
+			audience[person.player] = true
+		end
+	end
+	CameraDeskService.open(watcher, true)
+	sendTo(BEHIND, watcher, true)
+	for player in audience do
+		event:FireClient(player, BEHIND, false)
+	end
+	uses[BEHIND] = (uses[BEHIND] or 0) + 1
+	local this = run
+	task.spawn(function()
+		local function isGoing(): boolean
+			local character = watcher.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			return run == this
+				and activeName == BEHIND
+				and humanoid ~= nil
+				and humanoid.Health > 0
+				and os.clock() - activeSince < 25
+		end
+		while isGoing() do
+			task.wait(0.2)
+		end
+		if run ~= this then
+			return
+		end
+		finish(BEHIND)
+		onDone(hasLaughed)
+	end)
+	return true
+end
+
+function ScareService.showBehind(watcher: Player, onDone: (wasScreamed: boolean) -> ()): boolean
+	return showBehind(watcher, onDone)
+end
+
+-- Only for the test menu. In a shift it is part of the first job.
+add(BEHIND, {
+	label = "11. Jumpscare on the cameras",
 	hint = "Stand at the office monitors",
 	try = function(tester)
-		local doorway = Vector3.new(0, -15.5, 986)
-		for _, person in pickPeople(tester, isAtMonitors) do
-			local isClear = true
-			for _, other in getPeople() do
-				if other.player ~= person.player and (other.head - doorway).Magnitude < 9 then
-					isClear = false
-				end
-			end
-			if isClear then
-				sendTo("OfficeFromBehind", person.player)
-				return true
-			end
+		if not tester or #pickPeople(tester, isAtMonitors) == 0 then
+			return false
 		end
-		return false
+		return showBehind(tester, function() end)
 	end,
 })
 
@@ -613,12 +659,12 @@ end
 -- A player's own scare is over. If they never looked, it can come back later.
 -- The one at the screens is being screamed at. Everyone else hears him laugh.
 local function laughForOthers(watcher: Player)
-	if activeName ~= "OfficeFromBehind" or watcher ~= waitingFor or hasLaughed then
+	if activeName ~= BEHIND or watcher ~= waitingFor or hasLaughed then
 		return
 	end
 	hasLaughed = true
 	for _, person in getPeople() do
-		if person.player ~= watcher then
+		if person.player ~= watcher and not audience[person.player] then
 			event:FireClient(person.player, "FarLaugh")
 		end
 	end

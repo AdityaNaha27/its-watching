@@ -113,15 +113,16 @@ local HotelConfig = {
 		OrdersDelay = 1,
 		-- They are told anyway if nobody has left the lift by then.
 		OrdersLatest = 12,
+		-- Whoever finds camera B dead sees it for this long before the news.
+		NewsAfter = 2.5,
+		-- Somebody already at the cameras when the fuse goes in has this long.
+		WatchedAfter = 4,
 	},
 
 	-- The second job: the phone call, and the key in the bath on floor 12.
 	SecondJob = {
-		-- After someone checks camera B. First the jumpscare may happen, then
-		-- the phone rings once that is over.
-		ScareAfter = 2,
-		RingAfter = 9,
-		RingLatest = 25,
+		-- After the jumpscare on the cameras is over and the screens are back.
+		RingAfter = 3,
 		RingEvery = 3.6,
 		ValveSeconds = 2.8,
 		ValveDegrees = 420,
@@ -284,6 +285,14 @@ local HotelConfig = {
 		GrainPerSecond = 9,
 		StaticEvery = NumberRange.new(9, 40),
 		StaticSeconds = NumberRange.new(0.12, 0.6),
+		-- Looking through the cameras: how long the view takes to move in, and
+		-- how much further back it stays than it has to.
+		ViewSeconds = 0.6,
+		ViewMargin = 1.05,
+		-- Moved further away than this, they are not at the screens any more.
+		ViewReach = 16,
+		-- Nobody is ever held there for longer than this.
+		LongestLock = 12,
 	},
 
 	Talk = {

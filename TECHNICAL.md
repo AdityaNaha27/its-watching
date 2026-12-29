@@ -116,6 +116,7 @@ A module that fails is reported in the output and skipped.
 | `Client/PaperSheet` | A paper held up to read: one picture of the page, pressed to bring it closer, dragged about | Tested in Studio with a mouse. Touch and controller not tried on a real device |
 | `Client/Controllers/JournalController` | The page being read, and the journal window. J, D-pad down, or a button on phones | Tested in Studio. Controller not tested |
 | `Client/LiveFeed` | Shows a real floor on a screen: copies it once with its lamps painted on, then moves grey copies of the people in it | Tested in Studio, 3 simulated players |
+| `Server/Services/CameraDeskService`, `Client/Controllers/CameraDeskController` | Looking through the office cameras with all six screens in view. Settings in `HotelConfig.Monitors` | Tested in Studio, 1 and 3 simulated players |
 | `Client/Controllers/OfficeMonitorController` | The six office screens. Runs only for players in the office. Settings in `HotelConfig.Monitors` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/LiftCabController` | The shudder while riding. Follows the head movement setting | Tested in Studio |
 | `Server/Services/DoorService` | Hinged doors and locks | Tested in Studio, 3 simulated players |
@@ -410,7 +411,7 @@ Check Roblox's Community Standards first. No realistic blood, wounds, gore or bo
 - `SecondJobService` runs from the second look at the monitors to the key: the phone, the lift stop `Floor12`, the bath, the valve and the item `Key1207`. Its numbers are under `SecondJob` in `HotelConfig`, and the call is `Dialogue.Phone`.
 - The pipe puzzle: `Shared/PipeRules` makes boards and follows the water, `PipeService` decides, `PipeBoard` draws, and `PipePuzzleController` shows it close up and on the part tagged `PipeScreen` in `HydroInside.PipePanel` (in the place, not in Git). Settings are under `Pipes` in `HotelConfig`, pictures in `art/floor12` (`pipes.py`). The one at the panel sees their own turns at once and is only corrected when the server refuses one. Test menu: "Fix the pipes in the hydro room".
 - In `Dialogue`, `{dear|dears}` says the first word to a lone player and the second to a team (`TalkService.fitToTeam`).
-- After the second look it offers the jumpscare through `ScareService.offer`, which keeps to its limit but not to the gaps or the total. The phone rings once that is over, or after `RingLatest`.
+- `FirstJobService` counts the second look as done only once `ScareService.showBehind` reports the scream. The phone rings `RingAfter` seconds after that.
 - Room 1204's bathroom is a second room behind the door `Room1204Bathroom`. The bath, key and window are in there.
 - Lift doors carry their seam, edges and panels as unanchored `Trim` parts welded to each door, so they move with it.
 - The bath is a union, so its water is a union too and only its height changes. The water cannot be hit by rays, so the key can be aimed at through it.
@@ -435,7 +436,9 @@ Check Roblox's Community Standards first. No realistic blood, wounds, gore or bo
 
 ## The jumpscare
 
-- It is the second half of `OfficeFromBehind`. `ScareController` waits until the watcher has stared for `StareSeconds`. Looking away first ends it quietly.
+- `ScareService.showBehind(player, onDone)` starts it. It ends any other scare first and is never picked at random. `CameraDeskService` holds the player still and `CameraDeskController` moves their view. `ScareController` runs it by the clock: `AppearsAt`, `ScreamAt` and `LetGoAfter`.
+- During it the player has the attribute `InScene`, which hides prompts and holds back news. `LongestLock` frees them if anything goes wrong.
+- Tested by `tests/CamerasTest`, 3 simulated players.
 - It runs only on the watcher's device. It tells the server when the scream starts, and `ScareService` then sends `FarLaugh` to everyone else in the run, once per scare.
 - Every timing, sound and volume is under `OfficeFromBehind`, `Laugh` and `FarLaugh` in `Shared/ScareConfig`. `Client/ObserverLaugh` plays the laugh after the window scare only. It also holds the echo that the laugh and the monitors scream share, under `Echo` in the config. A compressor on the scream limits its loudness.
 - The passage behind him is lit in the picture only (`Backlight`, a `Glow` in `LiveFeed`), and his body is darkened with `BodyShade`, so he stands out as a shape. The real room is unchanged.

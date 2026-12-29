@@ -10,12 +10,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).FirstJob
+local CameraDeskService = require(script.Parent:WaitForChild("CameraDeskService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local ItemService = require(script.Parent:WaitForChild("ItemService"))
 local LiftService = require(script.Parent:WaitForChild("LiftService"))
 local LightSwitchService = require(script.Parent:WaitForChild("LightSwitchService"))
+local ScareService = require(script.Parent:WaitForChild("ScareService"))
 local TalkService = require(script.Parent:WaitForChild("TalkService"))
 
 local FirstJobService = {}
@@ -96,21 +98,39 @@ function FirstJobService.onRechecked(listener: () -> ())
 	table.insert(listeners, listener)
 end
 
-local function useMonitors(player: Player, object: Instance)
-	-- Once checked, nothing on screen should cover the pictures.
-	object:RemoveTag("Interactable")
-	if isFixed then
+-- The one who checks the working camera meets the Observer. If they leave the
+-- game before he screams, it waits for the next one.
+local function meetObserver(player: Player)
+	local this = run
+	ScareService.showBehind(player, function(wasScreamed)
+		if run ~= this or not wasScreamed or isRechecked then
+			return
+		end
 		isRechecked = true
-		InteractionService.say(player, "Camera B is back. Nothing up there")
 		for _, listener in listeners do
 			task.spawn(listener)
 		end
+	end)
+end
+
+local function useMonitors(player: Player, _object: Instance)
+	if ScareService.getActive() == "OfficeFromBehind" then
+		InteractionService.say(player, "Somebody is at the cameras")
+		return
+	elseif isFixed and not isRechecked then
+		meetObserver(player)
+		return
+	end
+	CameraDeskService.open(player, false)
+	if isChecked then
 		return
 	end
 	isChecked = true
 	LiftService.setLocked(STOP, false)
 	updateJob()
-	if not isFixed then
+	local this = run
+	task.wait(Config.NewsAfter)
+	if run == this and not isFixed then
 		InteractionService.announce("Camera B has no signal. Take the lift up to the 7th floor and find out why")
 	end
 end
@@ -124,7 +144,13 @@ local function useFuseBox(player: Player, object: Instance)
 		InteractionService.playSound("FuseFit", (object :: Model).PrimaryPart :: BasePart)
 		InteractionService.announce(`{player.DisplayName} fitted the fuse. Camera B is working again`)
 		InteractionService.announce("Go back to the office and check it on the monitors")
-		monitors:AddTag("Interactable")
+		local this = run
+		task.wait(Config.WatchedAfter)
+		-- Somebody may have been watching it come back.
+		local watcher = CameraDeskService.getViewers()[1]
+		if run == this and watcher and not isRechecked then
+			meetObserver(watcher)
+		end
 	elseif not isBoxSeen then
 		isBoxSeen = true
 		updateJob()
@@ -176,7 +202,6 @@ local function reset()
 	isRechecked = false
 	LiftService.setLocked(STOP, true)
 	setFixed(false)
-	monitors:AddTag("Interactable")
 end
 
 function FirstJobService.Init()
@@ -184,6 +209,7 @@ function FirstJobService.Init()
 	floor = hotel:WaitForChild("Floor7")
 	monitors = hotel:WaitForChild("Office"):WaitForChild("MonitorDesk")
 	monitors:SetAttribute("PromptLow", true)
+	monitors:AddTag("Interactable")
 	InteractionService.register("Monitors", useMonitors)
 	InteractionService.register("FuseBox", useFuseBox)
 	HotelService.onReset(reset)
