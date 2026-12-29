@@ -16,12 +16,18 @@ local MovementController = require(script.Parent:WaitForChild("MovementControlle
 local AFTER_VIEW = Enum.RenderPriority.Camera.Value + 2
 -- Where this player holds it, compared with their eyes.
 local OWN_HAND = Vector3.new(0.35, -0.4, -0.2)
+-- Where a teammate's fist closes round it, and where its glass is.
+local IN_HAND = CFrame.new(0, -0.12, -0.42)
+local GLASS = CFrame.new(0, 0, -0.655) * CFrame.Angles(0, math.rad(90), 0)
 -- The beam meets the middle of the view this far ahead, in studs.
 local MEETS_AT = 9
 
 type Torch = {
 	character: Model,
-	body: Part,
+	-- What teammates see: the flashlight itself, and its glass.
+	body: BasePart,
+	glass: Part,
+	-- Unseen. The light comes from here.
 	lens: Part,
 	lights: { { light: SpotLight, brightness: number, isOwnOnly: boolean } },
 	isOn: boolean,
@@ -45,6 +51,9 @@ local random = Random.new()
 
 local torches: { [Player]: Torch } = {}
 local folder: Folder
+local master: BasePart
+-- How its model has to be turned to point ahead.
+local home: CFrame
 
 local function createPart(name: string, size: Vector3, color: Color3, material: Enum.Material): Part
 	local part = Instance.new("Part")
@@ -80,6 +89,7 @@ local function remove(player: Player)
 	if torch then
 		torches[player] = nil
 		torch.body:Destroy()
+		torch.glass:Destroy()
 		torch.lens:Destroy()
 	end
 end
@@ -91,8 +101,13 @@ local function add(player: Player, character: Model)
 	if not root or not root:IsA("BasePart") or player.Character ~= character then
 		return
 	end
-	local body = createPart("Torch", Vector3.new(0.24, 0.24, 0.9), Color3.fromRGB(38, 38, 40), Enum.Material.Metal)
-	local lens = createPart("Lens", Vector3.new(0.3, 0.3, 0.12), Config.Color, Enum.Material.Neon)
+	local body = master:Clone()
+	body.Name = "Torch"
+	body.Transparency = 1
+	body.Parent = folder
+	local glass = createPart("Glass", Vector3.new(0.02, 0.33, 0.33), Config.Color, Enum.Material.Neon)
+	glass.Shape = Enum.PartType.Cylinder
+	local lens = createPart("Lens", Vector3.one * 0.1, Config.Color, Enum.Material.SmoothPlastic)
 	local arm = {}
 	for _, name in { "RightShoulder", "RightElbow", "RightWrist" } do
 		local joint = character:FindFirstChild(name, true)
@@ -107,6 +122,7 @@ local function add(player: Player, character: Model)
 	torches[player] = {
 		character = character,
 		body = body,
+		glass = glass,
 		lens = lens,
 		lights = lights,
 		isOn = false,
@@ -127,9 +143,10 @@ local function setOn(torch: Torch, on: boolean)
 	HotelSounds.play(if on then "FlashlightOn" else "FlashlightOff", torch.body)
 end
 
-local function place(torch: Torch, at: CFrame)
-	torch.body.CFrame = at
-	torch.lens.CFrame = at * CFrame.new(0, 0, -0.5)
+local function place(torch: Torch, at: CFrame, isOwn: boolean)
+	torch.body.CFrame = at * home
+	torch.glass.CFrame = at * GLASS
+	torch.lens.CFrame = at * CFrame.new(0, 0, if isOwn then -0.5 else -0.7)
 end
 
 -- How bright the bulb is at this moment.
@@ -194,7 +211,7 @@ local function update(deltaTime: number)
 		local isOwn = player == Eyes.get()
 		local shown = if on and not isOwn then 0 else 1
 		if torch.body.Transparency ~= shown then
-			torch.body.Transparency, torch.lens.Transparency = shown, shown
+			torch.body.Transparency, torch.glass.Transparency = shown, shown
 		end
 		if isOwn then
 			if HotelController.isInside() then
@@ -203,7 +220,7 @@ local function update(deltaTime: number)
 				local hand = eyes * OWN_HAND
 				local aim = CFrame.lookAt(hand, eyes * Vector3.new(0, 0, -MEETS_AT), eyes.UpVector)
 				torch.aim = torch.aim.Rotation:Lerp(aim.Rotation, 1 - math.exp(-Config.Follow * deltaTime))
-				place(torch, CFrame.new(hand) * torch.aim * getSway(torch, deltaTime))
+				place(torch, CFrame.new(hand) * torch.aim * getSway(torch, deltaTime), true)
 			end
 			burn(torch, isOwn, deltaTime)
 			continue
@@ -216,7 +233,7 @@ local function update(deltaTime: number)
 		if hand and root and hand:IsA("BasePart") and root:IsA("BasePart") then
 			local _, yaw = root.CFrame:ToOrientation()
 			local aim = CFrame.fromOrientation(math.rad(torch.pitch), yaw, 0)
-			place(torch, CFrame.new(hand.Position) * aim * CFrame.new(0, 0, -0.35))
+			place(torch, CFrame.new(hand.Position) * aim * IN_HAND, false)
 		end
 		burn(torch, isOwn, deltaTime)
 	end
@@ -245,6 +262,8 @@ local function updateArms(deltaTime: number)
 end
 
 function FlashlightController.Start()
+	master = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Flashlight") :: BasePart
+	home = master:GetAttribute("Home") :: CFrame
 	folder = Instance.new("Folder")
 	folder.Name = "Flashlights"
 	folder.Parent = Workspace

@@ -333,6 +333,7 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - When Script Sync stops with "Error during sync" (30 December 2026), the files on disk no longer reach Studio. `InstanceFileSyncService:GetStatus(folder)` tells. Changes must then be made in both places until it is started again from the Explorer.
 - The player attribute `InScene` hides the prompts while a scene holds the view.
 - A flashlight is five spotlights inside each other (`HotelConfig.Flashlight.Lights`), because one has a hard edge. Two of them are only for whoever looks along it.
+- The flashlight teammates hold is `ReplicatedStorage.Assets.Flashlight`, in the place and not in Git. Model asset 110733243294955 (`art/props/Torch.glb`, made by `torch.py`, 2,300 triangles). Its `Home` attribute turns it to point ahead.
 - A flat decoration must face away from its wall. After placing any, cast a ray from in front of several points of it: each must hit the wall just behind.
 - Test menu: "Go to the generator", "Plug in a battery", and "Woman in White: stay away for two minutes".
 
