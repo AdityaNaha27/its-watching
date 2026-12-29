@@ -295,6 +295,25 @@ local HotelConfig = {
 		LongestLock = 12,
 	},
 
+	-- The tiny lights over papers, keys, the fuse and batteries.
+	Beacon = {
+		PaperColor = Color3.fromRGB(240, 244, 255),
+		ItemColor = Color3.fromRGB(255, 38, 28),
+		-- How close someone has to be, in studs. The second is for a battery
+		-- that lies in the open, so it does not give itself away.
+		Distance = 25,
+		OpenBatteryDistance = 8,
+		-- Of the whole glow, and how far above the object it floats, in studs.
+		Size = 0.6,
+		Height = 0.22,
+		LightRange = 3,
+		LightBrightness = 1.3,
+		-- It slowly brightens and dims, down to this much. Never a flash.
+		BreathSeconds = 4,
+		Dimmest = 0.5,
+		FadeSeconds = 0.7,
+	},
+
 	Talk = {
 		-- How far away people can hear someone speak, in studs.
 		HearingDistance = 30,

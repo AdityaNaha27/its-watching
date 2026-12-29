@@ -117,6 +117,7 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/JournalController` | The page being read, and the journal window. J, D-pad down, or a button on phones | Tested in Studio. Controller not tested |
 | `Client/LiveFeed` | Shows a real floor on a screen: copies it once with its lamps painted on, then moves grey copies of the people in it | Tested in Studio, 3 simulated players |
 | `Server/Services/CameraDeskService`, `Client/Controllers/CameraDeskController` | Looking through the office cameras with all six screens in view. Settings in `HotelConfig.Monitors` | Tested in Studio, 1 and 3 simulated players |
+| `Client/Controllers/BeaconController` | The tiny lights over papers, items and batteries, for each player on their own. It follows the `Interactable` tag, so anything of kind `Paper`, `Item` or `Appliance` gets one while it can be used. Settings in `HotelConfig.Beacon` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/OfficeMonitorController` | The six office screens. Runs only for players in the office. Settings in `HotelConfig.Monitors` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/LiftCabController` | The shudder while riding. Follows the head movement setting | Tested in Studio |
 | `Server/Services/DoorService` | Hinged doors and locks | Tested in Studio, 3 simulated players |

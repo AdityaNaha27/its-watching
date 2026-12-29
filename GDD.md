@@ -575,6 +575,10 @@ Opens after the phone call in step 1. Same look as floor 7. Aims for 6 to 8 minu
 
 Also on this floor, up to twice a shift, a door slams while someone is in a room, with a fast, hard creak. It never locks, never happens in 1207, and never in 1204 during the window scare.
 
+### Lights over things that matter
+
+Asked for by the overseer on 30 December 2026, because readable notes were taken for decoration. A tiny soft light floats over them and slowly brightens and dims. White is for notes and goes out once that player has read it. Red is for the fuse, keys and batteries, and goes out when they are taken. Loose sheets that are only decoration never have one. Batteries have none until their hiding place is open, and the key to room 1207 has none until the bath is empty, so the searching still matters.
+
 ### The first wrong things
 
 Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without the overseer's approval. A shift uses five to seven of these, picked at random, with long gaps. In one shift the baby may cry up to three times, each player may hear the breath once, and everything else, including the feet under a door, happens once at most. Something new always comes before a repeat. None takes control away from the player.
