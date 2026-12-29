@@ -17,7 +17,7 @@ local feeds = {}
 local results, fails, helloed, seen = {}, 0, 0, {}
 local said = setmetatable({}, { __index = function(t, p) t[p] = {} return t[p] end })
 remote.OnServerEvent:Connect(function(p, kind, a)
-	if kind == "hello" then helloed += 1 elseif kind == "hands" then seen[p] = a elseif kind == "feeds" then feeds[p] = a elseif kind == "window" or kind == "towel" then feeds[p] = a elseif kind == "said" then table.insert(said[p], a) end
+	if kind == "hello" then helloed += 1 elseif kind == "hands" then seen[p] = a elseif kind == "feeds" then feeds[p] = a elseif kind == "window" or kind == "towel" or kind == "first" then feeds[p] = a elseif kind == "said" then table.insert(said[p], a) end
 end)
 local function waitFor(f, t) local e = os.clock() + (t or 15) while not f() and os.clock() < e do task.wait(0.05) end return f() end
 local function check(name, ok, detail)
@@ -111,6 +111,28 @@ local ok, err = pcall(function()
 	check("nobody's view is taken over", not see(a).held)
 	check("the count was right", table.concat(shown, ",") == "11,10,9,8,9,10,11,12,13", table.concat(shown, ","))
 	check("doors open on floor 13", waitFor(function() return isOpen(thirteen) end, 14))
+	-- The Woman in White's first appearance.
+	local First = require(script.Parent.Services.FirstSightService)
+	local Woman = require(script.Parent.Services.WomanService)
+	local function first(p) feeds[p] = nil remote:FireClient(p, "first") waitFor(function() return feeds[p] end, 6) return feeds[p] or {} end
+	local function all(f) for _, p in list do if not f(first(p)) then return false end end return true end
+	check("she is there when the doors open", First.isPlaying() and all(function(v) return v.her and math.abs(v.her - 1011.6) < 1 end), first(a).her)
+	check("the dust does not hide her", all(function(v) return v.fog > 200 end), first(b).fog)
+	check("her tune plays", all(function(v) return v.tune end))
+	check("nobody can walk", root(a).Anchored and root(b).Anchored and root(c).Anchored)
+	check("everyone can still look", all(function(v) return v.view == "Custom" end), first(c).view)
+	check("flashlights are still dead", not a.Character:GetAttribute("Flashlight"))
+	check("everyone reads her words", waitFor(function() return all(function(v) return v.line == '"My baby... is that you?"' end) end, 12), first(a).line)
+	check("the tune stopped dead", all(function(v) return not v.tune end))
+	check("she is gone with the light", waitFor(function() return all(function(v) return not v.her and v.lamps["1009"] == 0 end) end, 8))
+	check("then she is close", waitFor(function() local v = first(b) return v.her and math.abs(v.her - 972.6) < 1 end, 6))
+	check("and gone again", waitFor(function() return all(function(v) return not v.her and v.lamps["970"] == 0 end) end, 3))
+	check("her last words", waitFor(function() return all(function(v) return v.line == [["You're not my baby."]] end) end, 5), first(a).line)
+	check("then they can walk", waitFor(function() return not First.isPlaying() and not root(a).Anchored and not root(b).Anchored and not root(c).Anchored end, 8))
+	task.wait(1.5)
+	check("the lights are as they were", first(a).lamps["970"] > 0.6 and first(a).lamps["970"] < 0.9, first(a).lamps["970"])
+	check("the dust has closed in", first(a).fog < 45, first(a).fog)
+	check("she is not on the floor yet", not Woman.getState().isHere)
 	check("only the flashlight that was on comes back", waitFor(function() return a.Character:GetAttribute("Flashlight") == true end, 3) and not b.Character:GetAttribute("Flashlight"))
 	task.wait(3)
 	check("still alive with people in it", Ride.getStage() == "Arrived")
@@ -148,6 +170,22 @@ local ok, err = pcall(function()
 	check("leaving in the middle is safe", waitFor(function() return Ride.getStage() == "Idle" and Lift.getStop() == "Reception" and thirteen.Bulb.Light.Brightness > 1 end, 20))
 	task.wait(2)
 	check("no glitch is left over", not see(a).glitch)
+
+	-- And while she is there.
+	Numbers.WaitSeconds = 45
+	for i, p in list do if i > 1 then remote:FireClient(p, "send", "SetReady", true) end end
+	waitFor(function() return Real.checkStart(a) == nil end, 20)
+	remote:FireClient(a, "send", "StartRun")
+	check("a third shift starts", waitFor(function() for _, p in list do if not placed(p) then return false end end return true end, 40))
+	waitFor(function() return look(a, a).ready end, 20)
+	for i, p in list do at(p, i * 2 - 4, 183, 951) end task.wait(0.5)
+	task.spawn(First.play)
+	task.wait(3)
+	check("she can be met again", First.isPlaying() and first(a).her ~= nil)
+	remote:FireClient(a, "send", "CancelRun")
+	check("ending the shift clears her away", waitFor(function() return not First.isPlaying() and thirteen.Parent.Floor13.Lights ~= nil and first(a).her == nil and not first(a).tune end, 20))
+	local far; for _, lamp in workspace.Hotel.Floor13.Lights:GetChildren() do if lamp:FindFirstChildOfClass("PointLight") and lamp.Position.Z > 1000 then far = lamp end end
+	check("the far light fails by itself again", far:HasTag("FailingLight") and math.abs(far.PointLight.Brightness - 0.75) < 0.01, far.PointLight.Brightness)
 	Towels.getStage = realStage
 end)
 if not ok then check("test ran to the end", false, err) end

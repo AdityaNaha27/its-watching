@@ -21,6 +21,16 @@ local GLOW_AHEAD = 4
 
 local DustyAirController = {}
 
+local FirstSight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).FirstSight
+-- 1 while the dust holds back, so people can see all the way down a corridor.
+local isThin = false
+local thinness = 0
+
+-- Thin at once. It closes in slowly afterwards.
+function DustyAirController.setThin(on: boolean)
+	isThin = on
+end
+
 local function createEmitter(parent: Instance, texture: string): ParticleEmitter
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Texture = texture
@@ -146,7 +156,9 @@ function DustyAirController.Start()
 		thickness = math.min(thickness + deltaTime / Config.CloseIn, 1)
 		local eased = 1 - (1 - thickness) ^ 3
 		Lighting.FogStart = Config.FogStart
+		thinness = if isThin then 1 else math.max(thinness - deltaTime / FirstSight.DustClosesIn, 0)
 		Lighting.FogEnd = FAR + (Config.FogEnd - FAR) * eased
+		Lighting.FogEnd += math.max(FirstSight.DustReach - Lighting.FogEnd, 0) * thinness ^ 2
 		cold.TintColor = Color3.new(1, 1, 1):Lerp(Config.ColdTint, eased)
 		cold.Saturation = Config.ColdSaturation * eased
 		cold.Contrast = Config.ColdContrast * eased

@@ -484,8 +484,6 @@ local ScareConfig = {
 		OpenAfter = 0.9,
 		-- Slower than usual.
 		DoorSeconds = 2.8,
-		-- The tune comes down the corridor once the doors are open.
-		NotesAfter = 1.3,
 		-- The lift dies once nobody has been in it for this long.
 		DeadAfter = 2,
 		NumberColor = Color3.fromRGB(255, 38, 24),
@@ -563,9 +561,50 @@ local ScareConfig = {
 			{ 2.8, 2 },
 			{ 4, -1 },
 		},
+		-- Between the last note and the first, when it is played again.
+		NotesRest = 1.5,
 		-- Heard from far down the corridor. In decibels.
 		NoteHigh = -5,
 		NoteBoost = 5,
+	},
+
+	-- The first time she is seen, as the lift opens on floor 13. Seconds.
+	FirstSight = {
+		-- Her tune comes down the corridor as the doors open. It would be played
+		-- this many times, but it stops dead when she speaks.
+		TunePlays = 3,
+		SpeaksAfter = 7.4,
+		Lines = { "My baby... is that you?", "You're not my baby." },
+		SecondsPerLetter = 0.075,
+		-- A longer wait after three dots.
+		PauseSeconds = 0.6,
+		-- How long a line stays once it is complete.
+		LineHolds = 1.5,
+		FirstLineSeconds = 3.9,
+		-- How bright, and for how long. Never more than two flashes a second.
+		FarDies = { { 0.35, 0.14 }, { 0.85, 0.5 }, { 0.15, 0.2 }, { 0.5, 0.42 } },
+		-- The two lights are this much brighter than usual, until it is over.
+		FarBoost = 3.2,
+		NearBoost = 2.4,
+		-- She stands this far behind a light, in studs, so it falls on her front.
+		BehindLight = 2.6,
+		NothingSeconds = 2,
+		NearDies = { { 0.3, 0.12 }, { 0.8, 0.45 } },
+		DarkSeconds = 0.9,
+		-- How long she is there the second time.
+		CloseSeconds = 0.55,
+		LastLineSeconds = 3.2,
+		NearReturns = { { 0.12, 0.35 }, { 0.3, 0.35 }, { 0.6, 0.3 } },
+		-- Her head tips over by this many degrees, and goes on tipping.
+		Tilt = 17,
+		TiltMore = 16,
+		BreathVolume = 0.3,
+		-- The hotel's own sounds stay away for all of it.
+		HushSeconds = 26,
+		-- The dust would hide her at that distance, so it waits. It closes in
+		-- while the last light is out.
+		DustReach = 230,
+		DustClosesIn = 2,
 	},
 
 	-- The Woman in White on floor 13: how she wanders and searches.

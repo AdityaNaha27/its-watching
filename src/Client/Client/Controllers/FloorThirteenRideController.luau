@@ -18,7 +18,7 @@ local MovementController = require(script.Parent:WaitForChild("MovementControlle
 
 -- After LiftCabController.
 local AFTER_CAB = Enum.RenderPriority.Camera.Value + 1
--- Long enough to cover the rest of the ride and the first look at floor 13.
+-- Long enough to cover the rest of the ride.
 local HUSH_SECONDS = 58
 
 type Settings = { Id: number, Start: number, Stop: number?, Volume: number, Speed: number }
@@ -35,6 +35,8 @@ local notes: { Sound } = {}
 local noteGroup: SoundGroup
 -- Goes up when a ride ends, so anything still to come knows to stop.
 local current = 0
+-- The same for the tune.
+local tune = 0
 local stopGlitches: { () -> () } = {}
 
 -- What moves the view: a knock that swings back, and a steady shaking.
@@ -134,12 +136,40 @@ local function rise(seconds: number)
 	end
 end
 
+-- Her tune, over and over. It winds down each time.
+function FloorThirteenRideController.playNotes(times: number)
+	tune += 1
+	local this = tune
+	noteGroup.Volume = 1
+	local last = Config.Notes[#Config.Notes][1]
+	for turn = 0, times - 1 do
+		for index, note in Config.Notes do
+			task.delay(turn * (last + Config.NotesRest) + note[1], function()
+				if this == tune then
+					notes[index]:Play()
+					notes[index].TimePosition = Config.Note.Start
+				end
+			end)
+		end
+	end
+end
+
+-- Cut off, with nothing left ringing.
+function FloorThirteenRideController.stopNotes()
+	tune += 1
+	noteGroup.Volume = 0
+	for _, sound in notes do
+		sound:Stop()
+	end
+end
+
 local function clear()
 	current += 1
+	FloorThirteenRideController.stopNotes()
 	shakeGoal = 0
 	knockStuds = 0
 	stopGlitching()
-	for _, list in { climbing, rising, notes } do
+	for _, list in { climbing, rising } do
 		for _, sound in list do
 			sound:Stop()
 		end
@@ -216,17 +246,6 @@ local actions: { [string]: (any) -> () } = {
 	end,
 	Open = function()
 		play("Doors")
-	end,
-	Notes = function()
-		local this = current
-		for index, note in Config.Notes do
-			task.delay(note[1], function()
-				if this == current then
-					notes[index]:Play()
-					notes[index].TimePosition = Config.Note.Start
-				end
-			end)
-		end
 	end,
 	Dead = function()
 		play("Dead")

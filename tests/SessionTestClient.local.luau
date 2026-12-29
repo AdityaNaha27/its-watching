@@ -68,6 +68,14 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			picture = held and held.Image,
 			busy = require(script.Parent.Interface).hasActiveWindow(),
 		})
+	elseif kind == "first" then
+		local line = game:GetService("Players").LocalPlayer.PlayerGui.Subtitles.Line
+		local tune = false
+		for _, sound in game:GetService("SoundService").LiftNotes:GetChildren() do if sound:IsA("Sound") and sound.IsPlaying then tune = true end end
+		local her = workspace:FindFirstChild("WomanInWhite")
+		local lamps = {}
+		for _, lamp in workspace.Hotel.Floor13.Lights:GetChildren() do local light = lamp:FindFirstChildOfClass("PointLight") if light then lamps[tostring(math.round(lamp.Position.Z))] = light.Brightness end end
+		remote:FireServer("first", { her = her and her:GetPivot().Position.Z, line = if line.TextTransparency < 0.5 then line.Text:sub(1, line.MaxVisibleGraphemes < 0 and -1 or line.MaxVisibleGraphemes) else "", tune = tune, fog = game:GetService("Lighting").FogEnd, lamps = lamps, view = workspace.CurrentCamera.CameraType.Name })
 	elseif kind == "scare" then
 		-- What this player could see or hear right now that is not real.
 		local gui = game:GetService("Players").LocalPlayer.PlayerGui

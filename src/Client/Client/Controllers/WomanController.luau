@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Woman
+local FirstSight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).FirstSight
 local Woman = require(Client:WaitForChild("Woman"))
 local WomanBreath = require(Client:WaitForChild("WomanBreath"))
 local WomanScream = require(Client:WaitForChild("WomanScream"))
@@ -223,7 +224,12 @@ local function update(passed: number, params: RaycastParams)
 		wantTurn = 14 * math.sin(doing * 0.7)
 	end
 	turn = ease(turn, wantTurn, 5, passed)
-	tilt = ease(tilt, wantTilt, 5, passed)
+	if mode == "Tilt" then
+		-- Already so when the light comes on.
+		tilt = FirstSight.Tilt + FirstSight.TiltMore * doing
+	else
+		tilt = ease(tilt, wantTilt, 5, passed)
+	end
 	rock = ease(rock, if mode == "Rock" then 1 else 0, 2.4, passed)
 
 	local voice = hum
@@ -250,7 +256,7 @@ local function update(passed: number, params: RaycastParams)
 	end
 
 	body.moveTo(at)
-	if (at.Position - Workspace.CurrentCamera.CFrame.Position).Magnitude < DRAWN_WITHIN then
+	if mode == "Meet" or (at.Position - Workspace.CurrentCamera.CFrame.Position).Magnitude < DRAWN_WITHIN then
 		duck = ease(duck, if isLowAhead(params) then 1 else 0, 8, passed)
 		body.setMotion({
 			steps = strides,

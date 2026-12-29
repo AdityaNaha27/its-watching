@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).LiftRide
+local FirstSightService = require(script.Parent:WaitForChild("FirstSightService"))
 local FlashlightService = require(script.Parent:WaitForChild("FlashlightService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
@@ -209,7 +210,8 @@ local function arrive(this: number): boolean
 	end
 	event:FireAllClients("Open")
 	LiftService.open(Config.DoorSeconds)
-	if not pause(this, Config.DoorSeconds) then
+	-- She is already there. The flashlights come back once she has gone.
+	if not FirstSightService.play() or run ~= this then
 		return false
 	end
 	FlashlightService.setDead(false)
@@ -271,11 +273,6 @@ local function play(this: number)
 		return
 	end
 	stage = "Arrived"
-	task.delay(Config.NotesAfter, function()
-		if run == this then
-			event:FireAllClients("Notes")
-		end
-	end)
 	JournalService.setJob("The lift has stopped on a floor that is not on its panel. Find out where you are.")
 	if dieBehindThem(this) then
 		stage = "Dead"

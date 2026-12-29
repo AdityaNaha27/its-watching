@@ -20,8 +20,8 @@ local ScareService = require(script.Parent:WaitForChild("ScareService"))
 local TowelRoomService = require(script.Parent:WaitForChild("TowelRoomService"))
 
 -- Door is waiting for one to open. Spot is the moment she sees someone, Wait is
--- standing outside a hiding place.
-export type Mode = "Walk" | "Stand" | "Rock" | "Listen" | "Look" | "Door" | "Spot" | "Chase" | "Wait" | "Catch"
+-- standing outside a hiding place. Meet and Tilt are only for FirstSightService.
+export type Mode = "Walk" | "Stand" | "Rock" | "Listen" | "Look" | "Door" | "Spot" | "Chase" | "Wait" | "Catch" | "Meet" | "Tilt"
 type Noise = { at: Vector3, loudness: number }
 type Person = { player: Player, character: Model, at: Vector3, stance: string, isLit: boolean, isHidden: boolean, isSafe: boolean }
 
@@ -799,6 +799,20 @@ end
 function WomanService.appearAt(where: Vector3, direction: Vector3?)
 	local nearest = getMap().getNearest(where, 20)
 	appear(nearest or places[1], direction)
+end
+
+-- Only stands there to be looked at. She does nothing by herself until she has
+-- been hidden again.
+function WomanService.pose(where: Vector3, direction: Vector3, doing: Mode)
+	vanish()
+	at = Vector3.new(where.X, Config.FloorHeight, where.Z)
+	facing = (direction * FLAT).Unit
+	setMode(doing)
+	tell(true)
+end
+
+function WomanService.hide()
+	vanish()
 end
 
 -- She is sure of someone, wherever they are.

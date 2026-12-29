@@ -17,31 +17,36 @@ local label: TextLabel
 local edge: UIStroke
 local count = 0
 
-local function speak(name: string, line: string)
-	if not HotelController.isInside() then
-		return
-	end
+-- Types a line out, starting with so many letters already there.
+local function show(text: string, first: number, secondsPerLetter: number, pauseSeconds: number, holdSeconds: number)
 	count += 1
 	local this = count
 	-- Clear of the buttons under a phone player's thumbs.
 	local isTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	label.Position = UDim2.fromScale(0.5, if isTouch then 0.32 else 0.82)
-	label.Text = `{name}:  "{line}"`
+	label.Text = text
 	label.TextTransparency = 0
 	edge.Transparency = 0.1
-	-- The name is there at once; the words follow.
-	local letters = utf8.len(label.Text) or #label.Text
-	for index = #name + 3, letters do
+	local letters = utf8.len(text) or #text
+	for index = first, letters do
 		label.MaxVisibleGraphemes = index
-		task.wait(Config.SecondsPerLetter)
+		task.wait(if text:sub(index - 2, index) == "..." then pauseSeconds else secondsPerLetter)
 		if count ~= this then
 			return
 		end
 	end
-	task.wait(Config.HoldSeconds)
+	task.wait(holdSeconds)
 	if count == this then
 		TweenService:Create(label, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
 		TweenService:Create(edge, TweenInfo.new(0.6), { Transparency = 1 }):Play()
+	end
+end
+
+-- Words that nobody was seen to say: no name, slower, and with a wait after
+-- three dots.
+function SubtitleController.whisper(line: string, secondsPerLetter: number, pauseSeconds: number, holdSeconds: number)
+	if HotelController.isInside() then
+		show(`"{line}"`, 1, secondsPerLetter, pauseSeconds, holdSeconds)
 	end
 end
 
@@ -63,8 +68,9 @@ function SubtitleController.Start()
 
 	local event = ReplicatedStorage:WaitForChild("InteractionEvent") :: RemoteEvent
 	event.OnClientEvent:Connect(function(action: string, name: string, line: string)
-		if action == "Speak" then
-			speak(name, line)
+		if action == "Speak" and HotelController.isInside() then
+			-- The name is there at once; the words follow.
+			show(`{name}:  "{line}"`, #name + 3, Config.SecondsPerLetter, Config.SecondsPerLetter, Config.HoldSeconds)
 		end
 	end)
 	LobbyController.onChanged(function(snapshot)
