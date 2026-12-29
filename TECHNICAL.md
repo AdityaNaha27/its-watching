@@ -298,7 +298,8 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - She never sees anyone in the first corridor by the lift, anyone hiding, or anyone she has just caught (`LeftAloneSeconds`).
 - `catch` anchors the body, sends `Catch` to everyone, blacks out the screen through `TowelRoomService.blackOut` and moves them to `WakeAt`. Lives will hook on to `WomanService.onCaught`. `HidingService.onMoved` tells her about hiding places being used.
 - On the caught player's device `WomanController` holds the camera (Scriptable) for `ScreamSeconds` and gives it back. `WomanScream` plays the scream.
-- Her scream, gasp and steps are our own, made by `scream.py` and `breath.py` in `art/woman-in-white`. The licensed gasp and bare steps were almost silent.
+- Her scream, steps and breath are our own, made by `scream.py`, `breath.py` and `spot_breath.py` in `art/woman-in-white`.
+- When she sees someone, `WomanBreath` plays one slow creak and a breath. The player she has seen (`Spotted` on `WomanEvent`) hears it without a place in the world, as if she were beside them, and the building goes quiet for them (`HotelAmbienceController.hush`).
 - Studio's recorder can leave out sounds that have a place in the world. `PlaybackLoudness` shows that they do play.
 - `tests/WomanTest` looks at hearing and walking, `tests/WomanChaseTest` at seeing, chasing and catching.
 - Settings are under `Woman` in `ScareConfig`. In the test menu: "Woman in White: she comes to where you are".

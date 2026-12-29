@@ -633,7 +633,7 @@ local ScareConfig = {
 		SureFar = 1,
 		-- Then she stands still with her arms opening, before she runs. Shorter
 		-- for someone who steps out right in front of her.
-		SpotSeconds = 1.1,
+		SpotSeconds = 1.5,
 		SpotSecondsNear = 0.6,
 		SpotNear = 9,
 		-- The same as a player who runs, and they tire after 6 seconds.
@@ -675,11 +675,15 @@ local ScareConfig = {
 		-- While she chases, the same tune, too fast and shaking.
 		FranticSpeed = 1.75,
 		FranticVolume = 3.4,
-		-- A breath in, when she sees someone.
-		-- Our own, like her steps: art/woman-in-white/breath.py.
-		GaspId = 135688194522924,
-		GaspSpeed = 1,
-		GaspVolume = 1.3,
+		-- When she sees someone: silence, one joint giving way and a breath drawn
+		-- in. Quiet on purpose. `JointStops` is where in the recording it ends.
+		JointId = 9113546532,
+		JointSpeed = 0.4,
+		JointStops = 0.45,
+		JointVolume = 0.7,
+		BreathId = 98960571315336,
+		BreathSeconds = 0.96,
+		BreathVolume = 0.42,
 		-- Her scream, all at once. The first is our own (art/woman-in-white/
 		-- scream.py), long and torn. The others are real women from Pro Sound Effects.
 		ScreamSounds = {

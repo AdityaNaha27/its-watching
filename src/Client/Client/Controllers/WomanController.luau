@@ -7,12 +7,15 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Woman
 local Woman = require(Client:WaitForChild("Woman"))
+local WomanBreath = require(Client:WaitForChild("WomanBreath"))
 local WomanScream = require(Client:WaitForChild("WomanScream"))
+local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
 local WomanController = {}
@@ -36,7 +39,9 @@ local at = CFrame.identity
 local strides, lastStep = 0, 0
 local walk, rock, duck, turn, tilt = 0, 0, 0, 0, 0
 local run, open, rage = 0, 0, 0
-local gasp: Sound? = nil
+-- What this player hears when she sees them, and when she sees somebody else.
+local nearBreath: WomanBreath.Breath? = nil
+local farBreath: WomanBreath.Breath? = nil
 local tremble: TremoloSoundEffect? = nil
 -- Loaded and waiting for the next time.
 local nextScream: WomanScream.Scream? = nil
@@ -65,7 +70,10 @@ end
 local function remove()
 	if woman then
 		woman.destroy()
-		woman, hum, steps, gasp, tremble = nil, nil, nil, nil, nil
+		woman, hum, steps, farBreath, tremble = nil, nil, nil, nil, nil
+		if nearBreath then
+			nearBreath.stop()
+		end
 	end
 end
 
@@ -146,10 +154,7 @@ local function create(where: CFrame): Woman.Woman
 	shaking.Enabled = false
 	shaking.Parent = voice
 	tremble = shaking
-	local breath = makeSound(Config.GaspId, 10, 60, mouth)
-	breath.Volume = Config.GaspVolume
-	breath.PlaybackSpeed = Config.GaspSpeed
-	gasp = breath
+	farBreath = WomanBreath.prepare(mouth)
 	steps = makeSound(Config.StepId, 8, Config.StepFar, feet)
 	woman = body
 	return body
@@ -185,16 +190,24 @@ local function update(passed: number, params: RaycastParams)
 
 	local now = event:GetAttribute("Mode") or "Stand"
 	if now ~= mode then
-		mode, since = now, os.clock()
-		if mode == "Spot" and gasp then
-			gasp:Play()
+		local isMe = event:GetAttribute("Spotted") == Players.LocalPlayer.UserId
+		local breath = if isMe then nearBreath else farBreath
+		if now == "Spot" and breath then
+			local seconds = event:GetAttribute("SpotSeconds") or Config.SpotSeconds
+			breath.play(seconds)
+			if isMe then
+				HotelAmbienceController.hush(seconds, 0.15)
+			end
+		elseif mode == "Spot" and breath then
+			breath.stop()
 		end
+		mode, since = now, os.clock()
 	end
 	local doing = os.clock() - since
 	local pace = moved / math.max(passed, 1e-3)
 	walk = ease(walk, math.clamp(pace / (Config.SearchSpeed * 0.8), 0, 1), 7, passed)
 	run = ease(run, if mode == "Chase" then 1 else 0, 5, passed)
-	open = ease(open, if mode == "Spot" or mode == "Chase" or mode == "Catch" then 1 else 0, if mode == "Spot" then 3.2 else 5, passed)
+	open = ease(open, if mode == "Spot" or mode == "Chase" or mode == "Catch" then 1 else 0, if mode == "Spot" then 2.6 else 5, passed)
 	rage = if mode == "Catch" then math.min(rage + passed / 0.09, 1) else ease(rage, 0, 5, passed)
 	body.setFace(rage > 0.3)
 	strides += moved / (Woman.StepLength + (Woman.RunLength - Woman.StepLength) * run)
@@ -223,8 +236,8 @@ local function update(passed: number, params: RaycastParams)
 			tremble.Enabled = isFrantic
 		end
 		local change = Config.HumVolume / Config.HumFadeSeconds * passed * (if isFrantic then 5 else 1)
-		-- Nothing under her scream.
-		voice.Volume = if mode == "Catch" then 0 else voice.Volume + math.clamp(goal - voice.Volume, -change, change)
+		-- Cut off the moment she sees someone, and nothing under her scream.
+		voice.Volume = if mode == "Catch" or mode == "Spot" then 0 else voice.Volume + math.clamp(goal - voice.Volume, -change, change)
 	end
 	local foot = steps
 	if math.floor(strides) > lastStep then
@@ -268,6 +281,7 @@ function WomanController.Start()
 		end
 		Woman.preload(Players.LocalPlayer:WaitForChild("PlayerGui"))
 		nextScream = nextScream or WomanScream.prepare()
+		nearBreath = WomanBreath.prepare(SoundService)
 	end)
 	event.OnClientEvent:Connect(function(action: string, player: Player, her: CFrame)
 		if action ~= "Catch" or not HotelController.isInside() then

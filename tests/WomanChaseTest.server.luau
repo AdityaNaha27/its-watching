@@ -101,7 +101,7 @@ local ok, err = pcall(function()
 	spots(2.5)
 	t = os.clock()
 	local where = state().at
-	check("runs after a moment", waitFor(function() return mode() == "Chase" end, 3) and os.clock() - t > 0.8 and (state().at - where).Magnitude < 1, os.clock() - t)
+	check("runs after a moment", waitFor(function() return mode() == "Chase" end, 3) and os.clock() - t > 1.2 and (state().at - where).Magnitude < 1, os.clock() - t)
 	local top = 0
 	local watch = RunService.Heartbeat:Connect(function() if state().mode == "Chase" then top = math.max(top, state().speed) end end)
 	check("catches someone who stands still", waitFor(function() return mode() == "Catch" end, 6), mode())

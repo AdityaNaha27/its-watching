@@ -523,11 +523,14 @@ local function chase(this: number, player: Player)
 	if not person or person.isSafe then
 		return
 	end
-	setMode("Spot")
 	heard = nil
 	speed = 0
 	local isNear = ((person.at - at) * FLAT).Magnitude < Config.SpotNear
-	local ends = os.clock() + (if isNear then Config.SpotSecondsNear else Config.SpotSeconds)
+	local seconds = if isNear then Config.SpotSecondsNear else Config.SpotSeconds
+	event:SetAttribute("Spotted", player.UserId)
+	event:SetAttribute("SpotSeconds", seconds)
+	setMode("Spot")
+	local ends = os.clock() + seconds
 	while run == this and os.clock() < ends do
 		local now = getPerson(player)
 		if now and not now.isHidden then

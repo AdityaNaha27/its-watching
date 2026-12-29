@@ -216,7 +216,7 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 
 - Searching she walks at 9.5, a little faster than a player walks (8.5). Chasing she is as fast as a player who runs (15), and players tire after 6 seconds, so they must hide, crawl or lose her.
 - She hums while she wanders and stops humming to listen. She rocks her empty arms. A door swings slowly open before she comes through.
-- When she sees someone she stands still for about a second while her arms open, and then she runs.
+- When she sees someone she stands still for a second and a half while her arms open, and then she runs. Her humming stops, everything goes silent, and there is only one slow creak and a breath close to the ear (chosen by the overseer on 29 December 2026: a loud gasp or many cracks felt comedic).
 - She sees 27 studs in the dark, 38 if a flashlight is on, and only 15 if someone crouches. She does not see behind her or through walls.
 - She never touches anyone who is hiding. If she saw them climb in, she stands outside for 5 to 9 seconds without humming, and leaves. Climbing out near her can be heard.
 - After catching someone she stands and rocks for a few seconds, so the others can get away.
