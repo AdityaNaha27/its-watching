@@ -585,7 +585,7 @@ Quiet, with one exception: the jumpscare on the office monitors, described below
 
 - **Office monitors** (only the watcher sees): a figure on floor 7 with its back to the camera; one more person than is really up there.
 - **Floor 7:** a closed room knocks back; room 704 stands open when they return; light and two feet under a door, which step away; a baby crying behind a door, which stops dead when someone reaches it.
-- **Ground floor:** the pram from the storeroom blocks the corridor, facing them; somebody across the street, gone after a look away (only one player sees).
+- **Ground floor:** the pram from the storeroom blocks the corridor, facing them; a man in a long coat and a hat across the street, gone after a look away (only one player sees). He has his own turn beside the random ones: once somebody has been in reception for a few seconds he is out there, at most twice a shift.
 - **Anywhere, to someone alone:** every sound stops, then one breath behind them.
 
 Turned down by the overseer: passing footsteps, the desk bell, the staring receptionist, the empty lift, an extra door, and new lines in the journal.

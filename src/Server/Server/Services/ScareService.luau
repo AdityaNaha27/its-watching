@@ -58,6 +58,10 @@ local BEHIND = "OfficeFromBehind"
 local audience: { [Player]: boolean } = {}
 -- Goes up at every reset, so an old scare knows to stop.
 local run = 0
+-- Somebody across the street has his own turn, beside the random ones.
+local quietUntil = 0
+local streetAt = math.huge
+local secondsInReception = 0
 local hasVisitedFloor7 = false
 local hasSeenPram = false
 local pram: { parts: { [BasePart]: CFrame }, solid: { [BasePart]: boolean }, middle: Vector3 }
@@ -141,6 +145,12 @@ local function isInSight(point: Vector3): boolean
 		end
 	end
 	return false
+end
+
+-- Where the glass doors to the street can be seen from.
+local function isInReception(person: Person): boolean
+	local at = person.head
+	return at.X > -28 and at.X < 14 and at.Y > 0 and at.Y < 12 and at.Z > 963 and at.Z < 1010
 end
 
 local function getClosedRooms(): { Model }
@@ -532,10 +542,7 @@ add("AcrossStreet", {
 	label = "14. Somebody across the street",
 	hint = "Stand in reception, look away from the glass doors, then look out",
 	try = function(tester)
-		for _, person in pickPeople(tester, function(someone)
-			local at = someone.head
-			return at.X > -28 and at.X < 14 and at.Y > 0 and at.Y < 12 and at.Z > 963 and at.Z < 1010
-		end) do
+		for _, person in pickPeople(tester, isInReception) do
 			sendTo("AcrossStreet", person.player)
 			return true
 		end
@@ -592,6 +599,7 @@ end
 -- Holds back the random ones for a while, when the story needs the moment.
 function ScareService.keepQuiet(seconds: number)
 	nextAt = math.max(nextAt, os.clock() + seconds)
+	quietUntil = math.max(quietUntil, os.clock() + seconds)
 end
 
 -- Something in the story makes a good moment for one of them. It still keeps
@@ -601,6 +609,20 @@ function ScareService.offer(name: string): boolean
 		return false
 	end
 	return attempt(name)
+end
+
+-- He does not have to be drawn from the random ones, or he would hardly ever
+-- be there. Somebody only has to spend a moment in reception.
+local function lookAcrossStreet()
+	if #pickPeople(nil, isInReception) == 0 then
+		secondsInReception = 0
+		return
+	end
+	secondsInReception += Config.Director.LookEvery
+	if isPaused or activeName or isUsedUp("AcrossStreet") or os.clock() < math.max(streetAt, quietUntil) or secondsInReception < Config.AcrossStreet.InReception then
+		return
+	end
+	attempt("AcrossStreet")
 end
 
 local function lookForMoment()
@@ -627,6 +649,8 @@ local function direct()
 	local this = run
 	limit = random:NextInteger(Config.Director.PerShift.Min, Config.Director.PerShift.Max)
 	nextAt = os.clock() + random:NextNumber(Config.Director.FirstAfter.Min, Config.Director.FirstAfter.Max)
+	streetAt = os.clock() + Config.AcrossStreet.FirstAfter
+	secondsInReception = 0
 	while run == this do
 		task.wait(Config.Director.LookEvery)
 		if run ~= this then
@@ -637,6 +661,7 @@ local function direct()
 		if activeName and waitingFor and os.clock() - activeSince > 120 then
 			finish(activeName)
 		end
+		lookAcrossStreet()
 		lookForMoment()
 	end
 end
@@ -647,6 +672,8 @@ local function reset()
 	table.clear(usesByPlayer)
 	usedCount = 0
 	nextAt = math.huge
+	quietUntil = 0
+	streetAt = math.huge
 	activeName = nil
 	waitingFor = nil
 	isPaused = false
@@ -677,6 +704,10 @@ local function onReport(player: Player, name: unknown, wasSeen: unknown)
 	end
 	if type(name) ~= "string" or name ~= activeName or player ~= waitingFor then
 		return
+	end
+	if name == "AcrossStreet" then
+		local settings = Config.AcrossStreet
+		streetAt = os.clock() + (if wasSeen == true then settings.AgainAfter else settings.RetryAfter)
 	end
 	if wasSeen ~= true and isCounted then
 		countUse(name, player, -1)

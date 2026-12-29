@@ -395,14 +395,15 @@ end
 
 function handlers.AcrossStreet(this)
 	local settings = Config.AcrossStreet
-	-- On the far pavement, straight across from the doors.
-	local at = Vector3.new(-73, -1.05, 989.5)
+	-- On the far pavement, where the glass of the right-hand door shows him and
+	-- the handles do not hide him.
+	local at = Vector3.new(-73, -1.05, 980.8)
 	local chest = at + Vector3.new(0, 4, 0)
 	waitUntilUnwatched(this, chest, 30)
 	if isStopped(this) or degreesTo(chest) < Config.Look.AwayDegrees then
 		return false
 	end
-	local figure = Figure.build(CFrame.lookAt(at, Vector3.new(-20, at.Y, 987)), 1)
+	local figure = Figure.build(CFrame.lookAt(at, Vector3.new(-20, at.Y, 985)))
 	figure.Parent = Workspace
 
 	local params = RaycastParams.new()
@@ -573,6 +574,7 @@ function ScareController.Start()
 		ContentProvider:PreloadAsync(sounds)
 	end)
 	task.spawn(Observer.preload, localPlayer:WaitForChild("PlayerGui"))
+	task.spawn(Figure.preload, localPlayer:WaitForChild("PlayerGui"))
 	event = ReplicatedStorage:WaitForChild("ScareEvent") :: RemoteEvent
 	event.OnClientEvent:Connect(function(name: string, ...)
 		if name == "Clear" then

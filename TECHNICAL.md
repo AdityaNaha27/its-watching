@@ -437,6 +437,7 @@ Check Roblox's Community Standards first. No realistic blood, wounds, gore or bo
 
 ## The jumpscare
 
+- `ScareService.lookAcrossStreet` gives `AcrossStreet` its own turn, outside the random picks. Its times are under `AcrossStreet` in `ScareConfig`. `Client/Figure` builds the man from `ReplicatedStorage.Assets.StreetMan`, and draws him and `StreetCar` once at the start, or they are white at first.
 - `ScareService.showBehind(player, onDone)` starts it. It ends any other scare first and is never picked at random. `CameraDeskService` holds the player still and `CameraDeskController` moves their view. `ScareController` runs it by the clock: `AppearsAt`, `ScreamAt` and `LetGoAfter`.
 - During it the player has the attribute `InScene`, which hides prompts and holds back news. `LongestLock` frees them if anything goes wrong.
 - Tested by `tests/CamerasTest`, 3 simulated players.

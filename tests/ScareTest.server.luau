@@ -54,6 +54,7 @@ local ok, err = pcall(function()
 	Settings.Director.FirstAfter = NumberRange.new(9999, 9999)
 	Settings.Director.QuietBetween = NumberRange.new(0, 0)
 	Settings.Director.LookEvery = 0.5
+	Settings.AcrossStreet.FirstAfter = 9999
 	local function at(p, x, y, z, tx, tz) p.Character:PivotTo(CFrame.lookAt(Vector3.new(x, y, z), Vector3.new(tx or x, y, tz or z + 5))) task.wait(0.7) end
 	local function eyes(p, x, y, z) remote:FireClient(p, "face", Vector3.new(x, y, z)) task.wait(0.3) end
 	local function look(p) feeds[p] = nil remote:FireClient(p, "scare") waitFor(function() return feeds[p] end, 6) return feeds[p] or { screens = {} } end
@@ -88,7 +89,7 @@ local ok, err = pcall(function()
 	eyes(c, 10, 4, 986)
 	check("somebody across the street", Scares.trigger("AcrossStreet") and waitFor(function() return look(c).street end, 5))
 	check("only for that player", not look(a).street and not look(b).street)
-	eyes(c, -73, 3, 989.5) task.wait(1.8) eyes(c, 10, 4, 986) over()
+	eyes(c, -73, 3, 980.8) task.wait(1.8) eyes(c, 10, 4, 986) over()
 	check("gone when they look away", not look(c).street)
 
 	at(b, 0, 63.1, 958, 0, 1000)

@@ -21,6 +21,7 @@ local ScareConfig = {
 	MostPerShift = {
 		Crying = 3,
 		FeetUnderDoor = 1,
+		AcrossStreet = 2,
 	},
 	-- These are counted for each player instead of for the whole team.
 	MostPerPlayer = {
@@ -428,6 +429,14 @@ local ScareConfig = {
 	AcrossStreet = {
 		WaitSeconds = 70,
 		LongestSeconds = 14,
+		-- He does not wait for the random ones. Once the shift is this old and
+		-- somebody has been in reception for this long, he is out there.
+		FirstAfter = 30,
+		InReception = 5,
+		-- If they never looked, he tries again after this. If they did, he
+		-- stays away for longer.
+		RetryAfter = 15,
+		AgainAfter = 200,
 	},
 
 	-- 15. A baby crying behind a door on floor 7.
