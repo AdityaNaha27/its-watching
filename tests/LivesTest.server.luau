@@ -25,6 +25,8 @@ local function run()
 	task.wait(5)
 	Scares.setPaused(true)
 	local function at(p, x, z) p.Character:PivotTo(CFrame.new(x, 183, z)) end
+	-- The lift has to be up there, because people wake up in it.
+	require(Services.FloorThirteenService).jumpToEnd() task.wait(4)
 	require(Services.WallPhoneService).openGate()
 	check("no lives shown before floor 13", a:GetAttribute("Lives") == nil)
 	Lives.begin()

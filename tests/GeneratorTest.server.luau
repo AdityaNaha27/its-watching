@@ -73,7 +73,7 @@ local function run()
 	if not other then for _, place in Hidden.getPlaces() do if place.appliance.Parent and place.model.Name ~= "Wardrobe" then other = place end end CollectionService:AddTag(other.appliance, "Interactable") if other.cover then for _, d in other.cover:GetDescendants() do if d:IsA("BasePart") then d.CanQuery = false end end end end
 	local q = other.appliance:GetPivot().Position
 	for angle = 0, 300, 60 do at(a, q.X + math.cos(math.rad(angle)) * 3, q.Z + math.sin(math.rad(angle)) * 3) task.wait(0.3) use(a, other.appliance) end
-	check("one is all anyone can carry", Hidden.getFound() == before and heard(a, "all you can carry"), Hidden.getFound())
+	check("one is all anyone can carry", Hidden.getFound() == before and heard(a, "all you can carry"), `{before} {Hidden.getFound()} {other.model:GetFullName()} {q} said {table.concat(said[a] or {}, " / "):sub(-200)}`)
 
 	-- Caught.
 	at(a, 0, 1060) task.wait(0.5)
