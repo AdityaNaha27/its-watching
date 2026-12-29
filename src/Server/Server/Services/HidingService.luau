@@ -120,6 +120,14 @@ local function release(spot: Spot)
 	spot.model:SetAttribute("Prompt", PROMPT)
 end
 
+-- For something that must have them elsewhere at once.
+function HidingService.takeOut(player: Player)
+	local spot = spotOf[player]
+	if spot then
+		release(spot)
+	end
+end
+
 local function enter(player: Player, spot: Spot, character: Model, root: BasePart)
 	spot.player, spot.character, spot.isMoving = player, character, true
 	spotOf[player] = spot

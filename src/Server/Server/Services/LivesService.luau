@@ -23,6 +23,8 @@ local WomanService = require(script.Parent:WaitForChild("WomanService"))
 local LivesService = {}
 
 local WATCHES_PER_SECOND = 5
+-- Anyone above this is on floor 13.
+local FLOOR_ABOVE = 172
 
 local event: RemoteEvent
 local lives: { [number]: number } = {}
@@ -85,7 +87,8 @@ local function checkNobodyLeft()
 	end
 end
 
-function LivesService.loseLife(player: Player)
+-- `wasCaught` is false for someone who reset their body.
+local function lose(player: Player, wasCaught: boolean)
 	if not HotelService.isInside(player) or LivesService.isOut(player) then
 		return
 	end
@@ -95,7 +98,8 @@ function LivesService.loseLife(player: Player)
 	show(player)
 	for _, other in getTeam() do
 		if other ~= player then
-			InteractionService.say(other, if left > 0 then `She caught {player.DisplayName}` else `She has taken {player.DisplayName}`)
+			local what = if left <= 0 then `She has taken {player.DisplayName}` elseif wasCaught then `She caught {player.DisplayName}` else `{player.DisplayName} lost a life`
+			InteractionService.say(other, what)
 		end
 	end
 	if left > 0 then
@@ -111,6 +115,10 @@ function LivesService.loseLife(player: Player)
 		end
 	end
 	checkNobodyLeft()
+end
+
+function LivesService.loseLife(player: Player)
+	lose(player, true)
 end
 
 -- Gives someone all their lives back, and a body by the lift. Yields.
@@ -182,6 +190,33 @@ function LivesService.begin()
 	end
 end
 
+-- The living have got away, and whoever was out goes with them: everybody has a
+-- body again, in the lift. Lives no longer count. Yields.
+function LivesService.escape()
+	local out = {}
+	for _, player in getTeam() do
+		if LivesService.isOut(player) then
+			table.insert(out, player)
+		end
+	end
+	table.clear(lives)
+	hasBegun = false
+	for _, player in getTeam() do
+		show(player)
+	end
+	for _, player in out do
+		event:FireClient(player, "Again")
+	end
+	if #out > 0 then
+		-- Their screen is black by then.
+		task.wait(Config.FadeSeconds * 0.6)
+	end
+	for _, player in out do
+		player.ReplicationFocus = nil
+		task.spawn(HotelService.bringBack, player)
+	end
+end
+
 function LivesService.isNobodyLeft(): boolean
 	return isNobodyLeft
 end
@@ -196,6 +231,12 @@ function LivesService.Init()
 		return not LivesService.isOut(player)
 	end)
 	WomanService.onCaught(LivesService.loseLife)
+	-- Resetting is no way out of her arms, or out of a chase.
+	HotelService.onDied(function(player, character)
+		if hasBegun and character:GetPivot().Position.Y > FLOOR_ABOVE and not character:GetAttribute("Caught") then
+			lose(player, false)
+		end
+	end)
 	FloorThirteenService.onArrived(LivesService.begin)
 	HotelService.onReset(function()
 		run += 1

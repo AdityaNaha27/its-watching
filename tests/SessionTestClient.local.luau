@@ -104,6 +104,18 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		remote:FireServer("window", { on = gui.Opening.Enabled, others = others, comic = gui.Opening.Page1.Visible or gui.Opening.Page2.Visible, held = camera.CameraType == Enum.CameraType.Scriptable, view = camera.FieldOfView, music = music and music.TimePosition or -1, news = gui.Opening.News.ImageTransparency == 0, title = gui.Opening.Title.TextTransparency < 0.1, bulb = workspace.Hotel.Lift.Bulb:FindFirstChildOfClass("PointLight").Brightness })
 	elseif kind == "window" then
 		remote:FireServer("window", { him = workspace:FindFirstChild("Observer") ~= nil, roof = game:GetService("SoundService"):FindFirstChild("Roof") ~= nil })
+	elseif kind == "ending" then
+		local gui, sounds = game:GetService("Players").LocalPlayer.PlayerGui, game:GetService("SoundService")
+		local line, him = gui.Subtitles.Line, workspace:FindFirstChild("Observer")
+		local book, names = gui.Ending.GuestBook, {}
+		for _, item in book:GetChildren() do if item:IsA("TextLabel") and item.TextColor3 == Color3.fromRGB(26, 28, 44) and item.Text ~= "" and item.Text ~= "Tonight" then table.insert(names, item.Text) end end
+		local body = game:GetService("Players").LocalPlayer.Character
+		remote:FireServer("ending", {
+			hum = sounds.GateHum.IsPlaying, him = him and him:GetPivot().Position.Z, held = workspace.CurrentCamera.CameraType == Enum.CameraType.Scriptable, on = gui.Ending.Enabled,
+			line = if line.TextTransparency < 0.5 then line.Text:sub(1, line.MaxVisibleGraphemes < 0 and -1 or line.MaxVisibleGraphemes) else "",
+			dark = gui.Ending.Enabled and gui.Ending.Dark.BackgroundTransparency < 0.05, book = book.Visible and gui.Ending.Enabled, names = names, hands = gui.Hands.Enabled, lobby = gui.LobbyScreen.Enabled,
+			her = workspace:FindFirstChild("Receptionist") ~= nil, desk = workspace.Hotel.GroundFloor:FindFirstChild("Receptionist") ~= nil, watching = gui.Watch.Enabled, count = gui.TowelRoomLine.Enabled and gui.TowelRoomLine.Holder.Count.Text or "",
+		})
 	elseif kind == "towel" then
 		local gui = game:GetService("Players").LocalPlayer.PlayerGui
 		local line, thrown, torn = gui.TowelRoomLine, 0, 0
@@ -177,7 +189,7 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			out.hand = hand.Position.Y
 			for _, lens in workspace.Flashlights:GetChildren() do
 				if lens.Name == "Lens" and (lens.Position - hand.Position).Magnitude < 2 then
-					out.lit = lens:FindFirstChildOfClass("SpotLight").Enabled
+					for _, light in lens:GetChildren() do if light:IsA("SpotLight") and light.Enabled and light.Brightness > 0 then out.lit = true end end
 					out.aim = lens.CFrame.LookVector.Y
 				end
 			end

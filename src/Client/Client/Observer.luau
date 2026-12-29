@@ -71,10 +71,14 @@ end
 
 -- `isPale` is a brighter copy for security screens, where his face would
 -- otherwise be lost. It has no collision.
-function Observer.build(at: CFrame, isPale: boolean): Observer
+function Observer.build(at: CFrame, isPale: boolean, scale: number?): Observer
 	local name = if isPale then "ObserverOnScreen" else "Observer"
 	local template = ReplicatedStorage:WaitForChild("Assets"):WaitForChild(name) :: Model
 	local model = template:Clone()
+	-- Before the joints are read, or they would keep their old lengths.
+	if scale then
+		model:ScaleTo(scale)
+	end
 	local bones: { [string]: Bone } = {}
 	local rest: { [string]: CFrame } = {}
 	for _, item in model:GetDescendants() do

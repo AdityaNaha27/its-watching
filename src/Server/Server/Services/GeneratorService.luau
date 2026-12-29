@@ -38,7 +38,7 @@ local run = 0
 local function updateJob()
 	local left = Config.Batteries - fitted
 	if left == 0 then
-		JournalService.setJob("The generator is running. Go back to the lift.")
+		JournalService.setJob("The lift has power. Run back to it. She is after all of you now.")
 	elseif isFound then
 		JournalService.setJob(`Batteries are hidden in old things all over this floor. Listen for crackling. Carry them to the generator, one at a time. {fitted} of {Config.Batteries} are in. If the humming stops, hide.`)
 	else
@@ -119,7 +119,7 @@ local function fit(by: string?)
 	local isLast = fitted == Config.Batteries
 	if by then
 		InteractionService.announce(
-			if isLast then `{by} plugged in the last battery. Go back to the lift` else `{by} plugged in a battery ({fitted}/{Config.Batteries}). She heard that`
+			if isLast then `{by} plugged in the last battery. She's coming for everyone. Run to the lift` else `{by} plugged in a battery ({fitted}/{Config.Batteries}). She heard that`
 		)
 	end
 	for _, lamp in lamps do

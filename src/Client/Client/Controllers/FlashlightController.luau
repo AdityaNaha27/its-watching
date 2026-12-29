@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ho
 local Eyes = require(script.Parent.Parent:WaitForChild("Eyes"))
 local HotelSounds = require(script.Parent.Parent:WaitForChild("HotelSounds"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
+local MovementController = require(script.Parent:WaitForChild("MovementController"))
 
 local AFTER_VIEW = Enum.RenderPriority.Camera.Value + 2
 -- Where this player holds it, compared with their eyes.
@@ -22,8 +23,15 @@ type Torch = {
 	character: Model,
 	body: Part,
 	lens: Part,
-	lights: { SpotLight },
+	lights: { { light: SpotLight, brightness: number, isOwnOnly: boolean } },
 	isOn: boolean,
+	-- 0 for out, 1 for as bright as it gets.
+	glow: number,
+	-- How bright it may be, with what it points at so close or so far.
+	level: number,
+	-- When the contact slips next.
+	slipsAt: number,
+	strides: number,
 	pitch: number,
 	aim: CFrame,
 	-- 0 with the arm down, 1 with it raised.
@@ -32,6 +40,8 @@ type Torch = {
 }
 
 local FlashlightController = {}
+
+local random = Random.new()
 
 local torches: { [Player]: Torch } = {}
 local folder: Folder
@@ -52,17 +62,17 @@ local function createPart(name: string, size: Vector3, color: Color3, material: 
 	return part
 end
 
-local function createLight(settings: { Angle: number, Range: number, Brightness: number }, shadows: boolean, parent: Instance)
+local function createLight(settings: any, parent: Instance)
 	local light = Instance.new("SpotLight")
 	light.Face = Enum.NormalId.Front
-	light.Color = Config.Color
+	light.Color = settings.Color
 	light.Angle = settings.Angle
 	light.Range = settings.Range
-	light.Brightness = settings.Brightness
-	light.Shadows = shadows
+	light.Brightness = 0
+	light.Shadows = settings.Shadows == true
 	light.Enabled = false
 	light.Parent = parent
-	return light
+	return { light = light, brightness = settings.Brightness, isOwnOnly = settings.OwnOnly == true }
 end
 
 local function remove(player: Player)
@@ -90,12 +100,20 @@ local function add(player: Player, character: Model)
 			table.insert(arm, joint)
 		end
 	end
+	local lights = {}
+	for _, settings in Config.Lights do
+		table.insert(lights, createLight(settings, lens))
+	end
 	torches[player] = {
 		character = character,
 		body = body,
 		lens = lens,
-		lights = { createLight(Config.Spill, false, lens), createLight(Config.Beam, true, lens) },
+		lights = lights,
 		isOn = false,
+		glow = 0,
+		level = 1,
+		slipsAt = 0,
+		strides = 0,
 		pitch = 0,
 		aim = root.CFrame,
 		raised = 0,
@@ -105,15 +123,60 @@ end
 
 local function setOn(torch: Torch, on: boolean)
 	torch.isOn = on
-	for _, light in torch.lights do
-		light.Enabled = on
-	end
+	torch.slipsAt = os.clock() + random:NextNumber(Config.SlipEvery.Min, Config.SlipEvery.Max)
 	HotelSounds.play(if on then "FlashlightOn" else "FlashlightOff", torch.body)
 end
 
 local function place(torch: Torch, at: CFrame)
 	torch.body.CFrame = at
 	torch.lens.CFrame = at * CFrame.new(0, 0, -0.5)
+end
+
+-- How bright the bulb is at this moment.
+local function burn(torch: Torch, isOwn: boolean, deltaTime: number)
+	local seconds = if torch.isOn then Config.WarmSeconds else Config.CoolSeconds
+	torch.glow = math.clamp(torch.glow + (if torch.isOn then 1 else -1) * deltaTime / seconds, 0, 1)
+	if torch.glow == 0 then
+		for _, entry in torch.lights do
+			entry.light.Enabled = false
+		end
+		return
+	end
+	local now = os.clock()
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { torch.character, folder }
+	local hit = Workspace:Raycast(torch.lens.Position, torch.lens.CFrame.LookVector * Config.FullFrom, params)
+	local near = if hit then hit.Distance / Config.FullFrom else 1
+	local wanted = Config.NearLevel + (1 - Config.NearLevel) * near
+	torch.level += (wanted - torch.level) * (1 - math.exp(-9 * deltaTime))
+
+	local steady = 1 + Config.Waver * (math.noise(now * 3.1, torch.slipsAt) + 0.6 * math.noise(now * 11, torch.slipsAt, 4))
+	if now > torch.slipsAt then
+		steady *= Config.SlipLevel
+		if now > torch.slipsAt + Config.SlipSeconds then
+			torch.slipsAt = now + random:NextNumber(Config.SlipEvery.Min, Config.SlipEvery.Max)
+		end
+	end
+	local brightness = torch.glow ^ 2 * torch.level * steady
+	for _, entry in torch.lights do
+		entry.light.Enabled = isOwn or not entry.isOwnOnly
+		entry.light.Brightness = entry.brightness * brightness
+	end
+end
+
+-- The small movements of the hand that holds it.
+local function getSway(torch: Torch, deltaTime: number): CFrame
+	if not MovementController.isHeadMovementOn() then
+		return CFrame.identity
+	end
+	local now = os.clock()
+	local root = torch.character:FindFirstChild("HumanoidRootPart")
+	local speed = if root and root:IsA("BasePart") then (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude else 0
+	torch.strides += speed * deltaTime * 0.62
+	local swing = math.min(speed / 8.5, 1.7) * Config.Swing
+	local side = Config.Unsteady * math.noise(now * 0.6, 1.5) * 2 + swing * math.sin(torch.strides)
+	local up = Config.Unsteady * math.noise(now * 0.7, 8.5) * 2 + swing * 0.6 * math.sin(torch.strides * 2 + 0.6)
+	return CFrame.Angles(math.rad(up), math.rad(side), 0)
 end
 
 local function update(deltaTime: number)
@@ -140,8 +203,9 @@ local function update(deltaTime: number)
 				local hand = eyes * OWN_HAND
 				local aim = CFrame.lookAt(hand, eyes * Vector3.new(0, 0, -MEETS_AT), eyes.UpVector)
 				torch.aim = torch.aim.Rotation:Lerp(aim.Rotation, 1 - math.exp(-Config.Follow * deltaTime))
-				place(torch, CFrame.new(hand) * torch.aim)
+				place(torch, CFrame.new(hand) * torch.aim * getSway(torch, deltaTime))
 			end
+			burn(torch, isOwn, deltaTime)
 			continue
 		end
 
@@ -154,6 +218,7 @@ local function update(deltaTime: number)
 			local aim = CFrame.fromOrientation(math.rad(torch.pitch), yaw, 0)
 			place(torch, CFrame.new(hand.Position) * aim * CFrame.new(0, 0, -0.35))
 		end
+		burn(torch, isOwn, deltaTime)
 	end
 end
 

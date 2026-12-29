@@ -44,15 +44,13 @@ local function run()
 	check("wakes by the lift", waitFor(function() return c.Character:GetPivot().Position.Z < 960 end, 3))
 	check("wakes up told so", waitFor(function() return heard(c, "You wake up by the lift") end, 5))
 	Woman.hide()
-	-- A fall costs nothing.
+	-- Resetting from Roblox's menu is no way out.
 	local old = c.Character
 	c.Character.Humanoid.Health = 0
-	check("falling costs nothing", waitFor(function() return c.Character ~= old and placed(c) end, 20) and Lives.getLives(c) == 2)
-	task.wait(1)
-	at(c, 0, 1060) task.wait(9)
-	check("second time", catch(c), Lives.getLives(c))
+	check("resetting costs a life", waitFor(function() return Lives.getLives(c) == 1 end, 3) and heard(a, "lost a life"), Lives.getLives(c))
 	task.wait(0.9) check("one left", see(c).title == "1 life left", see(c).title)
-	Woman.hide() task.wait(5)
+	check("and they wake up on floor 13", waitFor(function() return c.Character ~= old and placed(c) end, 20) and c.Character:GetPivot().Position.Y > 172 and Lives.getLives(c) == 1)
+	Woman.hide() task.wait(9)
 	at(c, 0, 1060) task.wait(5)
 	check("chat still reaches the others", Chat.mayWarn(c, a))
 	check("third time", catch(c), Lives.getLives(c))

@@ -47,12 +47,36 @@ local HotelConfig = {
 	},
 
 	Flashlight = {
-		Color = Color3.fromRGB(255, 238, 206),
-		-- A bright centre inside a wide, faint glow.
-		Beam = { Angle = 38, Range = 60, Brightness = 3 },
-		Spill = { Angle = 85, Range = 26, Brightness = 0.7 },
+		Color = Color3.fromRGB(255, 236, 200),
+		-- An old bulb behind a dented reflector: a hot spot, the beam round it, a
+		-- soft yellower ring at its edge, and a little light that spills
+		-- everywhere. Only the beam casts shadows. The finest parts are left out
+		-- for teammates, to spare weaker devices.
+		Lights = {
+			{ Angle = 26, Range = 60, Brightness = 2.4, Color = Color3.fromRGB(255, 246, 226), OwnOnly = true },
+			{ Angle = 54, Range = 60, Brightness = 4, Color = Color3.fromRGB(255, 238, 206), Shadows = true },
+			{ Angle = 82, Range = 46, Brightness = 2, Color = Color3.fromRGB(255, 222, 170) },
+			{ Angle = 125, Range = 30, Brightness = 1.3, Color = Color3.fromRGB(255, 212, 156), OwnOnly = true },
+			{ Angle = 175, Range = 20, Brightness = 1.1, Color = Color3.fromRGB(255, 214, 165) },
+		},
+		-- Up close a surface would be bleached, so it dims to this much of itself
+		-- there, and is at its full strength from this far away.
+		NearLevel = 0.36,
+		FullFrom = 15,
+		-- The bulb takes a moment to light up and to go out.
+		WarmSeconds = 0.13,
+		CoolSeconds = 0.1,
+		-- It is never quite steady, and now and then the contact slips.
+		Waver = 0.045,
+		SlipEvery = NumberRange.new(16, 48),
+		SlipLevel = 0.55,
+		SlipSeconds = 0.16,
 		-- How quickly the beam catches up with the eyes. Lower lags more.
-		Follow = 14,
+		Follow = 9,
+		-- The hand is never still, in degrees, and swings while walking. Off with
+		-- the head movement.
+		Unsteady = 0.55,
+		Swing = 1.1,
 		SwitchSeconds = 0.25,
 		LookSendSeconds = 0.1,
 	},

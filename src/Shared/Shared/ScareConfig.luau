@@ -703,6 +703,96 @@ local ScareConfig = {
 		FadeSeconds = 1,
 	},
 
+	-- The end of a shift: the Observer sees them off floor 13, it is six in the
+	-- morning, and they leave by the front door. Agreed with the overseer.
+	Ending = {
+		-- While everyone waits in the lift she stands beyond the gate, humming.
+		-- It stops dead the moment the last of them is in.
+		GateAt = Vector3.new(0, 180, 1029),
+		HumVolume = 0.17,
+		HumFadeSeconds = 2,
+		-- Nothing at all happens for this long.
+		SilenceSeconds = 2.6,
+		-- The lights of the first corridor: how bright, and for how long. Never
+		-- more than two flashes a second. Then they go out, the far ones first.
+		LightsDip = { { 0.25, 0.14 }, { 0.85, 0.6 }, { 0.1, 0.2 }, { 0.6, 0.7 } },
+		OutEvery = 0.55,
+		DarkSeconds = 1.5,
+		-- One comes back, this much brighter, and he is under it. LampAt is how
+		-- far along the corridor that one hangs.
+		LampAt = 953,
+		Boost = 0.8,
+		-- He stands this far behind it, in studs, so it falls on his front.
+		BehindLight = 2.2,
+		-- Nobody hears him. The words are only there.
+		LooksFor = 2.2,
+		Lines = {
+			"It seems you humans beat my illusion",
+			"You're safe for now, but no one ever escapes this hotel",
+		},
+		SecondsPerLetter = 0.075,
+		PauseSeconds = 0.7,
+		LineHolds = 1.6,
+		-- From one line to the next, and until the doors begin to close.
+		LineSeconds = 5.4,
+		DoorsAfter = 1.3,
+		DoorSeconds = 4.6,
+		HushSeconds = 26,
+		-- His head tips over slowly, up to this much, and light on his face.
+		Tilt = 0.75,
+		TiltSeconds = 11,
+		FaceLight = 1.6,
+
+		-- Six in the morning. Seconds after the lift has opened.
+		SpeaksAfter = 1.6,
+		JobAfter = 4.5,
+		-- The street before sunrise.
+		DawnColor = Color3.fromRGB(150, 166, 196),
+		DawnBrightness = 1.7,
+
+		-- The scene at the front door. Seconds from the moment someone opens it.
+		Scene = {
+			Seconds = 25,
+			WalksUntil = 3,
+			DoorFrom = 2,
+			DoorUntil = 3.3,
+			DoorDegrees = 24,
+			-- {me|us}: someone alone, or a team.
+			Question = "Wait, if the 13th floor doesn't exist, how did the receptionist call {me|us} there?",
+			AsksAt = 3.4,
+			AskSecondsPerLetter = 0.05,
+			AskHolds = 1,
+			-- Round to the front desk, where nobody is. The room goes silent.
+			TurnsAt = 9.2,
+			TurnSeconds = 2.2,
+			-- A second of nothing, then the light goes, and she is right there.
+			DarkAt = 12.9,
+			LightAt = 13.5,
+			AnswersAt = 14.6,
+			Answer = "I told you... No one ever escapes",
+			AnswerSecondsPerLetter = 0.09,
+			AnswerPause = 0.7,
+			-- Black, before the last word is finished.
+			BlackAt = 17.75,
+			LockAt = 18.5,
+			-- The page of the guest book.
+			BookAt = 19.4,
+			NamesAt = 20,
+			NameEvery = 0.35,
+			NameSeconds = 0.7,
+			BookGoesAt = 24,
+			Arrived = "Tonight",
+			-- Drawn by art/papers/guestbook.py. With 0, a plainer page is used.
+			Picture = 93818516811787,
+			-- How she is held in front of the camera.
+			Distance = 2.7,
+			Higher = 0.1,
+			FieldOfView = 48,
+			HeadScale = 1.5,
+			Darker = 0.9,
+		},
+	},
+
 	-- The Woman in White on floor 13: how she wanders and searches.
 	Woman = {
 		-- A little faster than a player walks (8.5).
@@ -802,6 +892,9 @@ local ScareConfig = {
 		-- searches and while she runs, sees and hears this much further, and
 		-- stands still this much shorter when she sees someone.
 		PerBattery = { Search = 0.6, Chase = 0.2, Senses = 0.06, Spot = 0.08 },
+		-- With all four in she goes after whoever is nearest, even unseen, and
+		-- leaves this many seconds between one chase and the next.
+		HuntEvery = 4,
 		-- She keeps out of the crossing in front of the first corridor.
 		KeepsOutOf = 26,
 

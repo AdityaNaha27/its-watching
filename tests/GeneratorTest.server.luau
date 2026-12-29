@@ -117,7 +117,7 @@ local function run()
 	Gen.fit()
 	check("four in", Gen.getFitted() == 4 and rack.Battery4.Transparency == 0)
 	check("a fifth does nothing", (function() Gen.fit() return Gen.getFitted() == 4 end)())
-	check("the journal sends them back", job(c):find("Go back to the lift", 1, true) ~= nil, job(c))
+	check("the journal sends them back", job(c):find("Run back to it", 1, true) ~= nil, job(c))
 	check("every light is back", waitFor(function() return lit() == 32 end, 10), lit())
 	at(a, -66.5, 1128) task.wait(0.8) use(a, rack) check("nothing more to do there", heard(a, "All four are in"))
 

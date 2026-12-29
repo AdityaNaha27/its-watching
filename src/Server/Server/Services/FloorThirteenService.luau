@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sc
 local FirstSightService = require(script.Parent:WaitForChild("FirstSightService"))
 local FlashlightService = require(script.Parent:WaitForChild("FlashlightService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
+local HidingService = require(script.Parent:WaitForChild("HidingService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local LiftService = require(script.Parent:WaitForChild("LiftService"))
@@ -40,6 +41,7 @@ local stage = "Idle"
 local isSkipped = false
 local glow: PointLight? = nil
 local arrivedListeners: { () -> () } = {}
+local poweredListeners: { (isOn: boolean) -> () } = {}
 
 local function getPeople(): { Person }
 	local people = {}
@@ -100,10 +102,31 @@ local function bringAlong(this: number, missing: { Person })
 	for index, person in missing do
 		local spot = spots:FindFirstChild(`Spot{index + 1}`) or spots:FindFirstChild("Spot1")
 		if person.character.Parent and spot and spot:IsA("BasePart") then
+			HidingService.takeOut(person.player)
 			person.character:PivotTo(spot.CFrame * CFrame.new(0, 3.1, 0))
 			InteractionService.say(person.player, "You wake up in the lift")
 		end
 	end
+end
+
+-- Someone in her arms is neither here nor there.
+local function isAnyoneCaught(): boolean
+	for _, person in getPeople() do
+		if person.character:GetAttribute("Caught") then
+			return true
+		end
+	end
+	return false
+end
+
+local function getMissing(): { Person }
+	local missing = {}
+	for _, person in getPeople() do
+		if not LiftService.isInLift(person.character) then
+			table.insert(missing, person)
+		end
+	end
+	return missing
 end
 
 local function setGlow(isOn: boolean)
@@ -249,12 +272,7 @@ local function play(this: number)
 			end
 			return
 		end
-		local missing = {}
-		for _, person in getPeople() do
-			if not LiftService.isInLift(person.character) then
-				table.insert(missing, person)
-			end
-		end
+		local missing = getMissing()
 		showAll("", "")
 		if LiftService.board(STOP) then
 			if #missing > 0 then
@@ -295,7 +313,10 @@ end
 -- Returns true if the lift should not react by itself.
 local function onPressed(player: Player, object: Instance): boolean
 	if stage == "Powered" then
-		InteractionService.say(player, "It has power, but the button does nothing")
+		InteractionService.say(player, "It's waiting for everyone")
+		return true
+	elseif stage == "Over" then
+		InteractionService.say(player, "Your shift is over. Leave by the front entrance")
 		return true
 	elseif stage == "Dead" then
 		InteractionService.say(player, "The lift is dead")
@@ -339,12 +360,67 @@ function FloorThirteenService.onArrived(listener: () -> ())
 	table.insert(arrivedListeners, listener)
 end
 
+-- Calls the listener when the lift gets its power, and when it loses it again.
+function FloorThirteenService.onPowered(listener: (isOn: boolean) -> ())
+	table.insert(poweredListeners, listener)
+end
+
+-- Yields until everyone who is alive is in the lift. Once the first is, the
+-- others have so long, and then they wake up inside. Returns false if the shift
+-- or `isStillOn` ended.
+function FloorThirteenService.gather(isStillOn: () -> boolean): boolean
+	local this = run
+	while run == this and isStillOn() do
+		if not waitForTeam(this) then
+			showAll("", "")
+			task.wait(0.1)
+			continue
+		end
+		while run == this and isAnyoneCaught() do
+			task.wait(0.1)
+		end
+		showAll("", "")
+		local missing = getMissing()
+		if #missing > 0 then
+			bringAlong(this, missing)
+		end
+		return run == this and isStillOn()
+	end
+	return false
+end
+
+-- They are back at reception, for the last time.
+function FloorThirteenService.setOver()
+	stage = "Over"
+	setGlow(false)
+end
+
+-- For the test menu: everyone in the first corridor, and the lift still dead.
+function FloorThirteenService.jumpToEnd()
+	if LiftService.getStop() ~= STOP and not LiftService.board(STOP) then
+		return
+	end
+	LiftService.setNumberColor(Config.NumberColor)
+	for _, stop in ALL_STOPS do
+		LiftService.setLocked(stop, true)
+	end
+	for index, person in getPeople() do
+		person.character:PivotTo(CFrame.lookAt(Vector3.new((index % 3 - 1) * 1.8, 183, 990), Vector3.new((index % 3 - 1) * 1.8, 183, 960)))
+	end
+	ScareService.setPaused(true)
+	LiftService.open(Config.DoorSeconds)
+	stage = "Dead"
+end
+
 -- The generator runs, or has stopped again. Only once the lift has died there.
 function FloorThirteenService.setPowered(isOn: boolean)
 	if LiftService.getStop() ~= STOP or stage ~= (if isOn then "Dead" else "Powered") then
 		return
 	end
 	stage = if isOn then "Powered" else "Dead"
+	for _, listener in poweredListeners do
+		task.spawn(listener, isOn)
+	end
 	LiftService.show(if isOn then "13" else "")
 	LiftService.setBulb(if isOn then 1 else 0)
 	setGlow(isOn)

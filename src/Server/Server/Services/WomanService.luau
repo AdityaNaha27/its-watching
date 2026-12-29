@@ -61,6 +61,11 @@ local safeUntil: { [Player]: number } = {}
 local alert = 0
 -- The test menu can send her away until this time.
 local restUntil = 0
+-- She may not come back by herself, because something else needs her.
+local isAway = false
+-- The lift has power: she goes after everyone, whether she saw them or not.
+local isHunting = false
+local huntsAt = 0
 local caughtListeners: { (player: Player) -> () } = {}
 
 -- Calls the listener when she has caught someone, once their screen is black.
@@ -651,6 +656,18 @@ local function chase(this: number, player: Player)
 	end
 end
 
+-- The nearest one she can still get to.
+local function findPrey(): Player?
+	local prey, nearest = nil :: Player?, math.huge
+	for _, person in getPeople() do
+		local distance = ((person.at - at) * FLAT).Magnitude
+		if not person.isSafe and not person.isHidden and distance < nearest then
+			prey, nearest = person.player, distance
+		end
+	end
+	return prey
+end
+
 local function live(this: number, isStanding: boolean)
 	local listenedAt, lookedAt = 0, 0
 	local senses = RunService.Heartbeat:Connect(function()
@@ -671,6 +688,9 @@ local function live(this: number, isStanding: boolean)
 		stay(this, "Stand", 4)
 	end
 	while run == this do
+		if isHunting and not spotted and os.clock() > huntsAt then
+			spotted = findPrey()
+		end
 		local seen = spotted
 		if seen then
 			spotted = nil
@@ -679,6 +699,7 @@ local function live(this: number, isStanding: boolean)
 			-- Nothing she saw or heard while she ran still matters.
 			heard = nil
 			spotted = nil
+			huntsAt = os.clock() + Config.HuntEvery
 		elseif heard then
 			search(this)
 		else
@@ -782,7 +803,7 @@ local function watch()
 			if isHere then
 				vanish()
 			end
-		elseif not isHere and os.clock() > restUntil then
+		elseif not isHere and not isAway and os.clock() > restUntil then
 			getMap()
 			for _, person in people do
 				if person.at.Z > Config.MapFrom.Y and not outSince then
@@ -824,6 +845,20 @@ function WomanService.hide()
 	vanish()
 end
 
+-- Gone, and she stays gone until this is called with false.
+function WomanService.setAway(away: boolean)
+	isAway = away
+	if away then
+		vanish()
+	end
+end
+
+-- She goes after everyone who is not by the lift or hiding.
+function WomanService.setHunting(on: boolean)
+	isHunting = on
+	huntsAt = 0
+end
+
 -- How many batteries are in the generator.
 function WomanService.setAlert(batteries: number)
 	alert = batteries
@@ -859,7 +894,10 @@ function WomanService.Init()
 			spotted = nil
 		end
 	end)
-	HotelService.onReset(vanish)
+	HotelService.onReset(function()
+		isAway, isHunting = false, false
+		vanish()
+	end)
 	ScareService.addShortcut("WomanRest", "Woman in White: stay away for two minutes", function()
 		restUntil = os.clock() + 120
 		vanish()

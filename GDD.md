@@ -242,7 +242,7 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 
 **Lives** (plan approved and built 29 December 2026):
 
-- While the screen is black it says "2 lives left", then "1 life left". The journal shows it too. Nothing stays on screen. Only being caught costs a life, never a fall.
+- While the screen is black it says "2 lives left", then "1 life left". The journal shows it too. Nothing stays on screen. Being caught costs a life, and so does resetting from Roblox's menu while on floor 13 (overseer, 30 December 2026).
 - The last one: "She has you now." No blood and no body. Then they see through a teammate's eyes and can change whose. Their chat only reaches others who are out, so they cannot warn anyone.
 - All gone: "Nobody left." The host picks "Try floor 13 again" or "Back to the lobby", and the others see who is choosing. If the host leaves, the next one chooses.
 - Again means 3 new lives, the batteries back in new places, and waking in front of the lift with the gate open. The opening, her first appearance and the call are not repeated.
@@ -254,7 +254,24 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 - A carried battery is seen in the player's hands, and hanging from a teammate's left hand. The flashlight can still be used.
 - Every battery that goes in makes the engine cough and turn over. She hears that and comes to look, so whoever plugs it in should not stay.
 - The lights come back one part of the floor at a time: around the generator, the north, the west, and last the way to the lift. Weak yellow pools with darkness in between. A third of them go on failing.
-- With four, the lift's light and number come back. Its buttons still do nothing: the wiring puzzle and the escape are the next step and have no plan yet.
+- With four, the lift's light and number come back, and the escape begins.
+
+**The escape** (the overseer's idea, plan approved and built 30 December 2026. It replaces the wiring puzzle):
+
+- With the fourth battery in, she goes after whoever is nearest, seen or not. Hiding and the first corridor still protect.
+- The lift waits for everyone who is alive and shows how many are in. 45 seconds after the first, whoever is missing wakes up inside.
+- While they wait she stands beyond the gate, humming. The moment the last one is in, the humming stops dead. There is nowhere to hide, and nothing comes.
+- Feet are held, looking is free. The lights dip and go out one after another, the far ones first. The closest comes back, and the Observer stands under it. Only written, never voiced: "It seems you humans beat my illusion", then "You're safe for now, but no one ever escapes this hotel" as the doors shut on him.
+- Only floor 13 is his illusion. The fire and the Woman's story were real.
+- Players who were out of lives get their bodies back in the lift and escape with the others.
+
+**Six in the morning:**
+
+- The lift opens at reception. The street is lighter. The receptionist: "Six o'clock, dears. The door's open." The job is to leave by the front entrance.
+- Whoever opens the front door starts the last scene for the whole team, about 25 seconds. As they are about to leave, words appear without a name: "Wait, if the 13th floor doesn't exist, how did the receptionist call us there?" ("me" for someone alone).
+- The view turns to the front desk. Nobody is there. A second of silence, the light goes, and she is right in front of them with the Observer's face: "I told you... No one ever escapes". Quiet, no scream. Black before the last word is finished, and the front door locks.
+- Then a page of the guest book, "Long stay guests": five old names, two of them night guards and one Edwin, who wrote the letter to Ruth. The team's names are written underneath, arrived "Tonight". Nobody has anything under "Left".
+- Then the lobby.
 
 ### Backstory
 
@@ -599,7 +616,7 @@ Floor 13 is a real residential floor, far bigger than the others, and players sp
 
 A square of corridors runs around an open courtyard with a dead tree. Around it are the residents' lounge, a shared kitchen, flats A to H, Flat 13, a playroom, a laundry, a boiler room, a generator room, the caretaker's flat, a post room and stairs that lead nowhere.
 
-**What players do here** (overseer's plan): find things scattered across the floor, repair the lift's wiring, then collect power from abandoned appliances to run the generator and leave. The last room and the fight in it are on hold.
+**What players do here** (overseer's plan): find things scattered across the floor, collect power from abandoned appliances to run the generator, and leave. The lift's wiring was replaced by the escape. The last room and the fight in it are on hold.
 
 **Atmosphere** (overseer's request, first version, waiting for feedback): abandoned for a very long time. Rotten wallpaper, damp, mould, cobwebs, fallen ceilings, and dust so thick that a flashlight is needed to see a few metres.
 
@@ -848,6 +865,8 @@ The ending should be unsettling and leave players questioning what actually happ
 ---
 
 # 11. POST-ESCAPE CUTSCENE — THE NEXT SHIFT
+
+**Replaced on 30 December 2026** by the scene at the front door, the overseer's own idea (see "The escape" and "Six in the morning" under the Woman in White). The text below is the first idea and is not built.
 
 This is a mandatory scene following the standard Escape ending.
 

@@ -114,13 +114,13 @@ end
 -- Shuts the doors and moves whoever is inside into the next cab. Yields. The
 -- lift stays busy if this worked. Returns false if someone kept standing in the
 -- doorway, or the shift ended.
-local function board(target: Cab): boolean
+local function board(target: Cab, doorSeconds: number?, isForced: boolean?): boolean
 	isBusy = true
 	local this = run
 	local from = current
 
 	local patience = os.clock() + Config.DoorwaySeconds
-	while isDoorwayBlocked(from) do
+	while not isForced and isDoorwayBlocked(from) do
 		if os.clock() > patience or run ~= this then
 			isBusy = false
 			return false
@@ -128,13 +128,14 @@ local function board(target: Cab): boolean
 		task.wait(0.1)
 	end
 
-	setDoors(from, false, Config.DoorSeconds)
-	task.wait(Config.DoorSeconds + 0.3)
+	local seconds = doorSeconds or Config.DoorSeconds
+	setDoors(from, false, seconds)
+	task.wait(seconds + 0.3)
 	if run ~= this then
 		return false
 	end
 	-- Someone stepped in at the last moment, so let them out again.
-	if isDoorwayBlocked(from) then
+	if not isForced and isDoorwayBlocked(from) then
 		setDoors(from, true, Config.DoorSeconds)
 		task.wait(Config.DoorSeconds)
 		isBusy = false
@@ -153,19 +154,10 @@ local function board(target: Cab): boolean
 	return true
 end
 
--- Moves the lift, with whoever is inside. Yields. Returns false if someone
--- kept standing in the doorway.
-function LiftService.goTo(stop: string): boolean
-	local target = cabs[stop]
-	if not target or locked[stop] or isBusy or target == current then
-		return false
-	end
+-- The ride itself, once the doors have shut, and opening them again. Yields.
+-- Returns false if the shift ended.
+local function travel(from: Cab, target: Cab): boolean
 	local this = run
-	local from = current
-	if not board(target) then
-		return false
-	end
-
 	target.model:SetAttribute("Moving", true)
 	InteractionService.playSound("LiftMotor", target.space)
 	-- The display counts every floor on the way.
@@ -207,6 +199,17 @@ function LiftService.goTo(stop: string): boolean
 	return true
 end
 
+-- Moves the lift, with whoever is inside. Yields. Returns false if someone
+-- kept standing in the doorway.
+function LiftService.goTo(stop: string): boolean
+	local target = cabs[stop]
+	if not target or locked[stop] or isBusy or target == current then
+		return false
+	end
+	local from = current
+	return board(target) and travel(from, target)
+end
+
 -- For FloorThirteenService, which runs one ride by itself ---------------------
 
 -- The listener is asked about every button before the lift reacts to it.
@@ -214,17 +217,24 @@ function LiftService.onPressed(listener: (player: Player, object: Instance) -> b
 	takeOver = listener
 end
 
--- Like goTo, but only shuts the doors. The lift stays busy, and what happens
--- next is up to the caller. Yields.
-function LiftService.board(stop: string): boolean
+-- Like goTo, but only shuts the doors, as slowly as the caller likes. The lift
+-- stays busy, and what happens next is up to the caller. Yields.
+-- `isForced` shuts them whoever is in the way, once the caller has seen to that.
+function LiftService.board(stop: string, doorSeconds: number?, isForced: boolean?): boolean
 	local target = cabs[stop]
 	if not target or isBusy or target == current then
 		return false
 	end
-	return board(target)
+	return board(target, doorSeconds, isForced)
+end
+
+-- After board: rides from that stop to where the lift now belongs. Yields.
+function LiftService.travelFrom(stop: string): boolean
+	return travel(cabs[stop], current)
 end
 
 function LiftService.open(seconds: number)
+	isBusy = false
 	setDoors(current, true, seconds)
 end
 

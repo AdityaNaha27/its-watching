@@ -157,7 +157,7 @@ local ok, err = pcall(function()
 	check("four bring its light back", waitFor(function() return Ride.getStage() == "Powered" and thirteen.Bulb.Light.Brightness > 1 and text.Text == "13" end, 12), text.Text)
 	at(b, -2, 183, 940) task.wait(0.6)
 	use(b, thirteen.ToReception)
-	check("but its buttons do nothing", heard(b, "It has power, but the button does nothing") and Lift.getStop() == "Floor13")
+	check("but its buttons do nothing", heard(b, "It's waiting for everyone") and Lift.getStop() == "Floor13")
 	local old = c.Character
 	c.Character.Humanoid.Health = 0
 	check("someone who falls comes back on floor 13", waitFor(function() return c.Character ~= old and placed(c) and math.abs(height(c) - 183) < 3 end, 20))

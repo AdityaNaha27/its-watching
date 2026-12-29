@@ -33,6 +33,7 @@ end
 
 local resetListeners: { () -> () } = {}
 local readyListeners: { () -> () } = {}
+local diedListeners: { (player: Player, character: Model) -> () } = {}
 -- Says whether someone may have a body right now.
 local mayAppear: ((Player) -> boolean)? = nil
 -- What the team sees in the closed lift. Yields until it is over.
@@ -45,6 +46,12 @@ end
 
 function HotelService.isInside(player: Player): boolean
 	return inside[player] == true
+end
+
+-- Calls the listener when someone's body has died, which on its own only
+-- happens when they reset it from Roblox's menu.
+function HotelService.onDied(listener: (player: Player, character: Model) -> ())
+	table.insert(diedListeners, listener)
 end
 
 -- Calls the listener once the whole team is standing in the lift.
@@ -138,6 +145,11 @@ local function spawnPlayer(player: Player)
 	character:PivotTo(spot.CFrame * CFrame.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.1, 0))
 
 	humanoid.Died:Once(function()
+		if player.Character == character then
+			for _, listener in diedListeners do
+				task.spawn(listener, player, character)
+			end
+		end
 		task.wait(Config.Arrival.RespawnSeconds)
 		if player.Character == character and isOnRun(player) then
 			spawnPlayer(player)

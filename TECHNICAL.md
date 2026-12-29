@@ -102,6 +102,9 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/WatchController` | Seeing through a teammate's eyes, and changing whose | Tested in Studio, 3 simulated players |
 | `Client/Eyes` | Whose eyes this player looks through. The flashlight and the dust are drawn for them | Tested in Studio, 3 simulated players |
 | `Server/Services/GeneratorService` | The battery rack, the lights that come back, her alertness and the lift's power. Sets `Fitted` on `Floor13.BatteryRack`. Settings in `ScareConfig.Generator` | Tested in Studio, 1 and 3 simulated players |
+| `Server/Services/EndingService` | The whole ending: the hunt, gathering in the lift, the corridor lights, holding feet, six o'clock, the front door, and ending the run. Settings in `ScareConfig.Ending` | Tested in Studio, 1 and 3 simulated players |
+| `Client/Controllers/EndingController` | Her humming at the gate, the Observer in the corridor, and the scene at the front door | Tested in Studio, 1 and 3 simulated players |
+| `Client/GuestBook` | The page of long stay guests with this team's names | Tested in Studio |
 | `Client/Controllers/GeneratorController` | The engine's sound through walls and distance, and its shaking | Tested in Studio, 1 and 3 simulated players |
 | `Client/Controllers/BatteryController` | The carried battery, in the player's own view and in teammates' hands, from the attribute `Carrying` | Tested in Studio, 1 and 3 simulated players. A teammate's not looked at closely |
 | `Server/Services/ScareService` | Chooses when a scare happens and to whom. 5 to 7 a shift, one at a time. Each has its own limit, in `MostPerShift` and `MostPerPlayer` in `ScareConfig`. Runs the shared ones | Tested in Studio, 3 simulated players |
@@ -194,6 +197,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, the Observer at the window, and the reset. Keep the player windows uncovered: when Windows stops drawing one, the "being seen" checks can fail |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
+| `EndingTest` | 3 | The run, the lift counting the living, the Observer, reception at six, the last scene, and putting everything back |
 | `OpeningTest` | 3 | The opening: everyone together, falling halfway, their own view afterwards, a shift that ends halfway |
 | `WallPhoneTest` | 3 | The telephone and the gate: too early, too far, two at once, whoever answers leaving the game, the order of everything, walking through, the reset |
 | `LivesTest` | 3 | Being caught three times, falling, watching, chat, nobody left, another try, the host or the last one alive leaving |
@@ -322,6 +326,13 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - Built by `tools/Floor13Power.luau`: the rack, 30 ceiling lights, the signs, and the master battery in `ReplicatedStorage.Assets`. Model asset 107765209940995 (`art/props/battery.py`, battery 2,000 triangles, rack 3,000).
 - Every light has the tag `PowerLight` and the number of the battery that brings it back in `Stage`. The real light is only made when it comes on. The two dead tubes of the first corridor must not have a light before that, or `FirstSightService` takes them for the ones it plays with.
 - Services must not require each other in a circle: `LivesService` needs `GeneratorService`, which needs `FloorThirteenService`. So that one tells others through `onArrived`.
+- `EndingService` begins when `FloorThirteenService.onPowered` says so, and stops if the team starts floor 13 again. `FloorThirteenService.gather` waits for the living and brings along whoever is missing. `LiftService.board(stop, seconds, true)` shuts the doors whoever stands there, and `travelFrom` does the ride.
+- While the Observer or the gate needs her, `WomanService.setAway(true)` keeps the Woman in White from coming back by herself.
+- Her face in the last scene is a copy of the receptionist without her head parts, and the Observer's head alone, `Scene.HeadScale` times its size. A black ball behind his eye holes hides her neck. She leans forward so her folded hands, which are one mesh with her clothes, stay below the picture.
+- `ScareConfig.Ending.Scene.Picture` is the drawn guest book page (`art/papers/page_guestbook.png`, made by `guestbook.py`). While it is 0, `GuestBook` draws a plainer page itself.
+- The player attribute `InScene` hides the prompts while a scene holds the view.
+- A flashlight is five spotlights inside each other (`HotelConfig.Flashlight.Lights`), because one has a hard edge. Two of them are only for whoever looks along it.
+- A flat decoration must face away from its wall. After placing any, cast a ray from in front of several points of it: each must hit the wall just behind.
 - Test menu: "Go to the generator", "Plug in a battery", and "Woman in White: stay away for two minutes".
 
 ## Surfaces

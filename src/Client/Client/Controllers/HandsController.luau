@@ -291,7 +291,8 @@ function HandsController.Start()
 
 	RunService.RenderStepped:Connect(function()
 		local isInside = HotelController.isInside()
-		screen.Enabled = isInside
+		-- Nothing can be used while a scene holds the view.
+		screen.Enabled = isInside and not Players.LocalPlayer:GetAttribute("InScene")
 		if not isInside then
 			target = nil
 			message.TextTransparency = 1

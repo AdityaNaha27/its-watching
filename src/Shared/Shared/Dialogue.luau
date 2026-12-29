@@ -50,6 +50,14 @@ Dialogue.Phone = {
 	Repeats = { "Run along now." },
 }
 
+-- Afterwards, at six in the morning. The first line is said to everyone as the
+-- lift opens.
+Dialogue.ReceptionistMorning = {
+	Name = "Receptionist",
+	Lines = { "Six o'clock, {dear|dears}. The door's open." },
+	Repeats = { "Off you go, {dear|dears}.", "The door's open." },
+}
+
 -- The old telephone on floor 13. The whole team hears it, wherever they are.
 -- During HumLine her humming can be heard somewhere beyond the gate. It stops
 -- as the last line ends. Said once, so there is nothing to repeat.
