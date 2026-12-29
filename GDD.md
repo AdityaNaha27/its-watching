@@ -237,7 +237,7 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 - After catching someone she stands and rocks for a few seconds, so the others can get away.
 - Caught: her screaming face for about a second, then black. The player loses one of 3 lives and wakes at the lift. She cannot come near the lift or the first corridor.
 - Nobody left: the host picks trying floor 13 again (3 new lives, batteries back) or the lobby. Players who fully died escape if the team escapes.
-- One battery is carried at a time. Dying or leaving puts it back where it was found. Each battery in the generator makes it louder, brings back some lights, and makes her a little faster and more alert. Four power the lift.
+- One battery is carried at a time. Being caught, falling or leaving puts it back where it was found, and the team reads where. Each battery in the generator makes it louder, brings back some lights, and makes her a little faster and more alert. Four power the lift.
 - Someone out of lives can buy 3 more for 10 Robux, at most twice in one try. They wake at the lift and everything done so far counts.
 
 **Lives** (plan approved and built 29 December 2026):
@@ -247,6 +247,14 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 - All gone: "Nobody left." The host picks "Try floor 13 again" or "Back to the lobby", and the others see who is choosing. If the host leaves, the next one chooses.
 - Again means 3 new lives, the batteries back in new places, and waking in front of the lift with the gate open. The opening, her first appearance and the call are not repeated.
 - Lives belong to the player, so leaving and coming back does not refill them.
+
+**The generator** (approved and built 29 December 2026):
+
+- Signs lead from the first corridor to the generator room. In front of the engine stands a rack with four places and four lamps.
+- A carried battery is seen in the player's hands, and hanging from a teammate's left hand. The flashlight can still be used.
+- Every battery that goes in makes the engine cough and turn over. She hears that and comes to look, so whoever plugs it in should not stay.
+- The lights come back one part of the floor at a time: around the generator, the north, the west, and last the way to the lift. Weak yellow pools with darkness in between. A third of them go on failing.
+- With four, the lift's light and number come back. Its buttons still do nothing: the wiring puzzle and the escape are the next step and have no plan yet.
 
 ### Backstory
 

@@ -42,16 +42,6 @@ function JournalService.addItem(name: string, by: string)
 	share()
 end
 
--- Forgets every item whose name begins like this.
-function JournalService.removeItems(prefix: string)
-	for index = #state.items, 1, -1 do
-		if state.items[index].name:sub(1, #prefix) == prefix then
-			table.remove(state.items, index)
-		end
-	end
-	share()
-end
-
 local function read(player: Player, object: Instance)
 	local id = object:GetAttribute("Paper")
 	local document = if type(id) == "string" then Documents[id] else nil

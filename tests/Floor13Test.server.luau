@@ -111,6 +111,8 @@ local ok, err = pcall(function()
 		end
 		if holds then
 			check(`{place.model.Name}: gives a battery`, beside(b, place.appliance) and not place.appliance.Parent)
+			-- Only one can be carried, so it is used up at once.
+			check(`{place.model.Name}: is carried`, b.Character:GetAttribute("Carrying") == true and Hidden.use(b) and not Hidden.isCarrying(b))
 			taken += 1
 		else
 			empty += 1
@@ -119,7 +121,7 @@ local ok, err = pcall(function()
 	end
 	check("all of them found", Hidden.getFound() == Numbers.Count and taken == Numbers.Count, Hidden.getFound())
 	check("empty ones say so", heard(b, "Nothing but dust"))
-	check("the whole team is told", heard(c, "found a battery (4/4)"))
+	check("the whole team is told", heard(c, "has a battery"))
 	remote:FireClient(a, "send", "CancelRun")
 	check("hidden again afterwards", waitFor(function() return Hidden.getFound() == 0 and used() == Numbers.Count end, 20))
 	local back = true

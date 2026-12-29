@@ -147,7 +147,10 @@ end
 
 local function drawPrompt()
 	local isHiding = target ~= nil and target == HidingPlace.get()
-	local word = if isHiding then "Get out" elseif target then target:GetAttribute("Prompt") else nil
+	local character = localPlayer.Character
+	-- Some things read differently with a battery in hand.
+	local loaded = if target and character and character:GetAttribute("Carrying") then target:GetAttribute("CarryPrompt") else nil
+	local word = if isHiding then "Get out" elseif target then loaded or target:GetAttribute("Prompt") else nil
 	local input = UserInputService.PreferredInput
 	local isTouch = input == Enum.PreferredInput.Touch
 	local text = ""

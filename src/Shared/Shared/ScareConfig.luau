@@ -656,6 +656,41 @@ local ScareConfig = {
 		SwingSettles = 4.5,
 	},
 
+	-- The generator on floor 13. Every battery makes it louder, brings some
+	-- lights back and wakes her a little more. Four power the lift.
+	Generator = {
+		Batteries = 4,
+		-- From plugging one in until the engine turns over, and until the lights
+		-- of that part of the floor come back, one after another.
+		TurnsAfter = 0.7,
+		LightsAfter = 2.6,
+		LightsWithin = 3.2,
+		-- After the last one, until the lift has power.
+		LiftAfter = 7,
+		-- Ceiling lights once they are back. How bright, and for how long, as one
+		-- comes on. Never more than three flashes a second.
+		LightColor = Color3.fromRGB(226, 196, 138),
+		LightBrightness = 2.2,
+		LightRange = 27,
+		ComesOn = { { 0.7, 0.12 }, { 0.04, 0.42 }, { 0.45, 0.16 }, { 0.1, 0.5 } },
+		-- She comes to look, from this far away, each time.
+		Noise = 95,
+		-- A diesel engine and an old car, from Pro Sound Effects. One of each for
+		-- every number of batteries: volume, speed, and how far away it is heard.
+		DieselId = 9112754989,
+		SputterId = 9112919458,
+		StartId = 9125346931,
+		Running = {
+			{ Diesel = 0.6, Sputter = 0.5, Speed = 0.6, Reach = 45 },
+			{ Diesel = 1.7, Sputter = 0.6, Speed = 0.72, Reach = 65 },
+			{ Diesel = 3.6, Sputter = 0.6, Speed = 0.86, Reach = 90 },
+			{ Diesel = 6.5, Sputter = 0.55, Speed = 1, Reach = 140 },
+		},
+		FullWithin = 12,
+		-- How far the engine shakes, in studs.
+		Shake = 0.02,
+	},
+
 	-- Being caught by the Woman in White costs a life. Someone with none left
 	-- watches the others until they escape or nobody is left.
 	Lives = {
@@ -763,6 +798,10 @@ local ScareConfig = {
 		LeftAloneSeconds = 8,
 		-- Afterwards she rocks her arms for a while.
 		CalmSeconds = NumberRange.new(5, 8),
+		-- For every battery in the generator: faster by this much while she
+		-- searches and while she runs, sees and hears this much further, and
+		-- stands still this much shorter when she sees someone.
+		PerBattery = { Search = 0.6, Chase = 0.2, Senses = 0.06, Spot = 0.08 },
 		-- She keeps out of the crossing in front of the first corridor.
 		KeepsOutOf = 26,
 

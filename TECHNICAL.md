@@ -83,7 +83,7 @@ A module that fails is reported in the output and skipped.
 | `Client/NumberGlitch` | Turns the 12 on a lift display into a 13, strip by strip, on each device. It changes shapes, never brightness | Tested in Studio |
 | `Server/Services/WomanService` | The Woman in White on floor 13: wandering, hearing, searching rooms, opening doors. Settings in `ScareConfig.Woman` | Tested in Studio, 3 simulated players |
 | `Server/WalkMap` | Where a tall walker fits on a floor, and the way from one place to another | Tested in Studio |
-| `Server/Services/HiddenApplianceService` | Batteries hidden on floor 13: picks the places each shift, moves covers, counts what is found. Settings in `HotelConfig.HiddenAppliances` | Tested in Studio, 3 simulated players |
+| `Server/Services/HiddenApplianceService` | Batteries hidden on floor 13: picks the places each shift, moves covers, who carries one, and putting it back when they are caught, fall or leave. Settings in `HotelConfig.HiddenAppliances` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/HiddenApplianceController` | Their crackle and blinking light | Tested in Studio |
 | `Client/Controllers/DustyAirController` | Fog, floating dust and the flashlight's haze above a certain height. Settings in `HotelConfig.DustyAir`. It takes the Atmosphere out of Lighting meanwhile, because fog does nothing beside one | Tested in Studio. Not tested on a phone |
 | `Server/Services/HidingService` | Wardrobes and crates to hide in. Anything that hunts must ask `isHidden(player)` before hurting anyone, and can ask `getSpot(player)`. Settings in `HotelConfig.Hiding` | Tested in Studio, 3 simulated players |
@@ -101,6 +101,9 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/LivesController` | The words on the black screen and the host's choice | Tested in Studio, 1 and 3 simulated players |
 | `Client/Controllers/WatchController` | Seeing through a teammate's eyes, and changing whose | Tested in Studio, 3 simulated players |
 | `Client/Eyes` | Whose eyes this player looks through. The flashlight and the dust are drawn for them | Tested in Studio, 3 simulated players |
+| `Server/Services/GeneratorService` | The battery rack, the lights that come back, her alertness and the lift's power. Sets `Fitted` on `Floor13.BatteryRack`. Settings in `ScareConfig.Generator` | Tested in Studio, 1 and 3 simulated players |
+| `Client/Controllers/GeneratorController` | The engine's sound through walls and distance, and its shaking | Tested in Studio, 1 and 3 simulated players |
+| `Client/Controllers/BatteryController` | The carried battery, in the player's own view and in teammates' hands, from the attribute `Carrying` | Tested in Studio, 1 and 3 simulated players. A teammate's not looked at closely |
 | `Server/Services/ScareService` | Chooses when a scare happens and to whom. 5 to 7 a shift, one at a time. Each has its own limit, in `MostPerShift` and `MostPerPlayer` in `ScareConfig`. Runs the shared ones | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareController` | The scares only one player sees or hears. Reports back if they were never seen, so they can return later | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareMenuController` | The developer's test menu: K, or TEST on a phone. The server checks who is asking | Tested in Studio. Being hidden from other players needs the live game |
@@ -194,6 +197,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `OpeningTest` | 3 | The opening: everyone together, falling halfway, their own view afterwards, a shift that ends halfway |
 | `WallPhoneTest` | 3 | The telephone and the gate: too early, too far, two at once, whoever answers leaving the game, the order of everything, walking through, the reset |
 | `LivesTest` | 3 | Being caught three times, falling, watching, chat, nobody left, another try, the host or the last one alive leaving |
+| `GeneratorTest` | 3 | Carrying, losing and plugging in batteries, the lights, her speed, all four, another try, and leaving with one |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
 
 To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Leave ten seconds between tests, or their results get mixed up. Remove all the copies afterwards. `AdmissionTest` and `TravelTest` take three to five minutes.
@@ -312,6 +316,13 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - Whether someone may have a body is asked through `HotelService.setAppearCheck`.
 - During a multiplayer test every player window is listed by `list_roblox_studios`. They can be captured and filmed there, though they are marked as not responsive.
 - After changing a test in `tests/`, copy it again before running it.
+
+## The generator
+
+- Built by `tools/Floor13Power.luau`: the rack, 30 ceiling lights, the signs, and the master battery in `ReplicatedStorage.Assets`. Model asset 107765209940995 (`art/props/battery.py`, battery 2,000 triangles, rack 3,000).
+- Every light has the tag `PowerLight` and the number of the battery that brings it back in `Stage`. The real light is only made when it comes on. The two dead tubes of the first corridor must not have a light before that, or `FirstSightService` takes them for the ones it plays with.
+- Services must not require each other in a circle: `LivesService` needs `GeneratorService`, which needs `FloorThirteenService`. So that one tells others through `onArrived`.
+- Test menu: "Go to the generator", "Plug in a battery", and "Woman in White: stay away for two minutes".
 
 ## Surfaces
 

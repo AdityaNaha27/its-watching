@@ -1,6 +1,7 @@
 --!strict
 -- Old batteries hidden on floor 13. Every place in Hotel.Floor13.Hidden can be
 -- searched, but only some hold anything, and which ones changes every shift.
+-- Everyone carries one at a time, and it goes back if they are caught.
 -- A place may have a Cover, which moves to its Opened offset, and an Appliance.
 
 local CollectionService = game:GetService("CollectionService")
@@ -12,16 +13,20 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).HiddenAppliances
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
-local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
 local WallPhoneService = require(script.Parent:WaitForChild("WallPhoneService"))
+local WomanService = require(script.Parent:WaitForChild("WomanService"))
 
+type Held = { place: Place, character: Model, connections: { RBXScriptConnection } }
 type Place = { model: Model, cover: Model?, closed: CFrame?, appliance: Model, zone: string }
 
 local HiddenApplianceService = {}
 
 local places: { Place } = {}
+-- Out of their places: carried, or in the generator.
 local found = 0
+local carried: { [Player]: Held } = {}
+local takenListeners: { () -> () } = {}
 -- Goes up at every reset, so a cover still moving knows to stop.
 local run = 0
 
@@ -73,16 +78,87 @@ local function openCover(player: Player, object: Instance)
 	end
 end
 
+local function setUsable(object: Instance, isUsable: boolean)
+	if isUsable then
+		CollectionService:AddTag(object, "Interactable")
+	else
+		CollectionService:RemoveTag(object, "Interactable")
+	end
+end
+
+-- Takes it out of their hands. Returns where it came from.
+local function letGo(player: Player): Place?
+	local held = carried[player]
+	if not held then
+		return nil
+	end
+	carried[player] = nil
+	for _, connection in held.connections do
+		connection:Disconnect()
+	end
+	held.character:SetAttribute("Carrying", nil)
+	return held.place
+end
+
+-- Caught, fallen or gone: it is back where it was found.
+local function putBack(player: Player)
+	local place = letGo(player)
+	if not place then
+		return
+	end
+	found -= 1
+	place.appliance.Parent = place.model
+	setUsable(place.appliance, true)
+	InteractionService.announce(`{player.DisplayName} lost the battery. It is back in the old {place.appliance:GetAttribute("Label")}`)
+end
+
 local function take(player: Player, object: Instance)
 	local place = getPlace(object)
-	if not place or not object.Parent then
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not place or not object.Parent or not character or not humanoid then
+		return
+	elseif carried[player] then
+		InteractionService.say(player, "One battery is all you can carry. Take it to the generator")
 		return
 	end
 	InteractionService.playSound("FuseFit", place.appliance.PrimaryPart :: BasePart)
 	object.Parent = nil
 	found += 1
-	InteractionService.announce(`{player.DisplayName} found a battery ({found}/{math.min(Config.Count, #places)})`)
-	JournalService.addItem(`Battery from an old {object:GetAttribute("Label")}`, player.DisplayName)
+	local function lose()
+		putBack(player)
+	end
+	carried[player] = {
+		place = place,
+		character = character,
+		connections = {
+			humanoid.Died:Connect(lose),
+			character.AncestryChanged:Connect(function()
+				if not character:IsDescendantOf(Workspace) then
+					lose()
+				end
+			end),
+		},
+	}
+	character:SetAttribute("Carrying", true)
+	InteractionService.announce(`{player.DisplayName} has a battery. It goes to the generator`)
+	for _, listener in takenListeners do
+		task.spawn(listener)
+	end
+end
+
+-- Calls the listener whenever someone takes one.
+function HiddenApplianceService.onTaken(listener: () -> ())
+	table.insert(takenListeners, listener)
+end
+
+function HiddenApplianceService.isCarrying(player: Player): boolean
+	return carried[player] ~= nil
+end
+
+-- For the generator. Returns whether they had one.
+function HiddenApplianceService.use(player: Player): boolean
+	return letGo(player) ~= nil
 end
 
 -- Which places hold something: as evenly as possible over the parts of the
@@ -109,6 +185,9 @@ end
 
 local function reset()
 	run += 1
+	for player in carried do
+		letGo(player)
+	end
 	found = 0
 	local order = table.clone(places)
 	Random.new():Shuffle(order)
@@ -128,7 +207,6 @@ end
 
 -- When the team tries floor 13 again: every battery goes back, in new places.
 function HiddenApplianceService.startOver()
-	JournalService.removeItems("Battery")
 	reset()
 end
 
@@ -154,6 +232,7 @@ function HiddenApplianceService.Init()
 	end
 	InteractionService.register("Cover", openCover)
 	InteractionService.register("Appliance", take)
+	WomanService.onCaught(putBack)
 	HotelService.onReset(reset)
 	-- Straight to floor 13, without the lift ride.
 	ScareService.addShortcut("GoToFloor13", "Go to floor 13", function(player)

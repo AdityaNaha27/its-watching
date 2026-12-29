@@ -57,6 +57,10 @@ local sureness: { [Player]: number } = {}
 local isChasing = false
 -- Until when she leaves somebody alone.
 local safeUntil: { [Player]: number } = {}
+-- How many batteries are in the generator. Each makes her worse.
+local alert = 0
+-- The test menu can send her away until this time.
+local restUntil = 0
 local caughtListeners: { (player: Player) -> () } = {}
 
 -- Calls the listener when she has caught someone, once their screen is black.
@@ -120,6 +124,7 @@ function WomanService.makeNoise(from: Vector3, reach: number)
 	if not isHere or isChasing or from.Z < Config.MapFrom.Y then
 		return
 	end
+	reach *= 1 + alert * Config.PerBattery.Senses
 	local distance = ((from - at) * FLAT).Magnitude
 	local loudness = 1 - distance / reach
 	if loudness <= 0 or (heard and heard.loudness >= loudness) then
@@ -189,6 +194,7 @@ local function getSight(person: Person, characters: { Instance }): number
 		elseif person.isLit then Config.SeesLit
 		elseif isCrouched then Config.SeesCrouched
 		else Config.SeesDark
+	reach *= 1 + alert * Config.PerBattery.Senses
 	if distance > reach then
 		return 0
 	end
@@ -318,7 +324,7 @@ local function walkTo(this: number, goal: Vector3, isDeaf: boolean?): boolean
 			continue
 		end
 		setMode("Walk")
-		local top = Config.SearchSpeed
+		local top = Config.SearchSpeed + alert * Config.PerBattery.Search
 		if index == #ways then
 			-- Gently to a stop at the end.
 			top = math.min(top, math.max(((target - at) * FLAT).Magnitude * 3, 1.5))
@@ -528,7 +534,7 @@ local function chase(this: number, player: Player)
 	heard = nil
 	speed = 0
 	local isNear = ((person.at - at) * FLAT).Magnitude < Config.SpotNear
-	local seconds = if isNear then Config.SpotSecondsNear else Config.SpotSeconds
+	local seconds = if isNear then Config.SpotSecondsNear else Config.SpotSeconds - alert * Config.PerBattery.Spot
 	event:SetAttribute("Spotted", player.UserId)
 	event:SetAttribute("SpotSeconds", seconds)
 	setMode("Spot")
@@ -634,7 +640,7 @@ local function chase(this: number, player: Player)
 		if index > #ways and (target - at).Magnitude < 0.1 then
 			speed = 0
 			turnToward((person.at - at) * FLAT, passed)
-		elseif step(target, Config.ChaseSpeed, passed) then
+		elseif step(target, Config.ChaseSpeed + alert * Config.PerBattery.Chase, passed) then
 			index += 1
 		end
 		tell()
@@ -776,7 +782,7 @@ local function watch()
 			if isHere then
 				vanish()
 			end
-		elseif not isHere then
+		elseif not isHere and os.clock() > restUntil then
 			getMap()
 			for _, person in people do
 				if person.at.Z > Config.MapFrom.Y and not outSince then
@@ -818,6 +824,11 @@ function WomanService.hide()
 	vanish()
 end
 
+-- How many batteries are in the generator.
+function WomanService.setAlert(batteries: number)
+	alert = batteries
+end
+
 -- She is sure of someone, wherever they are.
 function WomanService.notice(player: Player)
 	spotted = player
@@ -849,6 +860,10 @@ function WomanService.Init()
 		end
 	end)
 	HotelService.onReset(vanish)
+	ScareService.addShortcut("WomanRest", "Woman in White: stay away for two minutes", function()
+		restUntil = os.clock() + 120
+		vanish()
+	end)
 	ScareService.addShortcut("WomanNear", "Woman in White: she comes to where you are", function(player)
 		local character = player.Character
 		if not character or character:GetPivot().Position.Y < FLOOR_ABOVE then

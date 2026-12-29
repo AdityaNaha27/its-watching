@@ -15,7 +15,6 @@ local FlashlightService = require(script.Parent:WaitForChild("FlashlightService"
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local JournalService = require(script.Parent:WaitForChild("JournalService"))
-local LivesService = require(script.Parent:WaitForChild("LivesService"))
 local LiftService = require(script.Parent:WaitForChild("LiftService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
 local TowelRoomService = require(script.Parent:WaitForChild("TowelRoomService"))
@@ -40,6 +39,7 @@ local stage = "Idle"
 -- Set by the test menu, to skip room 1207.
 local isSkipped = false
 local glow: PointLight? = nil
+local arrivedListeners: { () -> () } = {}
 
 local function getPeople(): { Person }
 	local people = {}
@@ -277,7 +277,9 @@ local function play(this: number)
 	stage = "Arrived"
 	JournalService.setJob("The lift has stopped on a floor that is not on its panel. Find out where you are.")
 	WallPhoneService.begin()
-	LivesService.begin()
+	for _, listener in arrivedListeners do
+		task.spawn(listener)
+	end
 	if dieBehindThem(this) then
 		stage = "Dead"
 		-- Nobody is told. The dark buttons can be pressed, and then they find out.
@@ -292,7 +294,10 @@ end
 
 -- Returns true if the lift should not react by itself.
 local function onPressed(player: Player, object: Instance): boolean
-	if stage == "Dead" then
+	if stage == "Powered" then
+		InteractionService.say(player, "It has power, but the button does nothing")
+		return true
+	elseif stage == "Dead" then
 		InteractionService.say(player, "The lift is dead")
 		return true
 	elseif stage == "Riding" or stage == "Arrived" then
@@ -327,6 +332,25 @@ local function reset()
 		LiftService.setLocked(stop, false)
 	end
 	event:FireAllClients("Clear")
+end
+
+-- Calls the listener once everyone on floor 13 can walk.
+function FloorThirteenService.onArrived(listener: () -> ())
+	table.insert(arrivedListeners, listener)
+end
+
+-- The generator runs, or has stopped again. Only once the lift has died there.
+function FloorThirteenService.setPowered(isOn: boolean)
+	if LiftService.getStop() ~= STOP or stage ~= (if isOn then "Dead" else "Powered") then
+		return
+	end
+	stage = if isOn then "Powered" else "Dead"
+	LiftService.show(if isOn then "13" else "")
+	LiftService.setBulb(if isOn then 1 else 0)
+	setGlow(isOn)
+	if isOn then
+		InteractionService.playSound("LiftDing", LiftService.getCab():FindFirstChild("Space") :: BasePart)
+	end
 end
 
 -- For the automatic tests.
