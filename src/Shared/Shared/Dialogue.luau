@@ -50,4 +50,20 @@ Dialogue.Phone = {
 	Repeats = { "Run along now." },
 }
 
+-- The old telephone on floor 13. The whole team hears it, wherever they are.
+-- During HumLine her humming can be heard somewhere beyond the gate. It stops
+-- as the last line ends. Said once, so there is nothing to repeat.
+Dialogue.WallPhone = {
+	Name = "Receptionist",
+	Lines = {
+		{
+			"Thirteen? Goodness. Nobody's been up there since the fire, {dear|dears}.",
+			"I lived two doors down from her. She got out, you know. Then she went back for her little boy.",
+			"She's still looking.",
+			"The lift won't come back up without power. There's a generator on that floor. And if her humming stops... hide.",
+		},
+	},
+	Repeats = {},
+}
+
 return Dialogue

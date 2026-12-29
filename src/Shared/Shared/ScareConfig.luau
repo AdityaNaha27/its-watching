@@ -607,6 +607,45 @@ local ScareConfig = {
 		DustClosesIn = 2,
 	},
 
+	-- The old telephone and the locked gate at the end of the first corridor.
+	-- What is said is under WallPhone in Dialogue.
+	WallPhone = {
+		-- Seconds after she has gone.
+		RingAfter = 5,
+		RingEvery = 4.2,
+		-- From lifting it to the first word.
+		SpeaksAfter = 1.6,
+		-- Her humming starts with this line, and stops dead the moment the last
+		-- line has been typed out.
+		HumLine = 3,
+		HumVolume = 0.14,
+		HumFadeSeconds = 2.2,
+		-- Then only the line crackles, it dies, and nothing happens at all.
+		CrackleAfterHum = 2,
+		SilenceSeconds = 2.4,
+		-- The lock turns, and the gate folds back.
+		OpensAfter = 0.9,
+		OpenSeconds = 2.3,
+		-- Recordings by Pro Sound Effects: the crackle of the line, the click as
+		-- it dies, and the gate. Region picks the seconds that are played.
+		LineId = 9112780743,
+		LineVolume = 4.5,
+		DeadId = 9118014318,
+		DeadRegion = NumberRange.new(2.66, 2.86),
+		DeadVolume = 0.9,
+		GateId = 9116523119,
+		GateRegion = NumberRange.new(1.45, 3.75),
+		GateVolume = 1.7,
+		-- It creaks when it gives.
+		CreakId = 9113969124,
+		CreakVolume = 0.26,
+		-- The receiver swings on its cord: degrees, seconds for one swing, and
+		-- how fast it settles.
+		Swing = 16,
+		SwingSeconds = 1.5,
+		SwingSettles = 4.5,
+	},
+
 	-- The Woman in White on floor 13: how she wanders and searches.
 	Woman = {
 		-- A little faster than a player walks (8.5).

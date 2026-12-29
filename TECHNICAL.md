@@ -94,6 +94,9 @@ A module that fails is reported in the output and skipped.
 | `Shared/ScareConfig` | Every number behind the scares, and who may open the test menu | Tested in Studio |
 | `Server/Services/FirstSightService` | The Woman in White's first appearance: her place, the two lights, and everyone's feet. `FloorThirteenService` plays it as the doors open. Settings in `ScareConfig.FirstSight` | Tested in Studio, 3 simulated players |
 | `Client/Controllers/FirstSightController` | The tune that stops dead, her words, one breath, and the dust held back | Tested in Studio, 3 simulated players |
+| `Server/Services/WallPhoneService` | The telephone and the gate on floor 13. `FloorThirteenService` calls `begin` once everyone can walk. Sets `Call` on `Floor13.WallPhone` and `Open` on `Floor13.Gate`. Settings in `ScareConfig.WallPhone`, words in `Dialogue.WallPhone` | Tested in Studio, 3 simulated players |
+| `Client/Controllers/WallPhoneController` | The receiver on its cord, the line, her far humming, and the gate folding, from those two attributes | Tested in Studio, 1 and 3 simulated players |
+| `Shared/FoldingGate` | Where each bar and slat of the gate goes for how far it is open | Tested in Studio |
 | `Server/Services/ScareService` | Chooses when a scare happens and to whom. 5 to 7 a shift, one at a time. Each has its own limit, in `MostPerShift` and `MostPerPlayer` in `ScareConfig`. Runs the shared ones | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareController` | The scares only one player sees or hears. Reports back if they were never seen, so they can return later | Tested in Studio, 3 simulated players |
 | `Client/Controllers/ScareMenuController` | The developer's test menu: K, or TEST on a phone. The server checks who is asking | Tested in Studio. Being hidden from other players needs the live game |
@@ -185,6 +188,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
 | `OpeningTest` | 3 | The opening: everyone together, falling halfway, their own view afterwards, a shift that ends halfway |
+| `WallPhoneTest` | 3 | The telephone and the gate: too early, too far, two at once, whoever answers leaving the game, the order of everything, walking through, the reset |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
 
 To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Leave ten seconds between tests, or their results get mixed up. Remove all the copies afterwards. `AdmissionTest` and `TravelTest` take three to five minutes.
@@ -286,6 +290,15 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 
 - `art/props/show.py` makes the pram, bath, grand piano, generator and switch cabinet, `papers.py` the six loose sheets. Uploaded: pram 109180387665708, bath 130527113911600, piano 72525552667039, generator 89324606867805, cabinet 95284053770578, papers 86473114477614. Triangles: 6,300, 2,900, 4,400, 7,000, 1,300 and about 200 a sheet.
 - The storeroom pram is moved by `ScareService`, which moves every part in `Furniture.Store`. Only the parts that were solid to begin with become solid again when it goes home.
+
+## The telephone, the gate and the soot
+
+- Built by `tools/Floor13Gate.luau` and `tools/Floor13Soot.luau`, run in Edit mode after `Floor13Decay`.
+- Telephone model 80976765839436 (`art/props/phone.py`, about 15,900 triangles, only one of the two cords shows at a time). Soot pictures: wall 121644834049214, door 88274742108244, ceiling 138755131593978 (`art/floor13/soot.py`).
+- Both models are Persistent, because players keep their own copy of where the gate's pieces are, and a streamed copy would arrive shut.
+- The server only switches the invisible `Blocker`. The folded end stays solid (`Stack`), which leaves 3.6 studs to walk through. `WomanService` leaves the blocker out of her map, which is measured while the gate is shut.
+- The test menu's "Go to floor 13" opens the gate. "Floor 13: the telephone rings" shuts it and starts the call.
+- `require` from the command bar or a tool gives a separate copy of a service. Use the test menu's shortcuts to start things in a running game.
 
 ## Surfaces
 

@@ -396,6 +396,8 @@ local HotelConfig = {
 			LiftDing = { Id = 9114132512, Start = 0, Stop = 3.5, Volume = 0.45, Speed = 0.9 },
 			LiftClunk = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.35 },
 			PhoneRing = { Id = 9117304268, Start = 0, Stop = 1.75, Volume = 2.4 },
+			-- Older and slower, and heard down the whole corridor.
+			WallPhoneRing = { Id = 9117304268, Start = 0, Stop = 1.75, Volume = 3.6, Speed = 0.86, Reach = 170 },
 			PhoneUp = { Id = 9114544104, Start = 0.08, Stop = 0.6, Volume = 0.35, Speed = 1.7 },
 			WaterReach = { Id = 9119293555, Start = 0.05, Stop = 1.1, Volume = 3 },
 			PlugPull = { Id = 9120306743, Start = 0.25, Stop = 0.95, Volume = 1.2, Speed = 0.85 },

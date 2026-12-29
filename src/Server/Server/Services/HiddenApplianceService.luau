@@ -14,6 +14,7 @@ local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
+local WallPhoneService = require(script.Parent:WaitForChild("WallPhoneService"))
 
 type Place = { model: Model, cover: Model?, closed: CFrame?, appliance: Model, zone: string }
 
@@ -150,6 +151,7 @@ function HiddenApplianceService.Init()
 	HotelService.onReset(reset)
 	-- Straight to floor 13, without the lift ride.
 	ScareService.addShortcut("GoToFloor13", "Go to floor 13", function(player)
+		WallPhoneService.openGate()
 		if player.Character then
 			player.Character:PivotTo(CFrame.lookAt(Vector3.new(0, 183, 1016), Vector3.new(0, 183, 1040)))
 		end

@@ -719,6 +719,8 @@ local function getMap(): WalkMap.WalkMap
 	if not map then
 		isMapping = true
 		local ignore: { Instance } = table.clone(doors) :: any
+		-- Shut now, but open by the time she is there.
+		table.insert(ignore, (Workspace :: any).Hotel.Floor13.Gate.Blocker)
 		for _, player in Players:GetPlayers() do
 			if player.Character then
 				table.insert(ignore, player.Character)

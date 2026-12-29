@@ -18,6 +18,7 @@ local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local LiftService = require(script.Parent:WaitForChild("LiftService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
 local TowelRoomService = require(script.Parent:WaitForChild("TowelRoomService"))
+local WallPhoneService = require(script.Parent:WaitForChild("WallPhoneService"))
 
 type Person = { player: Player, character: Model }
 
@@ -274,6 +275,7 @@ local function play(this: number)
 	end
 	stage = "Arrived"
 	JournalService.setJob("The lift has stopped on a floor that is not on its panel. Find out where you are.")
+	WallPhoneService.begin()
 	if dieBehindThem(this) then
 		stage = "Dead"
 		-- Nobody is told. The dark buttons can be pressed, and then they find out.

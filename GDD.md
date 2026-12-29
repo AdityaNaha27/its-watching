@@ -737,6 +737,17 @@ Only subtle signs of the Observer should appear.
    **Her first appearance** (the overseer's idea, approved and built 29 December 2026, about 22 seconds): the Woman in White stands under the far light, facing them, without humming. The tune stops dead when she speaks: "My baby... is that you?" The far light fails and she is gone. Two seconds of nothing. The closer light goes dark, and comes on with her under it, head tipping over, for half a second with one quiet breath. Dark again: "You're not my baby." The light returns on an empty corridor. Feet are held for all of it, but everyone may look where they like. Flashlights stay dead and the dust stays thin until she has gone. Her words are only written, never heard.
 7. Once everybody has stepped out, the lift goes dead. Nobody is told. Anyone who tries a button reads "The lift is dead".
 
+**The telephone** (approved and built 29 December 2026, about 30 seconds from answering to the open gate): a rusty folding gate closes the end of the first corridor. Five seconds after the Woman in White has gone, an old wall telephone beside it starts to ring, and it rings until somebody answers. The receiver is left hanging on its cord, and the whole team hears the receptionist, wherever they stand:
+
+1. "Thirteen? Goodness. Nobody's been up there since the fire, dears."
+2. "I lived two doors down from her. She got out, you know. Then she went back for her little boy."
+3. "She's still looking." From here her humming can be heard, faint, somewhere beyond the gate.
+4. "The lift won't come back up without power. There's a generator on that floor. And if her humming stops... hide." On that word the humming stops dead.
+
+Two seconds of crackle, then the line dies. More than two seconds of silence. The lock turns and the gate folds back. Nothing jumps out. The job becomes finding the generator. The humming was added while building, so that players learn her warning before they need it.
+
+**Flat 13D** is halfway down that corridor: soot on the wall, the ceiling and the door, with pale smears where fists and palms beat on it. It is the door from the opening. It stays shut. Soot only, never blood.
+
 There is no shriek in the lift for now (overseer's choice). The Observer is only heard on the roof. The notes are the Woman in White's sound, an original tune, and players learn it here before they meet her. On floor 13 she hunts. Whether the Observer still watches there is not decided.
 
 Players discover the impossible floor.
