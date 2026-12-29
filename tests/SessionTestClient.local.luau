@@ -61,9 +61,11 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			if item:IsA("TextLabel") then table.insert(lines, item.Text) elseif item:IsA("TextButton") then table.insert(lines, item.Label.Text) end
 		end
 		local Journal = require(script.Parent.Controllers.JournalController)
+		-- A page drawn as one picture, instead of the plain one.
+		local held = gui.PaperSheet.Visible and gui.PaperSheet.Sheet
 		remote:FireServer("journal", {
-			open = gui.Page.Visible, title = gui.Page.Title.Text, text = table.concat(lines, "|"), state = Journal.getState(),
-			stained = gui.Page.Content:FindFirstChild("Stain") ~= nil,
+			open = gui.Page.Visible or held ~= false, title = if held then held:GetAttribute("Title") else gui.Page.Title.Text, text = table.concat(lines, "|"), state = Journal.getState(),
+			picture = held and held.Image,
 			busy = require(script.Parent.Interface).hasActiveWindow(),
 		})
 	elseif kind == "scare" then

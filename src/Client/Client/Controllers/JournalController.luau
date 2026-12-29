@@ -12,7 +12,7 @@ local Client = script.Parent.Parent
 local Documents = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Documents"))
 local HotelSounds = require(Client:WaitForChild("HotelSounds"))
 local Interface = require(Client:WaitForChild("Interface"))
-local PaperStain = require(Client:WaitForChild("PaperStain"))
+local PaperSheet = require(Client:WaitForChild("PaperSheet"))
 local Theme = require(Client:WaitForChild("Theme"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
@@ -100,14 +100,10 @@ end
 local function drawPaper(id: string)
 	local document = Documents[id]
 	title.Text = document.Title
-	local lastLine: TextLabel? = nil
 	-- One label for each paragraph. A single label stops growing at the height
 	-- of the window, and on a phone that hides the end of the page.
 	for _, paragraph in string.split(document.Text, "\n\n") do
-		lastLine = addLine(paragraph, Theme.Ink)
-	end
-	if document.IsBloody and lastLine then
-		PaperStain.add(content, lastLine, textSize)
+		addLine(paragraph, Theme.Ink)
 	end
 	local entry = findEntry(state.papers, id)
 	if entry then
@@ -145,6 +141,14 @@ draw = function()
 	if not isOpen then
 		return
 	end
+	if paper and Documents[paper].Picture then
+		local entry = findEntry(state.papers, paper)
+		page.Visible = false
+		PaperSheet.show(paper, { foundBy = if entry then entry.by else nil, canGoBack = cameFromJournal })
+		return
+	end
+	PaperSheet.hide()
+	page.Visible = true
 	-- The highlight cannot stay on something about to be removed.
 	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(content) then
 		GuiService.SelectedObject = nil
@@ -208,13 +212,14 @@ local function setOpen(open: boolean)
 		return
 	end
 	isOpen = open
-	page.Visible = open
 	if open then
 		MovementController.setControls(false)
 		Interface.setActiveWindow(WINDOW)
 		draw()
 	else
 		paper = nil
+		page.Visible = false
+		PaperSheet.hide()
 		task.delay(RELEASE_SECONDS, function()
 			if not isOpen then
 				MovementController.setControls(true)
@@ -308,13 +313,18 @@ local function create()
 	closeButton.button.AnchorPoint = Vector2.new(1, 1)
 	-- Lets the mouse go while the page is open, even in first person.
 	closeButton.button.Modal = true
-	backButton = Interface.createButton("BackButton", UDim2.new(), 24, page, function()
+	local function goBack()
 		paper = nil
 		content.CanvasPosition = Vector2.zero
 		draw()
-	end)
+	end
+	backButton = Interface.createButton("BackButton", UDim2.new(), 24, page, goBack)
 	backButton.button.AnchorPoint = Vector2.new(0, 1)
 	backButton.setText("Back")
+
+	PaperSheet.create(screen, function()
+		setOpen(false)
+	end, goBack)
 end
 
 local function bindKeys()
@@ -368,7 +378,11 @@ function JournalController.Start()
 	Interface.onPreferredInputChanged(function()
 		refreshCorner()
 		if isOpen then
-			focus()
+			if paper and Documents[paper].Picture then
+				draw()
+			else
+				focus()
+			end
 		end
 	end)
 	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(draw)
@@ -377,7 +391,7 @@ function JournalController.Start()
 		if action == "State" then
 			state = value
 			-- Nobody loses their place in a page because a teammate found one.
-			if not paper then
+			if not paper or Documents[paper].Picture then
 				draw()
 			end
 		elseif action == "Read" then
@@ -388,6 +402,7 @@ function JournalController.Start()
 		screen.Enabled = true
 		cornerScreen.Enabled = true
 		event:FireServer()
+		task.spawn(PaperSheet.preload)
 	end)
 	LobbyController.onChanged(function(snapshot)
 		if snapshot.phase ~= "InRun" then

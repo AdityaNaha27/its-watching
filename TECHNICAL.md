@@ -98,7 +98,7 @@ A module that fails is reported in the output and skipped.
 | `Client/Figure` | The nameless person across the street | Tested in Studio |
 | `Client/Observer` | The Observer's body: copies the model, bends its joints, and loads its skin early. Knows nothing about behaviour | Tested in Studio, 1 player |
 | `Client/ObserverPoses` | How he stands: hunch, breath, head tilt, stoop, head turn | Tested in Studio, 1 player |
-| `Client/PaperStain` | The bloody smear on papers marked `IsBloody` in `Documents` | Tested on PC and phone shapes |
+| `Client/PaperSheet` | A paper held up to read: one picture of the page, pressed to bring it closer, dragged about | Tested in Studio with a mouse. Touch and controller not tried on a real device |
 | `Client/Controllers/JournalController` | The page being read, and the journal window. J, D-pad down, or a button on phones | Tested in Studio. Controller not tested |
 | `Client/LiveFeed` | Shows a real floor on a screen: copies it once with its lamps painted on, then moves grey copies of the people in it | Tested in Studio, 3 simulated players |
 | `Client/Controllers/OfficeMonitorController` | The six office screens. Runs only for players in the office. Settings in `HotelConfig.Monitors` | Tested in Studio, 3 simulated players |
@@ -294,6 +294,17 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 
 - It happens when two surfaces lie in exactly the same place. When adding parts, leave at least 0.015 studs between surfaces that can both be seen.
 - Torn wallpaper is one flat `TornWallpaper` part with a decal (`art/walls`), never stacked blocks. The decal needs its `RoughnessMap` or it shines like a lamp.
+
+## The papers
+
+- Each paper is one picture, 1536 by 2048, writing included. `art/papers/pages.py` draws them, `pages_glb.py` makes the curled sheets that lie in the hotel. The picture numbers are in `Documents`. The curled sheets are model asset 72025253832376.
+- New wording means drawing the page again and uploading it. Keep `Text` in `Documents` the same as the picture.
+- Fonts are free for commercial use: Nothing You Could Do, Homemade Apple, Cedarville Cursive, Kalam, Patrick Hand, Old Standard TT, Special Elite.
+- Images 71009702423713 (rejected by Roblox for realistic blood) and 75584508744364, and model 82145895433369, are earlier tries. Never use them. Images and models cannot be archived through Open Cloud.
+
+## Before uploading anything
+
+Check Roblox's Community Standards first. No realistic blood, wounds, gore or bodies in any picture or model, whatever the game's age label. No real people, brands or copied art. If in doubt, show the overseer the picture before it is uploaded. An upload can put his account at risk.
 
 ## The Woman in White model
 

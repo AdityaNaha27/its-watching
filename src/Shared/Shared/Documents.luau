@@ -1,5 +1,6 @@
 --!strict
--- Every paper players can find. Change the wording here freely.
+-- Every paper players can find. A paper with a Picture shows that and nothing
+-- else, so new wording means drawing it again: art/papers/pages.py.
 -- The key is the Paper attribute on the object in the hotel.
 
 export type Document = {
@@ -9,13 +10,14 @@ export type Document = {
 	Found: string,
 	-- Leave an empty line between paragraphs.
 	Text: string,
-	-- The writer was stopped mid-sentence. See PaperStain.
-	IsBloody: boolean?,
+	-- The whole page drawn as one image, writing included. See PaperSheet.
+	Picture: number?,
 }
 
 local Documents: { [string]: Document } = {
 	GuardLog = {
 		Title = "Security log",
+		Picture = 119582391392510,
 		Found = "the last guard's log",
 		Text = [[10:05   Shift started. All six monitors working.
 
@@ -30,10 +32,10 @@ local Documents: { [string]: Document } = {
 1:13   Back in the office. The clock has not moved.
 
 1:13   They are closer to the camera now, and they are]],
-		IsBloody = true,
 	},
 	Complaint = {
 		Title = "Guest complaint form",
+		Picture = 129442370274915,
 		Found = "a guest complaint",
 		Text = [[ROOM:   1204
 
@@ -48,6 +50,7 @@ There is no room above.]],
 	},
 	RepairNote = {
 		Title = "Repair sheet",
+		Picture = 109126728587564,
 		Found = "a repair note",
 		Text = [[JOB:   Floor 7, fuse box at the far end
 
@@ -65,6 +68,7 @@ T. Marsh]],
 	},
 	Letter = {
 		Title = "Letter, never posted",
+		Picture = 91830506380773,
 		Found = "an unposted letter",
 		Text = [[Dear Ruth,
 
@@ -83,6 +87,7 @@ I will set off tomorrow.]],
 	},
 	Housekeeping = {
 		Title = "Housekeeping, floor 12",
+		Picture = 76290013106442,
 		Found = "a housekeeping list",
 		Text = [[1201   Empty. Dusted.
 1202   Empty. Dusted.
@@ -98,6 +103,7 @@ The towels come back wet.]],
 	},
 	Newspaper = {
 		Title = "Last residents leave the Meridian",
+		Picture = 138569761354001,
 		Found = "an old newspaper piece",
 		Text = [[The last two residents of the Meridian apartments moved out on Saturday. After forty years of family homes, the building is to be renovated and opened as a hotel.
 
