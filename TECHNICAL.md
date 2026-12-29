@@ -330,6 +330,7 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - While the Observer or the gate needs her, `WomanService.setAway(true)` keeps the Woman in White from coming back by herself.
 - Her face in the last scene is a copy of the receptionist without her head parts, and the Observer's head alone, `Scene.HeadScale` times its size. A black ball behind his eye holes hides her neck. She leans forward so her folded hands, which are one mesh with her clothes, stay below the picture.
 - `ScareConfig.Ending.Scene.Picture` is the drawn guest book page (`art/papers/page_guestbook.png`, made by `guestbook.py`). While it is 0, `GuestBook` draws a plainer page itself.
+- When Script Sync stops with "Error during sync" (30 December 2026), the files on disk no longer reach Studio. `InstanceFileSyncService:GetStatus(folder)` tells. Changes must then be made in both places until it is started again from the Explorer.
 - The player attribute `InScene` hides the prompts while a scene holds the view.
 - A flashlight is five spotlights inside each other (`HotelConfig.Flashlight.Lights`), because one has a hard edge. Two of them are only for whoever looks along it.
 - A flat decoration must face away from its wall. After placing any, cast a ray from in front of several points of it: each must hit the wall just behind.

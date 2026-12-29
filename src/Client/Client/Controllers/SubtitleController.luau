@@ -16,6 +16,8 @@ local SubtitleController = {}
 local label: TextLabel
 local edge: UIStroke
 local count = 0
+-- The last line going away. It must not take the next one with it.
+local fades: { Tween } = {}
 
 -- Types a line out, starting with so many letters already there.
 local function show(text: string, first: number, secondsPerLetter: number, pauseSeconds: number, holdSeconds: number)
@@ -25,6 +27,10 @@ local function show(text: string, first: number, secondsPerLetter: number, pause
 	local isTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	label.Position = UDim2.fromScale(0.5, if isTouch then 0.32 else 0.82)
 	label.Text = text
+	for _, fade in fades do
+		fade:Cancel()
+	end
+	table.clear(fades)
 	label.TextTransparency = 0
 	edge.Transparency = 0.1
 	local letters = utf8.len(text) or #text
@@ -37,8 +43,13 @@ local function show(text: string, first: number, secondsPerLetter: number, pause
 	end
 	task.wait(holdSeconds)
 	if count == this then
-		TweenService:Create(label, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
-		TweenService:Create(edge, TweenInfo.new(0.6), { Transparency = 1 }):Play()
+		fades = {
+			TweenService:Create(label, TweenInfo.new(0.6), { TextTransparency = 1 }),
+			TweenService:Create(edge, TweenInfo.new(0.6), { Transparency = 1 }),
+		}
+		for _, fade in fades do
+			fade:Play()
+		end
 	end
 end
 

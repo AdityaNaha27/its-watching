@@ -125,11 +125,11 @@ function GuestBook.create(parent: Instance): GuestBook
 	-- Written while they watch, from left to right.
 	local written: { { name: TextLabel, wipes: { UIGradient } } } = {}
 	for row = 1, ROWS do
-		local y = FIRST_LINE + (row + 5) * LINE_EVERY - 43
+		local y = FIRST_LINE + (row + 5) * LINE_EVERY - 50
 		local wipes = {}
 		local labels = {}
 		for index, x in { NAME_AT, ARRIVED_AT } do
-			local label = addText("", HAND, INK, 1, x, y, if index == 1 then 412 else 200, 42)
+			local label = addText("", HAND, INK, 1, x, y, if index == 1 then 412 else 200, 54)
 			local wipe = Instance.new("UIGradient")
 			wipe.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0),
@@ -152,11 +152,26 @@ function GuestBook.create(parent: Instance): GuestBook
 			line.name.Text = names[row] or ""
 		end
 	end
+	-- Which page it is, settled as it comes into view.
+	local usesPicture: boolean? = nil
 	function book.draw(seconds: number, hidden: number)
-		page.Visible = hidden < 1
+		if hidden < 1 then
+			if usesPicture == nil then
+				usesPicture = Config.Picture ~= 0 and page.IsLoaded
+			end
+		else
+			usesPicture = nil
+		end
+		-- A picture only arrives once something draws it, so it is there, all but
+		-- invisible, while the screen is black.
+		local isWaiting = hidden >= 1 and seconds > -2 and seconds < 0
+		page.Visible = hidden < 1 or isWaiting
 		for _, fade in fades do
-			local isUsed = not fade.isPlain or Config.Picture == 0 or not page.IsLoaded
+			local isUsed = not fade.isPlain or usesPicture == false
 			fade.object[fade.property] = if isUsed then 1 - fade.shown * (1 - hidden) else 1
+		end
+		if isWaiting then
+			page.ImageTransparency = 0.99
 		end
 		for row, line in written do
 			for index, wipe in line.wipes do

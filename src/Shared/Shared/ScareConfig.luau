@@ -734,7 +734,7 @@ local ScareConfig = {
 		PauseSeconds = 0.7,
 		LineHolds = 1.6,
 		-- From one line to the next, and until the doors begin to close.
-		LineSeconds = 5.4,
+		LineSeconds = 5.9,
 		DoorsAfter = 1.3,
 		DoorSeconds = 4.6,
 		HushSeconds = 26,
