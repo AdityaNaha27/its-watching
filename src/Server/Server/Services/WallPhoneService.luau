@@ -35,6 +35,7 @@ local bell: BasePart
 local gate: Model
 local blocker: BasePart
 local call: Call = "Quiet"
+local finishedListeners: { () -> () } = {}
 -- Goes up at every reset, so anything still waiting knows to stop.
 local run = 0
 
@@ -143,8 +144,11 @@ local function answer(player: Player)
 		return
 	end
 	setGate(true)
-	JournalService.setJob("The lift has no power. Find the generator on this floor. If the humming stops, hide.")
-	InteractionService.announce("The gate is open. Find the generator")
+	JournalService.setJob("The lift has no power. Follow the glow to the generator. If the humming stops, hide.")
+	InteractionService.announce("The gate is open. Follow the glow to the generator")
+	for _, listener in finishedListeners do
+		task.spawn(listener)
+	end
 end
 
 local function tryGate(player: Player)
@@ -168,6 +172,11 @@ function WallPhoneService.begin()
 			ring()
 		end
 	end)
+end
+
+-- Calls the listener once the call is over and the gate has opened.
+function WallPhoneService.onFinished(listener: () -> ())
+	table.insert(finishedListeners, listener)
 end
 
 -- In the dark, as the Woman in White leaves.

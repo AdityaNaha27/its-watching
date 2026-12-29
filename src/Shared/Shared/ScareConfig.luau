@@ -660,6 +660,13 @@ local ScareConfig = {
 	-- lights back and wakes her a little more. Four power the lift.
 	Generator = {
 		Batteries = 4,
+		-- After the call its outline shows through the walls, until somebody is
+		-- this close and can see it. Then never again that shift.
+		FoundWithin = 18,
+		GlowColor = Color3.fromRGB(255, 184, 92),
+		GlowFill = 0.16,
+		GlowPulse = 2.6,
+		GlowFades = 1.2,
 		-- From plugging one in until the engine turns over, and until the lights
 		-- of that part of the floor come back, one after another.
 		TurnsAfter = 0.7,

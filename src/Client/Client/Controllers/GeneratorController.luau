@@ -4,6 +4,7 @@
 -- comes from the attribute Fitted on the rack. Settings are under Generator in
 -- ScareConfig.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -25,6 +26,36 @@ local function makeSound(name: string, id: number, isLooped: boolean): Sound
 	sound.Volume = 0
 	sound.Parent = SoundService
 	return sound
+end
+
+-- Its outline, through every wall, from the end of the call until somebody has
+-- found it.
+local function followGlow(floor: Instance, rack: Model)
+	local outline = Instance.new("Highlight")
+	outline.Name = "GeneratorGlow"
+	outline.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	outline.FillColor = Config.GlowColor
+	outline.OutlineColor = Config.GlowColor
+	outline.FillTransparency = 1
+	outline.OutlineTransparency = 1
+	outline.Enabled = false
+	outline.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local shown = 0
+	RunService.PreRender:Connect(function(deltaTime: number)
+		local isOn = rack:GetAttribute("Glows") == true and HotelController.isInside()
+		shown = math.clamp(shown + (if isOn then 1 else -1) * deltaTime / Config.GlowFades, 0, 1)
+		outline.Enabled = shown > 0
+		if shown == 0 then
+			return
+		end
+		local furniture = floor:FindFirstChild("Furniture")
+		local engine = furniture and furniture:FindFirstChild("Generator")
+		outline.Adornee = engine and engine:FindFirstChild("GeneratorModel")
+		-- Slowly brighter and fainter, so it catches the eye.
+		local pulse = 0.72 + 0.28 * math.sin(os.clock() * 2 * math.pi / Config.GlowPulse)
+		outline.OutlineTransparency = 1 - shown * pulse
+		outline.FillTransparency = 1 - shown * pulse * Config.GlowFill
+	end)
 end
 
 function GeneratorController.Start()
@@ -65,6 +96,7 @@ function GeneratorController.Start()
 		end
 	end
 	rack:GetAttributeChangedSignal("Fitted"):Connect(onFitted)
+	followGlow(floor, rack)
 
 	RunService.PreRender:Connect(function(deltaTime: number)
 		local fitted = rack:GetAttribute("Fitted")

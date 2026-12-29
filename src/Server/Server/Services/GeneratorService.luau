@@ -6,6 +6,7 @@
 -- Fitted on the rack. Settings are under Generator in ScareConfig.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -16,6 +17,7 @@ local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
+local WallPhoneService = require(script.Parent:WaitForChild("WallPhoneService"))
 local WomanService = require(script.Parent:WaitForChild("WomanService"))
 
 type Lamp = { part: BasePart, stage: number, color: Color3, material: Enum.Material, isFailing: boolean }
@@ -42,7 +44,7 @@ local function updateJob()
 	elseif isFound then
 		JournalService.setJob(`Batteries are hidden in old things all over this floor. Listen for crackling. Carry them to the generator, one at a time. {fitted} of {Config.Batteries} are in. If the humming stops, hide.`)
 	else
-		JournalService.setJob("The lift has no power. Find the generator on this floor. If the humming stops, hide.")
+		JournalService.setJob("The lift has no power. Follow the glow to the generator. If the humming stops, hide.")
 	end
 end
 
@@ -92,6 +94,63 @@ local function turnOn(this: number, lamp: Lamp)
 	end
 end
 
+-- Finding it -----------------------------------------------------------------
+
+-- After the call its outline shows through the walls, until somebody has found
+-- it. GeneratorController draws that.
+local function setGlow(isOn: boolean)
+	rack:SetAttribute("Glows", if isOn then true else nil)
+end
+
+local function discover(player: Player)
+	if isFound then
+		return
+	end
+	isFound = true
+	setGlow(false)
+	updateJob()
+	InteractionService.announce(`{player.DisplayName} found the generator. It needs {Config.Batteries} batteries, hidden in old appliances`)
+end
+
+-- Close by, with nothing in between.
+local function canSeeIt(character: Model): boolean
+	local head = character:FindFirstChild("Head")
+	if not head or not head:IsA("BasePart") then
+		return false
+	end
+	local away = touch.Position - head.Position
+	if away.Magnitude > Config.FoundWithin then
+		return false
+	end
+	local ignored: { Instance } = { rack }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignored, player.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = ignored
+	params.RespectCanCollide = true
+	return Workspace:Raycast(head.Position, away, params) == nil
+end
+
+local function showTheWay()
+	if isFound then
+		return
+	end
+	local this = run
+	setGlow(true)
+	while run == this and not isFound do
+		for _, player in Players:GetPlayers() do
+			if player.Character and HotelService.isInside(player) and canSeeIt(player.Character) then
+				discover(player)
+				break
+			end
+		end
+		task.wait(0.25)
+	end
+end
+
 -- The rack -------------------------------------------------------------------
 
 local function drawRack()
@@ -111,6 +170,7 @@ local function fit(by: string?)
 	end
 	local this = run
 	isFound = true
+	setGlow(false)
 	fitted += 1
 	drawRack()
 	updateJob()
@@ -147,9 +207,7 @@ local function use(player: Player)
 	elseif HiddenApplianceService.use(player) then
 		fit(player.DisplayName)
 	elseif not isFound then
-		isFound = true
-		updateJob()
-		InteractionService.announce(`{player.DisplayName} found the generator. It needs {Config.Batteries} batteries`)
+		discover(player)
 	else
 		InteractionService.say(player, `It needs {Config.Batteries - fitted} more. They are hidden in old things`)
 	end
@@ -201,12 +259,17 @@ function GeneratorService.Init()
 			JournalService.setJob("Take the battery to the generator. It is somewhere on this floor. If the humming stops, hide.")
 		end
 	end)
+	WallPhoneService.onFinished(showTheWay)
 	HotelService.onReset(function()
 		isFound = false
+		setGlow(false)
 		clear()
 	end)
 	ScareService.addShortcut("PlugIn", "Floor 13: plug in a battery", function()
 		fit("Somebody")
+	end)
+	ScareService.addShortcut("Glow", "Floor 13: show the way to the generator", function()
+		task.spawn(showTheWay)
 	end)
 	ScareService.addShortcut("GoToGenerator", "Floor 13: go to the generator", function(player)
 		if player.Character then

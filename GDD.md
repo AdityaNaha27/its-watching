@@ -250,6 +250,7 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 
 **The generator** (approved and built 29 December 2026):
 
+- After the call its glowing outline shows through every wall, for the whole team, because finding it in the dark was too harsh (overseer, 30 December 2026). As soon as somebody sees it up close the glow goes out for the rest of the shift, also if they try again, and everyone is told to look for batteries.
 - Signs lead from the first corridor to the generator room. In front of the engine stands a rack with four places and four lamps.
 - A carried battery is seen in the player's hands, and hanging from a teammate's left hand. The flashlight can still be used.
 - Every battery that goes in makes the engine cough and turn over. She hears that and comes to look, so whoever plugs it in should not stay.
