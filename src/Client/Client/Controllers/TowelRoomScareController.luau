@@ -155,12 +155,14 @@ local function tearHole(room: Instance, hole: Vector3)
 					part.Transparency = 0
 				end)
 			else
-				local color, material = part.Color, part.Material
+				local color, material, transparency = part.Color, part.Material, part.Transparency
 				-- The only finish that stays black in a flashlight's beam.
 				part.Color = Color3.new(0, 0, 0)
 				part.Material = Enum.Material.Neon
+				-- The solid ones are unseen until now.
+				part.Transparency = 0
 				table.insert(undo, function()
-					part.Color, part.Material = color, material
+					part.Color, part.Material, part.Transparency = color, material, transparency
 				end)
 			end
 		end
