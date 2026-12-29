@@ -308,9 +308,10 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 ## The opening
 
 - `OpeningService` hooks into `HotelService.beforeDoors`: everyone is in the closed lift, the opening plays, then the doors open. Someone who joins halfway waits in the lift until it is over.
-- `OpeningController` draws everything from the clock, so a slow device skips frames and stays with the music. All times are in `OpeningConfig`.
-- `OpeningStage` puts a copy of `Assets.OpeningCorridor` right under the hotel, on that player's screen only. The mother and the neighbours are the Woman in White's body, all dark, with plain arms. `Woman.build(scale)` must do the scaling: scaling her afterwards stretches her.
-- `art/opening/intro_art.py` draws the pictures. All 12 were approved by Roblox.
+- `OpeningController` draws everything from the clock, so a slow device skips frames and stays with the music. All times, sounds and places of the panels are in `OpeningConfig`.
+- Sound is a list of `Voices`: each starts silently a moment early, is put in its exact place, and follows its own list of volumes. The blows of "Lacrimosa" are 2 seconds apart, at 10.07, 12.07 and so on in the recording. "Dies Irae" comes in at 66.4.
+- The comic is two pages of 1920 by 1080, with each panel a picture cut to shape. Words are text, not part of the pictures.
+- `art/opening/comic` holds the scripts and the shots of our own corridor that the panels were drawn over: `panels.py` draws, `export.py` cuts them out, `advert.py` draws the poster. `intro_art.py` draws the news, plan, button and sign.
 - The test menu has "Opening". `TestTeam` skips it, so the other tests do not wait 40 seconds.
 
 ## Before uploading anything

@@ -1,9 +1,8 @@
 --!strict
--- The opening, for this player: the bulb of the lift dying on the first blows
--- of the music, the night of the fire (OpeningStage), the news, the thirteenth
--- floor being erased, and the welcome. OpeningService says when to begin. The
--- view is theirs again before the doors open. Agreed with the overseer: it
--- cannot be skipped. Settings are in OpeningConfig.
+-- The opening, for this player: the night of the fire as a comic, the news, the
+-- thirteenth floor being erased, and the welcome. OpeningService says when to
+-- begin. The view is theirs again before the doors open. Agreed with the
+-- overseer: it cannot be skipped. Settings are in OpeningConfig.
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
@@ -16,7 +15,6 @@ local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("OpeningConfig"))
 local HotelSounds = require(Client:WaitForChild("HotelSounds"))
 local Interface = require(Client:WaitForChild("Interface"))
-local OpeningStage = require(Client:WaitForChild("OpeningStage"))
 local Theme = require(Client:WaitForChild("Theme"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
@@ -24,27 +22,32 @@ local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local OpeningController = {}
 
 local AFTER_EVERYTHING = Enum.RenderPriority.Last.Value
--- Pictures are four wide by three high.
+-- Pictures are four wide by three high, the poster is wider.
 local PICTURE = Vector2.new(1024, 768)
+local POSTER = Vector2.new(1024, 607)
+local PAGE = Vector2.new(1920, 1080)
+local INK, CREAM = Color3.fromRGB(22, 14, 12), Color3.fromRGB(240, 226, 192)
+-- Sounds start silently this much early, to be in the right place in time.
+local LEAD = 0.4
+
+type Voice = { sound: Sound, at: number, from: number, volume: { { number } }, ends: number, hasStarted: boolean, isPlaced: boolean }
+type Piece = { object: GuiObject, at: number, middle: Vector2, size: Vector2, turn: number, soft: number?, fade: (number) -> () }
 
 local screen: ScreenGui
 local dark: Frame
-local words: TextLabel
 local title: TextLabel
 local pictures: { [string]: ImageLabel } = {}
 local wipes: { [string]: UIGradient } = {}
-local music: Sound
-local sounds: { [string]: Sound } = {}
+local voices: { Voice } = {}
+-- The comic: a frame for each page, and what lies on it.
+local pages: { { frame: Frame, pieces: { Piece } } } = {}
 
-local stage: OpeningStage.Stage? = nil
 local isPlaying = false
 local begun = 0
 -- Things that happen once, such as sounds, and which of them have.
 local cues: { { at: number, act: () -> () } } = {}
 local nextCue = 1
 local hidden: { ScreenGui } = {}
-local bulb: { part: BasePart, light: Light, brightness: number, color: Color3 }? = nil
-local normalView = 70
 
 local function smooth(from: number, to: number, value: number): number
 	local part = math.clamp((value - from) / (to - from), 0, 1)
@@ -88,6 +91,9 @@ end
 -- drawn takes a moment to arrive, and the cuts are too quick for that.
 local function putAway()
 	for _, picture in pictures do
+		if picture.Parent ~= screen then
+			continue
+		end
 		picture.AnchorPoint = Vector2.zero
 		picture.Position = UDim2.fromOffset(0, 0)
 		picture.Size = UDim2.fromOffset(3, 3)
@@ -97,13 +103,14 @@ local function putAway()
 end
 
 -- The whole picture in the middle, black at the sides.
-local function showWhole(name: string, zoom: number)
+local function showWhole(name: string, zoom: number, shape: Vector2?)
 	local picture = pictures[name]
 	local view = screen.AbsoluteSize
-	local height = math.min(view.Y, view.X / PICTURE.X * PICTURE.Y) * zoom
+	local across = shape or PICTURE
+	local height = math.min(view.Y, view.X / across.X * across.Y) * zoom
 	picture.AnchorPoint = Vector2.new(0.5, 0.5)
 	picture.Position = UDim2.fromScale(0.5, 0.5)
-	picture.Size = UDim2.fromOffset(height * PICTURE.X / PICTURE.Y, height)
+	picture.Size = UDim2.fromOffset(height * across.X / across.Y, height)
 	picture.ImageTransparency = 0
 end
 
@@ -122,21 +129,65 @@ end
 
 -- The parts, each drawn from the clock alone ----------------------------------
 
--- The bulb over their heads flares on each blow, and is weaker after it.
-local function dimLift(now: number)
-	local level = if now < Config.Music.Blows[1] then 0.85 else 0
-	for index, blow in Config.Music.Blows do
-		if now >= blow then
-			local left = 1 - (index - 1) / #Config.Music.Blows
-			level = math.max(level, left * math.exp(-(now - blow) * 2.7))
+-- Shakes that die away after each of these moments.
+local function shake(now: number, moments: { number }, amount: number, pace: number): number
+	local sum = 0
+	for _, moment in moments do
+		if now >= moment then
+			sum += amount * math.exp(-(now - moment) * 15) * math.sin((now - moment) * pace)
 		end
 	end
-	local lamp = bulb
-	if lamp then
-		lamp.light.Brightness = lamp.brightness * level * 2.4
-		lamp.part.Color = Color3.fromRGB(30, 22, 14):Lerp(lamp.color, math.min(level, 1))
+	return sum
+end
+
+-- One page of the comic, seen from `zoom` with this point of it in the middle.
+local function drawPage(index: number, now: number, at: Vector2, zoom: number)
+	local page = pages[index]
+	local view = screen.AbsoluteSize
+	local scale = math.min(view.X / PAGE.X, view.Y / PAGE.Y) * zoom
+	page.frame.Position = UDim2.fromOffset(view.X / 2 - at.X * scale, view.Y / 2 - at.Y * scale)
+	page.frame.Size = UDim2.fromOffset(PAGE.X * scale, PAGE.Y * scale)
+	for _, piece in page.pieces do
+		local since = now - piece.at
+		if since < 0 then
+			piece.fade(1)
+			continue
+		end
+		local size, turn = 1, 0
+		if piece.soft then
+			piece.fade(1 - smooth(0, piece.soft, since))
+			size = 1.035 - 0.035 * smooth(0, piece.soft * 1.5, since)
+		else
+			piece.fade(1 - math.min(since / 0.05 + 0.35, 1))
+			size = 1 + 0.2 * math.exp(-since * 15)
+			turn = 1.4 * math.exp(-since * 15)
+		end
+		piece.object.Size = UDim2.fromScale(piece.size.X / PAGE.X * size, piece.size.Y / PAGE.Y * size)
+		piece.object.Rotation = piece.turn - turn
 	end
-	dark.BackgroundTransparency = math.clamp(level * 1.25, 0, 1)
+end
+
+local function drawComic(now: number)
+	local isFirst = now < Config.Fire
+	pages[1].frame.Visible = isFirst
+	pages[2].frame.Visible = not isFirst
+	if isFirst then
+		pictures.ClockThirteen.ImageTransparency = if now >= Config.Tick then 0 else 1
+		-- Closer and closer to the clock.
+		local near = smooth(Config.Clock, Config.Clock + 1.3, now)
+		local zoom = 0.955 + 0.006 * now
+		zoom += (2 - zoom + 0.06 * math.max(now - Config.Clock - 1.2, 0)) * near
+		drawPage(1, now, Vector2.new(960 + 316.5 * near, 540 + 215.4 * near), zoom)
+	else
+		-- Closer to her, until the news cuts it off.
+		local near = math.clamp((now - Config.Mother - 0.5) / (Config.News - Config.Mother - 0.5), 0, 1) ^ 1.7
+		local knocks = { Config.Words + 0.04, Config.Words + 0.24, Config.Words + 0.43, Config.Words + 0.61 }
+		local slams = { Config.Fire, Config.Fire + 2, Config.Mother, Config.Words }
+		drawPage(2, now, Vector2.new(
+			960 + 265 * near + shake(now, knocks, 6, 95),
+			540 + 5 * near + shake(now, slams, 9, 70) + shake(now, knocks, 5, 70)
+		), 0.965 + 0.004 * (now - Config.Fire) + 0.36 * near)
+	end
 end
 
 local function drawNews(now: number)
@@ -146,7 +197,7 @@ local function drawNews(now: number)
 		showWhole("NewsLine", 1 + 0.004 * (now - Config.News))
 	end
 	-- A tired screen: never quite steady.
-	local light = smooth(0, 0.5, now - Config.News) * (0.95 + 0.07 * math.noise(now * 8, 3))
+	local light = (0.95 + 0.07 * math.noise(now * 8, 3))
 	for _, name in { "News", "NewsLine" } do
 		pictures[name].ImageColor3 = Color3.new(light, light, light)
 	end
@@ -214,43 +265,77 @@ end
 
 local function draw(now: number)
 	putAway()
-	words.TextTransparency = 1
 	title.TextTransparency = 1
-	if now < Config.Corridor then
-		dimLift(now)
-	elseif now < Config.News then
-		local current = stage
-		if current then
-			local view, width = current.update(now)
-			local camera = Workspace.CurrentCamera
-			camera.CameraType = Enum.CameraType.Scriptable
-			camera.CFrame = view
-			camera.FieldOfView = width
-		end
-		-- Out of the dark, and into it again under the smoke.
-		local into = smooth(Config.Corridor, Config.Corridor + 0.8, now)
-		local out = smooth(Config.News - 0.95, Config.News - 0.1, now)
-		dark.BackgroundTransparency = into * (1 - out)
-		if now > Config.WordsAt and now < Config.WordsUntil then
-			words.TextTransparency = 1 - smooth(0, 0.12, now - Config.WordsAt) * (1 - smooth(-0.4, 0, now - Config.WordsUntil))
-		end
+	-- The light in the lift goes, once.
+	dark.BackgroundTransparency = 1 - smooth(0, 0.5, now)
+	if now < Config.News then
+		drawComic(now)
+		return
+	end
+	pages[1].frame.Visible = false
+	pages[2].frame.Visible = false
+	if now < Config.Plan then
+		drawNews(now)
+	elseif now < Config.Panel then
+		drawPlan(now)
+	elseif now < Config.Sign then
+		drawPanel(now)
+	elseif now < Config.Advert then
+		drawSign(now)
 	elseif now < Config.Welcome then
-		dark.BackgroundTransparency = 0
-		if now < Config.Plan then
-			drawNews(now)
-		elseif now < Config.Panel then
-			drawPlan(now)
-		elseif now < Config.Sign then
-			drawPanel(now)
-		elseif now < Config.Advert then
-			drawSign(now)
-		else
-			showWhole("Advert", 1 + 0.006 * (now - Config.Advert))
-		end
+		local since = now - Config.Advert
+		showWhole("Advert", 1 + 0.012 * since + 0.1 * math.exp(-since * 13), POSTER)
+		pictures.Advert.ImageTransparency = smooth(Config.AdvertFades, Config.Welcome - 0.25, now)
 	else
 		local since = now - Config.Welcome
-		dark.BackgroundTransparency = 0
 		title.TextTransparency = 1 - smooth(0, 0.3, since) * (1 - smooth(2.9, 3.7, since))
+	end
+end
+
+-- How loud something is, from its list of moments.
+local function getVolume(moments: { { number } }, now: number): number
+	for index = #moments, 1, -1 do
+		local moment = moments[index]
+		if now >= moment[1] then
+			local after = moments[index + 1]
+			if not after then
+				return moment[2]
+			end
+			return moment[2] + (after[2] - moment[2]) * (now - moment[1]) / (after[1] - moment[1])
+		end
+	end
+	return 0
+end
+
+local function playVoices(now: number)
+	for _, voice in voices do
+		local sound = voice.sound
+		if now >= voice.ends then
+			if sound.IsPlaying then
+				sound:Stop()
+			end
+			continue
+		end
+		local wanted = voice.from + now - voice.at
+		if not voice.hasStarted then
+			if now < voice.at - LEAD or wanted < 0 then
+				continue
+			end
+			voice.hasStarted = true
+			sound.Volume = 0
+			sound:Play()
+			sound.TimePosition = wanted
+		elseif not sound.Looped then
+			-- A sound can start late. It is put right once before it is heard, and
+			-- after that only if it is badly wrong.
+			local isDue = not voice.isPlaced and now >= voice.at - 0.12
+			local wrong = math.abs(sound.TimePosition - wanted)
+			if sound.IsLoaded and sound.IsPlaying and (isDue and wrong > 0.03 or wrong > 0.2) then
+				sound.TimePosition = wanted
+			end
+			voice.isPlaced = voice.isPlaced or isDue
+		end
+		sound.Volume = if now >= voice.at then getVolume(voice.volume, now) else 0
 	end
 end
 
@@ -271,25 +356,17 @@ local function finish()
 	end
 	isPlaying = false
 	RunService:UnbindFromRenderStep("Opening")
-	music:Stop()
-	for _, sound in sounds do
-		sound:Stop()
+	for _, voice in voices do
+		voice.sound:Stop()
 	end
-	if stage then
-		stage.destroy()
-		stage = nil
+	for _, page in pages do
+		page.frame.Visible = false
 	end
 	for _, gui in hidden do
 		gui.Enabled = true
 	end
 	table.clear(hidden)
-	if bulb then
-		bulb.light.Brightness = bulb.brightness
-		bulb.part.Color = bulb.color
-		bulb = nil
-	end
 	local camera = Workspace.CurrentCamera
-	camera.FieldOfView = normalView
 	local character = Players.LocalPlayer.Character
 	if HotelController.isInside() and character then
 		-- Facing the doors, which are about to open.
@@ -300,7 +377,6 @@ local function finish()
 	for _, picture in pictures do
 		picture.Visible = false
 	end
-	words.TextTransparency = 1
 	title.TextTransparency = 1
 	-- The dark lifts on the lift.
 	local lifts = os.clock()
@@ -318,22 +394,15 @@ local function start()
 		return
 	end
 	isPlaying = true
-	normalView = Workspace.CurrentCamera.FieldOfView
 	nextCue = 1
-	stage = OpeningStage.create()
-	local cab = Workspace:FindFirstChild("Hotel") and (Workspace :: any).Hotel:FindFirstChild("Lift")
-	local part = cab and cab:FindFirstChild("Bulb")
-	local light = part and part:FindFirstChildOfClass("PointLight")
-	if part and light then
-		bulb = { part = part, light = light, brightness = light.Brightness, color = part.Color }
-	end
 	hideScreens()
 	dark.BackgroundTransparency = 1
 	screen.Enabled = true
 	HotelAmbienceController.hush(Config.Seconds, 0.4)
-	music.TimePosition = 0
-	music.Volume = Config.Music.Volume
-	music:Play()
+	for _, voice in voices do
+		voice.hasStarted = false
+		voice.isPlaced = false
+	end
 	begun = os.clock()
 	RunService:BindToRenderStep("Opening", AFTER_EVERYTHING, function()
 		local now = os.clock() - begun
@@ -345,14 +414,109 @@ local function start()
 			task.spawn(finish)
 			return
 		end
+		playVoices(now)
 		draw(now)
 	end)
 end
 
-local function playSound(name: string, volume: number)
-	local sound = sounds[name]
-	sound.Volume = (Config.Sounds :: any)[name].Volume * volume
-	sound:Play()
+-- Panels and captions, laid out on their page.
+local function createPages()
+	for index, panels in Config.Pages do
+		local frame = Instance.new("Frame")
+		frame.Name = `Page{index}`
+		frame.BackgroundTransparency = 1
+		frame.ZIndex = 2
+		frame.Visible = false
+		frame.Parent = screen
+		local pieces: { Piece } = {}
+		local function place(object: GuiObject, middle: Vector2)
+			object.AnchorPoint = Vector2.new(0.5, 0.5)
+			object.Position = UDim2.fromScale(middle.X / PAGE.X, middle.Y / PAGE.Y)
+		end
+		for order, panel in panels :: any do
+			local box = panel.Box
+			local picture = createPicture(panel.Name, order, frame)
+			local middle = Vector2.new(box[1] + box[3] / 2, box[2] + box[4] / 2)
+			picture.Visible = true
+			place(picture, middle)
+			table.insert(pieces, {
+				object = picture, at = panel.At, middle = middle, size = Vector2.new(box[3], box[4]), turn = 0, soft = panel.Soft,
+				fade = function(hidden)
+					picture.ImageTransparency = hidden
+				end,
+			})
+			if panel.Name == "ClockTwelve" then
+				-- The next minute lies over it, ready.
+				local after = createPicture("ClockThirteen", order + 1, picture)
+				after.Size = UDim2.fromScale(1, 1)
+				after.ImageTransparency = 1
+				after.Visible = true
+			end
+		end
+		for _, caption in Config.Captions :: any do
+			if caption.Page ~= index then
+				continue
+			end
+			local label = Instance.new("TextLabel")
+			label.Name = "Caption"
+			label.BackgroundColor3 = CREAM
+			label.BorderSizePixel = 0
+			label.Font = Theme.Font
+			label.Text = caption.Text
+			label.TextColor3 = if caption.IsLoud then Color3.fromRGB(120, 14, 12) else INK
+			label.TextScaled = true
+			label.ZIndex = 10
+			local margin = Instance.new("UIPadding")
+			margin.PaddingTop = UDim.new(0.2, 0)
+			margin.PaddingBottom = UDim.new(0.16, 0)
+			margin.PaddingLeft = UDim.new(0.03, 0)
+			margin.PaddingRight = UDim.new(0.03, 0)
+			margin.Parent = label
+			local edge = Instance.new("UIStroke")
+			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			edge.Color = INK
+			edge.Thickness = 2
+			edge.LineJoinMode = Enum.LineJoinMode.Miter
+			edge.Parent = label
+			label.Parent = frame
+			local middle = Vector2.new(caption.Middle[1], caption.Middle[2])
+			place(label, middle)
+			table.insert(pieces, {
+				object = label, at = caption.At, middle = middle, size = Vector2.new(caption.Size[1], caption.Size[2]), turn = caption.Turn, soft = caption.Soft,
+				fade = function(hidden)
+					label.BackgroundTransparency = hidden
+					label.TextTransparency = hidden
+					edge.Transparency = hidden
+				end,
+			})
+		end
+		pages[index] = { frame = frame, pieces = pieces }
+	end
+end
+
+local function createVoices()
+	local folder = Instance.new("Folder")
+	folder.Name = "Opening"
+	folder.Parent = SoundService
+	for index, settings in Config.Voices :: any do
+		local sound = Instance.new("Sound")
+		sound.Name = `Voice{index}`
+		sound.SoundId = `rbxassetid://{settings.Id}`
+		sound.Looped = settings.Looped == true
+		sound.Volume = 0
+		sound.Parent = folder
+		if settings.HighGain then
+			local muffled = Instance.new("EqualizerSoundEffect")
+			muffled.HighGain = settings.HighGain
+			muffled.MidGain = settings.HighGain / 3
+			muffled.LowGain = 0
+			muffled.Parent = sound
+		end
+		table.insert(voices, {
+			sound = sound, at = settings.At, from = settings.From, volume = settings.Volume,
+			ends = settings.Volume[#settings.Volume][1], hasStarted = false, isPlaced = false,
+		})
+	end
 end
 
 local function addCue(at: number, act: () -> ())
@@ -392,52 +556,13 @@ function OpeningController.Start()
 		Interface.scaleWithScreen(label, Theme.WindowMinScale)
 		return label
 	end
-	words = addText("Words", 40, 0.84, Config.Words)
 	title = addText("Title", 72, 0.5, Config.Title)
 
-	music = Instance.new("Sound")
-	music.Name = "OpeningMusic"
-	music.SoundId = `rbxassetid://{Config.Music.Id}`
-	music.Parent = SoundService
-	for name, settings in Config.Sounds :: any do
-		local sound = Instance.new("Sound")
-		sound.Name = `Opening{name}`
-		sound.SoundId = `rbxassetid://{settings.Id}`
-		sound.Looped = settings.Looped
-		sound.Parent = SoundService
-		if settings.HighGain then
-			local muffled = Instance.new("EqualizerSoundEffect")
-			muffled.HighGain = settings.HighGain
-			muffled.MidGain = settings.HighGain / 3
-			muffled.LowGain = 0
-			muffled.Parent = sound
-		end
-		sounds[name] = sound
-	end
+	createPages()
+	createVoices()
 
 	addCue(Config.Tick, function()
 		HotelSounds.play("Switch", SoundService)
-	end)
-	addCue(Config.Fire, function()
-		playSound("Fire", 0.6)
-		playSound("Rumble", 1)
-	end)
-	addCue(Config.Mother, function()
-		sounds.Fire.Volume = Config.Sounds.Fire.Volume
-	end)
-	-- Everything stops dead for the news.
-	addCue(Config.News, function()
-		music:Stop()
-		sounds.Fire:Stop()
-		sounds.Rumble:Stop()
-		playSound("City", 1)
-	end)
-	addCue(Config.Music.ReturnsAt, function()
-		music:Play()
-		music.TimePosition = Config.Music.ReturnsFrom
-	end)
-	addCue(Config.Plan, function()
-		sounds.City:Stop()
 	end)
 	addCue(Config.Panel + 1.9, function()
 		HotelSounds.play("LiftClunk", SoundService)
@@ -445,12 +570,12 @@ function OpeningController.Start()
 
 	-- Long before it is needed, so that nothing arrives late.
 	task.spawn(function()
-		local wanted: { any } = { music, ReplicatedStorage:WaitForChild("Assets"):WaitForChild("OpeningCorridor") }
+		local wanted: { any } = {}
 		for _, picture in pictures do
 			table.insert(wanted, picture)
 		end
-		for _, sound in sounds do
-			table.insert(wanted, sound)
+		for _, voice in voices do
+			table.insert(wanted, voice.sound)
 		end
 		ContentProvider:PreloadAsync(wanted)
 	end)

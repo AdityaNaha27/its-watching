@@ -87,12 +87,14 @@ Floor 13 was never converted. It is still apartments.
 
 About 40 seconds, in the closed lift, at the start of every shift. The whole team sees it at the same moment. It cannot be skipped (overseer's choice). It does not play again when a team tries floor 13 again.
 
-1. The lift's bulb dies on the first five blows of the orchestra (Verdi, "Dies Irae").
-2. The thirteenth floor as it was: warm, clean, lived in. A clock turns to 1:13.
-3. The fire. Neighbours run towards the player as dark shapes. One woman with long hair runs the other way, back into the smoke. "My baby!" This is all that is ever shown of her here.
-4. The music stops dead. The news: nine dead in 13th floor fire, among them a mother and her baby son.
-5. The floor is erased: rubbed out of the plan, its button unscrewed and covered with a plate, its number scraped off the sign. An advert: twelve floors of comfort.
-6. Black. "Welcome to the Meridian". The doors open.
+Told as a comic until the news (overseer's choice): drawn panels, and people only ever as dark shapes. The music is sad first (Mozart, "Lacrimosa"), and turns dramatic (Verdi, "Dies Irae") when the floor is erased. From the fire to the erasing, every picture lands on a blow of the music.
+
+1. The light in the lift goes. Page one: the Meridian at night with its thirteen floors, the thirteenth floor warm and lived in, and a clock. The view moves in on the clock. It turns to 1:13.
+2. Page two: the fire breaks out. People run from it. A woman with long hair beats on the door of flat 13D, a pram beside it: "My baby!" This is all that is ever shown of her here. 13D is her flat.
+3. The news, with no pause: nine dead in 13th floor fire, among them a mother and her baby son. The music builds.
+4. The choir comes in as the floor is erased: rubbed out of the plan, its button unscrewed and covered with a plate, its number scraped off the sign.
+5. A dark, grand poster: The Meridian, twelve floors of comfort. Above the roof is the faintest outline of one more floor. No figure or lit window there: it would spoil the game. It fades to black.
+6. "Welcome to the Meridian". The doors open.
 
 The blank plate is really there, above the 11 button in every lift.
 

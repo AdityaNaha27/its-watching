@@ -97,14 +97,9 @@ local function swing(steps: number, side: number): number
 	return math.sin(steps * math.pi + (if side > 0 then 0 else math.pi))
 end
 
--- `scale` is how big she is, where 1 is her usual size.
-function Woman.build(scale: number?): Woman
+function Woman.build(): Woman
 	local template = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("WomanInWhite") :: Model
 	local model = template:Clone()
-	-- Before her joints are read, or she would be stretched.
-	if scale then
-		model:ScaleTo(scale)
-	end
 	local bones: { [string]: Bone } = {}
 	local rest: { [string]: CFrame } = {}
 	for _, item in model:GetDescendants() do
