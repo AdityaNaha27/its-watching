@@ -9,6 +9,7 @@ require(ReplicatedStorage.Shared.LobbyConfig).Travel.RideSeconds = 0.5
 local Config = require(ReplicatedStorage.Shared.HotelConfig)
 local Real = require(script.Parent.Services.SessionService)
 local Session = require(script.Parent.TestTeam)
+local PipeRules = require(ReplicatedStorage.Shared.PipeRules)
 local remote = Instance.new("RemoteEvent")
 remote.Name = "SessionTestRemote"
 remote.Parent = ReplicatedStorage
@@ -53,6 +54,9 @@ local ok, err = pcall(function()
 	local bath, key = twelve.Rooms.Room1204Inside.Bath, twelve.Rooms.Room1204Inside.Key1207
 	local keyHome, valve = key.Parent, twelve.Rooms.HydroInside.Valve
 	local phone = office.Props.Phone
+	-- The pipes beside the valve have a test of their own.
+	local Pipes = require(script.Parent.Services.PipeService)
+	local function mend(p) use(p, twelve.Rooms.HydroInside.PipePanel) local board, answer = Pipes.getBoard() for _, piece in answer do local cell = board[piece.index] while not PipeRules.isRight(cell, piece.turn) do local was = cell.turn remote:FireClient(p, "turnPipe", piece.index) waitFor(function() return cell.turn ~= was end, 2) if cell.turn == was then return end end end waitFor(Pipes.isSolved, 4) task.wait(4) end
 	local Scares = require(script.Parent.Services.ScareService)
 	local function at(p, x, y, z) p.Character:PivotTo(CFrame.new(x, y, z)) task.wait(0.8) end
 	local function all(text) return waitFor(function() for _, p in list do if not heard(p, text) then return false end end return true end, 5) end
@@ -91,7 +95,11 @@ local ok, err = pcall(function()
 	check("the first try finds the key, and everyone is told", heard(b, "Too deep") and all("can see the key") and all("Find a way to empty it"))
 	use(b, bath)
 	check("the plug does not help, and everyone is told", heard(b, "drain valve must be shut") and all("won't drain"))
-	at(c, -57, 123, 988) use(c, valve)
+	at(c, -57, 123, 986) use(c, valve)
+	check("the valve is stuck without water, and everyone is told", heard(c, "no water reaching it") and all("Fix the pipes") and not heard(a, "opened the drain valve"))
+	mend(c)
+	check("everyone hears that the water runs", Pipes.isSolved() and all("got the water running"))
+	use(c, valve)
 	check("the valve empties the bath for everyone", all("opened the drain valve"))
 	check("it drains at once if somebody is waiting there", waitFor(function() return bath.Water.Size.Y < 1.2 end, 3), bath.Water.Size.Y)
 	task.wait(5)
@@ -134,6 +142,8 @@ local ok, err = pcall(function()
 	at(c, -57, 123, 988) use(c, valve)
 	check("a new shift forgets the key", heard(c, "better not touch that"))
 	at(b, 65.4, 123, 1036.9) use(b, bath)
+	check("a new shift breaks the pipes again", not Pipes.isSolved())
+	at(c, -57, 123, 986) mend(c)
 	use(c, valve)
 	check("turned before the plug, everyone is told to pull it", all("Now pull the plug"))
 	task.wait(3)

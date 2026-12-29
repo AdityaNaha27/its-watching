@@ -2,7 +2,8 @@
 -- The second job of the night. Once camera B is back, somebody looks at the
 -- monitors again. Then the office phone rings: nobody answers in room 1207,
 -- and the last guard lost its key on floor 12. The key lies in a bath of black
--- water in room 1204, and the valve that drains it is in the hydro room.
+-- water in room 1204, and the valve that drains it is in the hydro room. No
+-- water reaches the valve until somebody mends the pipes beside it.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -17,6 +18,7 @@ local InteractionService = require(script.Parent:WaitForChild("InteractionServic
 local ItemService = require(script.Parent:WaitForChild("ItemService"))
 local JournalService = require(script.Parent:WaitForChild("JournalService"))
 local LiftService = require(script.Parent:WaitForChild("LiftService"))
+local PipeService = require(script.Parent:WaitForChild("PipeService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
 local TalkService = require(script.Parent:WaitForChild("TalkService"))
 
@@ -42,6 +44,7 @@ local isRinging = false
 local isCalled = false
 local isKeySeen = false
 local isPlugOut = false
+local isValveTried = false
 local isValveOpen = false
 local isDraining = false
 local isEmpty = false
@@ -71,6 +74,10 @@ local function updateJob()
 		job = "The drain valve is open. Go back to the bath in room 1204."
 	elseif isValveOpen then
 		job = "The drain valve is open. Pull the plug in the bath in room 1204."
+	elseif isKeySeen and PipeService.isSolved() then
+		job = "Water reaches the drain wheel in the hydro room again. Turn it."
+	elseif isValveTried then
+		job = "The drain wheel in the hydro room on floor 12 is stuck, because no water reaches it. Turn the pipes beside it until water runs to the wheel."
 	elseif isPlugOut then
 		job = "The key to room 1207 is in the bath in room 1204, but the water will not drain. Find the valve. It must be somewhere on this floor."
 	elseif isKeySeen then
@@ -187,6 +194,7 @@ local function useBath(player: Player)
 	local tub = getPart(bath, "Tub")
 	if not isKeySeen then
 		isKeySeen = true
+		PipeService.setReady()
 		bath:SetAttribute("Prompt", "Pull the plug")
 		InteractionService.playSound("WaterReach", tub)
 		InteractionService.say(player, "Too deep, and something moved. It needs draining")
@@ -227,6 +235,16 @@ local function useValve(player: Player)
 	-- Nobody knows yet what it is for.
 	if not isKeySeen then
 		InteractionService.say(player, "Oops, better not touch that")
+		return
+	end
+	if not PipeService.isSolved() then
+		InteractionService.playSound("PipeStuck", valve.PrimaryPart :: BasePart)
+		InteractionService.say(player, "It won't move. There's no water reaching it")
+		if not isValveTried then
+			isValveTried = true
+			InteractionService.announce(`{player.DisplayName} found the drain wheel. No water reaches it. Fix the pipes beside it`)
+			updateJob()
+		end
 		return
 	end
 	local this = run
@@ -271,7 +289,7 @@ end
 local function reset()
 	run += 1
 	isRinging, isCalled = false, false
-	isKeySeen, isPlugOut, isValveOpen = false, false, false
+	isKeySeen, isPlugOut, isValveTried, isValveOpen = false, false, false, false
 	isDraining, isEmpty = false, false
 	LiftService.setLocked(STOP, true)
 	setUsable(phone, false)
@@ -301,6 +319,10 @@ function SecondJobService.Init()
 	InteractionService.register("Phone", answer)
 	InteractionService.register("Bath", useBath)
 	InteractionService.register("Valve", useValve)
+	PipeService.onSolved(function(player)
+		InteractionService.announce(`{player.DisplayName} got the water running. Now turn the wheel`)
+		updateJob()
+	end)
 	FirstJobService.onRechecked(onRechecked)
 	TalkService.onSpoken(onSpoken)
 	ItemService.onFound(updateJob)

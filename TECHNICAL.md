@@ -178,6 +178,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `WomanTest` | 3 | The Woman in White's map, coming and going, hearing, shut doors, ducking, and where she cannot follow |
 | `HidingTest` | 3 | Every hiding spot, one player each, two at once, dying and leaving while inside, the reset |
 | `DoorSlamTest` | 3 | Doors slamming on floor 12: when they may, when they may not, and how often |
+| `PipeTest` | 3 | The pipe puzzle: 1500 boards that can be solved, one player at a time, cheating, quick taps, handing over, and the wheel |
 | `SecondJobTest` | 3 | The phone call, the bath, the valve in either order, the key, the Observer at the window, and the reset. Keep the player windows uncovered: when Windows stops drawing one, the "being seen" checks can fail |
 | `LiftTest` | 3 | Riding, waiting, calling, falling, and putting the lift back |
 | `HandsTest` | 3 | Doors, locks, switches, pick-ups, flashlights, and putting everything back |
@@ -309,6 +310,8 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 
 - In the place, not in Git: `Hotel.Floor12` and its lift cab `Hotel.LiftFloor12`, 60 studs above floor 7. Built from copies of floor 7's doors, lamps and room 704, so change both if the look changes.
 - `SecondJobService` runs from the second look at the monitors to the key: the phone, the lift stop `Floor12`, the bath, the valve and the item `Key1207`. Its numbers are under `SecondJob` in `HotelConfig`, and the call is `Dialogue.Phone`.
+- The pipe puzzle: `Shared/PipeRules` makes boards and follows the water, `PipeService` decides, `PipeBoard` draws, and `PipePuzzleController` shows it close up and on the part tagged `PipeScreen` in `HydroInside.PipePanel` (in the place, not in Git). Settings are under `Pipes` in `HotelConfig`, pictures in `art/floor12` (`pipes.py`). The one at the panel sees their own turns at once and is only corrected when the server refuses one. Test menu: "Fix the pipes in the hydro room".
+- In `Dialogue`, `{dear|dears}` says the first word to a lone player and the second to a team (`TalkService.fitToTeam`).
 - After the second look it offers the jumpscare through `ScareService.offer`, which keeps to its limit but not to the gaps or the total. The phone rings once that is over, or after `RingLatest`.
 - Room 1204's bathroom is a second room behind the door `Room1204Bathroom`. The bath, key and window are in there.
 - Lift doors carry their seam, edges and panels as unanchored `Trim` parts welded to each door, so they move with it.

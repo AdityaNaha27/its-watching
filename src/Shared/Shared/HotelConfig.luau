@@ -108,6 +108,38 @@ local HotelConfig = {
 		BathDistance = 8,
 	},
 
+	-- The pipe puzzle beside the drain wheel. Its rules are in PipeRules.
+	Pipes = {
+		-- Seconds for the water to fill one piece.
+		FillSeconds = 0.1,
+		-- Turning faster than this is ignored.
+		TurnEvery = 0.03,
+		-- Someone who gets no further for this long is shown the next piece to
+		-- turn, and again every so often.
+		HintAfter = 45,
+		HintEvery = 12,
+		-- Walking this far from the panel lets somebody else have it.
+		LeaveDistance = 11,
+		-- How long the running water stays on screen once it is solved.
+		LookSeconds = 1.6,
+		-- How far the needles beside the wheel swing once there is pressure.
+		GaugeDegrees = -130,
+		WaterColor = Color3.fromRGB(150, 196, 178),
+		-- Made by art/floor12/pipes.py.
+		Pictures = {
+			Straight = 72992599472654,
+			Elbow = 96228768132246,
+			StraightWater = 78191165400926,
+			ElbowWater = 92295554317933,
+			StraightGlass = 98482992542810,
+			ElbowGlass = 85823644739401,
+			Plate = 87254038657132,
+			PlateStuck = 113500570656544,
+			Box = 110879805612479,
+			Wheel = 140206831512008,
+		},
+	},
+
 	-- Floor 13: old batteries hidden in things people left behind.
 	HiddenAppliances = {
 		-- How many are really there each shift. The places change every time.
@@ -368,6 +400,10 @@ local HotelConfig = {
 			WaterReach = { Id = 9119293555, Start = 0.05, Stop = 1.1, Volume = 3 },
 			PlugPull = { Id = 9120306743, Start = 0.25, Stop = 0.95, Volume = 1.2, Speed = 0.85 },
 			ValveTurn = { Id = 9113969002, Start = 0.6, Stop = 3, Volume = 0.9, Speed = 0.85 },
+			PipeTurn = { Id = 9119959242, Start = 0, Stop = 0.42, Volume = 1.5, Speed = 1.45 },
+			PipeStuck = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 2.4, Speed = 0.6 },
+			PipeRattle = { Id = 9116821211, Start = 0.05, Stop = 0.75, Volume = 0.7, Speed = 1.3 },
+			PipeRush = { Id = 9112871146, Start = 1, Stop = 6, Volume = 2.4, Speed = 0.9 },
 			PipeGroan = { Id = 9126147232, Start = 4.2, Stop = 5.8, Volume = 5, Speed = 0.5 },
 			Drain = { Id = 9118908924, Start = 1, Stop = 5.6, Volume = 1.1, Speed = 0.75 },
 			DrainEnd = { Id = 9114167662, Start = 14.5, Stop = 24.5, Volume = 1.6 },
