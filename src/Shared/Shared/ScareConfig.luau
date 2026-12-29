@@ -326,8 +326,8 @@ local ScareConfig = {
 		-- Its light leaps up once and settles a little brighter than before. The
 		-- flames themselves stay low, so they never hide his face.
 		LowFlames = 0.45,
-		FlareFire = 1.9,
-		SettledFire = 1.2,
+		FlareFire = 1.4,
+		SettledFire = 1.1,
 		-- Full loudness this near him, and faint and dull from this far.
 		ScreamFull = 26,
 		ScreamFar = 130,
