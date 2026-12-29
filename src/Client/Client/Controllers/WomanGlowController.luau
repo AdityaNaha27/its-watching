@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).WomanGlow
+local See = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("See"))
 
 local TAG = "WomanInWhite"
 -- Studs between the light and a wall in front of her, or it would shine from
@@ -188,7 +189,7 @@ end
 local function cast(from: Vector3, step: Vector3, params: RaycastParams): RaycastResult?
 	for _ = 1, 4 do
 		local hit = Workspace:Raycast(from, step, params)
-		if not hit or hit.Instance.Transparency < 0.3 then
+		if not hit or See.isSolid(hit.Instance :: BasePart) then
 			return hit
 		end
 		params:AddToFilter(hit.Instance)

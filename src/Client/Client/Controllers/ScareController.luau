@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig"))
+local See = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("See"))
 local Figure = require(Client:WaitForChild("Figure"))
 local LiveFeed = require(Client:WaitForChild("LiveFeed"))
 local Observer = require(Client:WaitForChild("Observer"))
@@ -415,7 +416,7 @@ function handlers.AcrossStreet(this)
 			local hit = Workspace:Raycast(from, chest - from, params)
 			if not hit then
 				return true
-			elseif hit.Instance.Transparency < 0.3 then
+			elseif See.isSolid(hit.Instance :: BasePart) then
 				return false
 			end
 			from = hit.Position + (chest - from).Unit * 0.1

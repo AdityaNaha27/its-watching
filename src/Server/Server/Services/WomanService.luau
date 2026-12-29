@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Woman
+local See = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("See"))
 local WalkMap = require(script.Parent.Parent:WaitForChild("WalkMap"))
 local DoorService = require(script.Parent:WaitForChild("DoorService"))
 local HidingService = require(script.Parent:WaitForChild("HidingService"))
@@ -158,7 +159,7 @@ local function isInView(person: Person, everyone: { Instance }): boolean
 			local hit = Workspace:Raycast(eyes, step, params)
 			if not hit then
 				return true
-			elseif hit.Instance.Transparency < 0.3 then
+			elseif See.isSolid(hit.Instance :: BasePart) then
 				break
 			end
 			params:AddToFilter(hit.Instance)

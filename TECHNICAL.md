@@ -274,11 +274,11 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 ## Props and the receptionist's body
 
 - `art/props/kit.py` makes models from shapes described in code: mesh, unwrapping, colour, bump and shine pictures, then one GLB. `furn.py` has the sofa and bed, `rec.py` the receptionist. It needs Python with bpy, numpy, scipy, scikit-image and fast-simplification.
-- Uploaded model assets: receptionist 77056902849063, sofa 110355027677999, bed 118348464431965. Assets 95514997227443 and 132197358677240 are earlier receptionists and unused.
+- Uploaded model assets: receptionist 77056902849063, sofa 110355027677999, iron bed 118348464431965, hotel bed 86213198620109 (frame, pillows, a neat cover and a messy one), shabby sofa 137341305628286, shabby armchair 130729935191017, sofa under a sheet 72044782853557, armchair under a sheet 118008941097342. A master of each is in `ServerStorage.Props`, with its place in the file in the attribute `Home`. Assets 95514997227443 and 132197358677240 are earlier receptionists and unused.
 - The importer turns models round by half a turn, so place a part with `at * CFrame.Angles(0, math.pi, 0) * importedCFrame`.
 - Keep the bump picture at 1024 when the colour is 2048. The receptionist's clothes never showed with both at 2048.
-- Triangles: receptionist about 16,000, sofa 6,300, bed 6,800. Not measured on a real phone.
-- A new prop is only the look. The old parts stay invisible under it as the solid shape, so hiding, the Woman's paths and the batteries do not change. Anything tall enough to hide a player must also be checked against what the Woman can see through.
+- Triangles: receptionist about 16,000, sofas 6,300, iron bed 6,800, hotel bed about 7,400, armchair 4,200, sheets 3,300 to 4,800. Not measured on a real phone.
+- A new prop is only the look, with `CanCollide`, `CanTouch` and `CanQuery` off. The old solid parts stay invisible under it and carry the attribute `Solid`, so hiding, the Woman's paths and the batteries do not change. `Shared/See.isSolid` says what blocks a view: anything that casts a ray to see must use it, or she sees people through the furniture.
 - The receptionist keeps her old joints and face. The new clothes and hair are welded to `UpperTorso`, `LowerTorso` and `Head`, and shaped for the pose in `ReceptionistController`. Her Humanoid needs `AutomaticScalingEnabled` off, or Roblox shrinks the new parts when the game starts.
 
 ## Walls that flicker
