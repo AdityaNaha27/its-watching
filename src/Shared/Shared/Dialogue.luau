@@ -1,5 +1,7 @@
 --!strict
 -- What people in the hotel say. Change, add or remove lines here freely.
+-- {dear|dears} says the first word to someone on shift alone, and the second to
+-- a team.
 
 export type Speaker = {
 	-- Shown before each line.
@@ -17,7 +19,7 @@ local Dialogue: { [string]: Speaker } = {
 		Lines = {
 			-- The second half gives the first job.
 			{
-				"Good evening, dears. You'll be the new guards. They never send the same ones twice.",
+				"Good evening, {dear|dears}. You'll be the new {guard|guards}. They never send the same {one|ones} twice.",
 				"Do check the monitors in the office, one floor down. The last guards reported them broken.",
 			},
 			"The doors stay locked until six. Nobody goes out, and nobody comes in. House rule.",
@@ -26,7 +28,7 @@ local Dialogue: { [string]: Speaker } = {
 			"The gentleman in 1207 wants more towels. Lovely man. He's been with us for years.",
 			"I lived here when it was all apartments, you know. Top floor. Such a quiet floor.",
 			"If you hear a baby crying, leave it be. We have no children staying.",
-			"Do mind the lift, dears. It gets confused at night.",
+			"Do mind the lift, {dear|dears}. It gets confused at night.",
 		},
 		Repeats = {
 			"Still here, dear?",

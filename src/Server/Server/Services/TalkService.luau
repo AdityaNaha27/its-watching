@@ -32,6 +32,21 @@ function TalkService.getCount(who: string): number
 	return spoken[who] or 0
 end
 
+-- Picks the words for one person or for several.
+function TalkService.fitToTeam(line: string, people: number): string
+	return (line:gsub("{([^|}]*)|([^}]*)}", if people == 1 then "%1" else "%2"))
+end
+
+local function countTeam(): number
+	local count = 0
+	for _, player in Players:GetPlayers() do
+		if HotelService.isInside(player) then
+			count += 1
+		end
+	end
+	return count
+end
+
 local function sayAloud(object: Model, name: string, line: string)
 	local from = object:GetPivot().Position
 	for _, player in Players:GetPlayers() do
@@ -61,7 +76,8 @@ function TalkService.talk(_: Player, object: Instance)
 		entry = speaker.Repeats[(count - #speaker.Lines - 1) % #speaker.Repeats + 1]
 	end
 	local lines = if type(entry) == "table" then entry else { entry }
-	for _, line in lines do
+	for _, written in lines do
+		local line = TalkService.fitToTeam(written, countTeam())
 		sayAloud(object :: Model, speaker.Name, line)
 		task.wait(Config.HoldSeconds + #line * Config.SecondsPerLetter)
 		if run ~= this then
