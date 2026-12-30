@@ -514,6 +514,8 @@ Other players can leave freely.
 
 **One server, many lobbies:** up to 30 players share a server, in teams of up to five. Each team sees and hears only its own lobby, and never knows the others are there. Pressing Play opens a lobby of your own.
 
+**Music (overseer's choices, 30 December 2026):** the lobby has a slow, jazzy, creepy waltz with its tune on a triangle. It forgets a few notes, and at the end the triangle goes on alone. No music while the Woman in White hunts on floor 13.
+
 **Who can join:** lobbies are friends-only by default, and the host can open them to anyone. A player who tried to join someone and is not allowed in sees, in unsettling white text: "The host has rejected your invite request". They then get a lobby of their own.
 
 **Invites:** any player in the lobby can open the invite window, styled as a paper register. It lists only people already playing the game in other lobbies, friends first. Accepting is instant on the same server, and takes a loading screen from another one. Whoever is invited gets an on-theme slip with Join, Ignore and Block. Each player can block people or turn invites off. An invited player may enter a friends-only lobby.

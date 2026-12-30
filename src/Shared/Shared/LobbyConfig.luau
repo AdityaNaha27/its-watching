@@ -158,6 +158,8 @@ local LobbyConfig = {
 		-- Placeholders from Roblox's free Pro Sound Effects library, until the
 		-- game has its own.
 		Ids = {
+			-- Original, made by art/music/waltz.py.
+			Music = "rbxassetid://89294064178032",
 			Hum = "rbxassetid://9112889082",
 			Room = "rbxassetid://9112775375",
 			-- The recordings differ hugely in loudness. Gain evens them out.
@@ -185,14 +187,17 @@ local LobbyConfig = {
 		},
 		-- Master scales every volume.
 		Master = 1.25,
-		HumVolume = 1.7,
-		RoomVolume = 0.45,
-		CreakVolume = NumberRange.new(0.5, 1.3),
+		-- The music comes first. Everything else stays well under it.
+		MusicVolume = 0.5,
+		MusicFadeIn = 4,
+		HumVolume = 0.55,
+		RoomVolume = 0.25,
+		CreakVolume = NumberRange.new(0.35, 0.9),
 		LiftVolume = 0.6,
-		StaticVolume = 0.35,
+		StaticVolume = 0.16,
 		-- Most bursts of static are silent, or six screens would never be quiet.
 		StaticHeardChance = 0.2,
-		SparkVolume = 0.6,
+		SparkVolume = 0.28,
 		-- Average seconds between creaks, and the shortest and longest gaps.
 		CreakAverage = 32,
 		CreakLimits = NumberRange.new(8, 110),

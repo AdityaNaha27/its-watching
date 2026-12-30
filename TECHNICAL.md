@@ -228,7 +228,8 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 - A `ViewportFrame` on a `SurfaceGui` is only drawn if the gui sits in `PlayerGui` with an `Adornee`.
 - Weaker devices may draw no shadows, which makes the lobby brighter and flatter. Do not rely on shadows to keep light off a surface.
 
-- All sounds are placeholders from Roblox's free Pro Sound Effects library. Avoid player uploads from the Creator Store, as many are taken from other games. Swap sounds by changing the IDs in `LobbyConfig.Sound`.
+- The lobby music is ours: `art/music/waltz.py` and `band.py` make it from nothing, and `LobbySounds` plays it (asset 89294064178032). `Hush` only stops it when asked. In a Studio recording the rest of the lobby is about 19 decibels under it.
+- All other lobby sounds are placeholders from Roblox's free Pro Sound Effects library. Avoid player uploads from the Creator Store, as many are taken from other games. Swap sounds by changing the IDs in `LobbyConfig.Sound`.
 - Recordings differ hugely in loudness. Measure a new sound with `PlaybackLoudness` before setting its volume.
 
 - `LobbyConfig.Travel.RideSeconds` is how long the server waits before moving a team. Keep it longer than the `LiftRide` steps together, or players leave before the doors close.

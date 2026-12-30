@@ -87,7 +87,7 @@ local function showWrongCorridor(monitor: Monitor)
 	burst(monitor, 0.2)
 	-- The room goes quiet for exactly as long as the corridor is there.
 	local seconds = pick(Config.WrongSeconds)
-	LobbySounds.Hush(seconds, 0.05)
+	LobbySounds.Hush(seconds, 0.05, true)
 	monitor.feed.showScene(WRONG_SCENE)
 	task.wait(seconds)
 	LobbySounds.PlayStatic(monitor.part, 0.25)

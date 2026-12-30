@@ -16,7 +16,13 @@ local random = Random.new()
 -- Scales the hum and the room tone. Drops to 0 during a hush.
 local presence = Instance.new("NumberValue")
 presence.Value = 1
+-- The same for the music, which only some hushes stop.
+local musicPresence = Instance.new("NumberValue")
+musicPresence.Value = 1
 local hushUntil = 0
+local musicHushUntil = 0
+local music: Sound? = nil
+local isActive = true
 
 local group = Instance.new("SoundGroup")
 group.Name = "Lobby"
@@ -68,7 +74,7 @@ end
 
 -- Loads the short sounds in advance, so the first of each is not silent.
 function LobbySounds.Preload()
-	local sounds = { create(Config.Ids.Static, 0, group) }
+	local sounds = { create(Config.Ids.Static, 0, group), create(Config.Ids.Music, 0, group) }
 	for _, creak in Config.Ids.Creaks do
 		table.insert(sounds, create(creak.Id, 0, group))
 	end
@@ -93,17 +99,38 @@ function LobbySounds.StartLoops(tube: BasePart): (lightLevel: number) -> ()
 	local room = create(Config.Ids.Room, 0, SoundService)
 	room.Looped = true
 	room:Play()
+	local waltz = create(Config.Ids.Music, 0, SoundService)
+	waltz.Name = "LobbyMusic"
+	waltz.Looped = true
+	music = waltz
+	if isActive then
+		waltz:Play()
+	end
+	-- It creeps in, rather than starting with the room.
+	local came = Instance.new("NumberValue")
+	TweenService:Create(came, TweenInfo.new(Config.MusicFadeIn), { Value = 1 }):Play()
 
 	return function(lightLevel: number)
 		-- A struggling tube buzzes lower as it dims, and stops when it dies.
 		hum.Volume = Config.HumVolume * presence.Value * math.clamp(lightLevel * 1.15 - 0.08, 0, 1)
 		hum.PlaybackSpeed = 0.88 + 0.12 * lightLevel
 		room.Volume = Config.RoomVolume * presence.Value
+		waltz.Volume = Config.MusicVolume * musicPresence.Value * came.Value
 	end
 end
 
--- Silences the hum and the room tone for a while.
-function LobbySounds.Hush(seconds: number, fadeSeconds: number)
+-- Silences the hum and the room tone for a while, and the music too if asked.
+-- Without that the triangle is left alone in an empty room.
+function LobbySounds.Hush(seconds: number, fadeSeconds: number, stopsMusic: boolean?)
+	if stopsMusic then
+		musicHushUntil = math.max(musicHushUntil, os.clock() + seconds)
+		TweenService:Create(musicPresence, TweenInfo.new(fadeSeconds), { Value = 0 }):Play()
+		task.delay(seconds, function()
+			if os.clock() >= musicHushUntil - 0.05 then
+				TweenService:Create(musicPresence, TweenInfo.new(1.5), { Value = 1 }):Play()
+			end
+		end)
+	end
 	hushUntil = math.max(hushUntil, os.clock() + seconds)
 	TweenService:Create(presence, TweenInfo.new(fadeSeconds), { Value = 0 }):Play()
 	task.delay(seconds, function()
@@ -116,7 +143,24 @@ end
 
 -- Fades every lobby sound out while the player is in the hotel.
 function LobbySounds.SetActive(active: boolean)
+	isActive = active
 	TweenService:Create(group, TweenInfo.new(0.6), { Volume = if active then Config.Master else 0 }):Play()
+	local waltz = music
+	if not waltz then
+		return
+	end
+	if active then
+		-- From the top, each time somebody comes back.
+		if not waltz.IsPlaying then
+			waltz:Play()
+		end
+	else
+		task.delay(0.7, function()
+			if not isActive then
+				waltz:Stop()
+			end
+		end)
+	end
 end
 
 function LobbySounds.PlayStatic(monitor: BasePart, seconds: number)

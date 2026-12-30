@@ -172,7 +172,7 @@ local function ride(snapshot: SessionTypes.Snapshot)
 			isDark = true
 			LobbyAmbienceController.SetOverride(0)
 			hideFigures()
-			LobbySounds.Hush(LobbyConfig.Travel.RideSeconds, 0.2)
+			LobbySounds.Hush(LobbyConfig.Travel.RideSeconds, 0.2, true)
 		end
 	end)
 	if not arrived then
