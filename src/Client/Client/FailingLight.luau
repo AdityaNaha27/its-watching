@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig")).Flicker
 
+local Flashing = require(script.Parent:WaitForChild("Flashing"))
+
 local FailingLight = {}
 
 local random = Random.new()
@@ -127,12 +129,15 @@ function FailingLight.start(): () -> number
 
 	task.spawn(disturb)
 	return function()
-		return level
+		return if Flashing.isReduced() then Flashing.SteadyLevel else level
 	end
 end
 
 -- The unsteadiness of a tube that is working, as a multiplier.
 function FailingLight.tremble(offset: number): number
+	if Flashing.isReduced() then
+		return 1
+	end
 	local now = os.clock()
 	local noise = math.noise(now * 9, 0.5 + offset) * 0.6 + math.noise(now * 1.7, 7.5 + offset) * 0.4
 	return 1 - Config.Tremble * math.clamp(0.5 + noise, 0, 1)

@@ -465,7 +465,7 @@ local function burst(hole: Vector3)
 	TowelRoomController.setSmoke(false)
 	task.delay(Config.ScreamSeconds + Config.StareSeconds, function()
 		if observer then
-			TowelRoomController.setFire(Config.SettledFire, 2.5, 0.8)
+			TowelRoomController.setFire(Config.SettledFire, 2.5, Config.LowFlames)
 		end
 	end)
 	local room = getRoom()
@@ -522,8 +522,13 @@ function TowelRoomScareController.Start()
 		elseif action == "Grab" and him and observer then
 			grab = { player = value, him = him, begun = os.clock(), view = Workspace.CurrentCamera.CFrame, hasShrieked = false }
 			HotelSounds.play("WallGrab", SoundService)
+			-- Held up in front of the fire, they see nothing but him and flames.
+			TowelRoomController.setFire(Config.SettledFire, 0.3, Config.Grab.Flames, Config.Grab.FlameSpeed)
 			-- Ready for the next one, if there is one.
 			task.delay(getGrabSeconds() + 0.2, function()
+				if observer then
+					TowelRoomController.setFire(Config.SettledFire, 1.5, Config.LowFlames)
+				end
 				if isWalking and not grabScream then
 					grabScream = ObserverScream.prepare(Config.Grab.ShriekSeconds)
 				end

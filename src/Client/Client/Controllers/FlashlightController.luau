@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Flashlight
 local Eyes = require(script.Parent.Parent:WaitForChild("Eyes"))
+local Flashing = require(script.Parent.Parent:WaitForChild("Flashing"))
 local HotelSounds = require(script.Parent.Parent:WaitForChild("HotelSounds"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local MovementController = require(script.Parent:WaitForChild("MovementController"))
@@ -168,7 +169,9 @@ local function burn(torch: Torch, isOwn: boolean, deltaTime: number)
 	torch.level += (wanted - torch.level) * (1 - math.exp(-9 * deltaTime))
 
 	local steady = 1 + Config.Waver * (math.noise(now * 3.1, torch.slipsAt) + 0.6 * math.noise(now * 11, torch.slipsAt, 4))
-	if now > torch.slipsAt then
+	if Flashing.isReduced() then
+		steady = 1
+	elseif now > torch.slipsAt then
 		steady *= Config.SlipLevel
 		if now > torch.slipsAt + Config.SlipSeconds then
 			torch.slipsAt = now + random:NextNumber(Config.SlipEvery.Min, Config.SlipEvery.Max)

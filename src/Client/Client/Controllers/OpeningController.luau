@@ -18,6 +18,7 @@ local Interface = require(Client:WaitForChild("Interface"))
 local Theme = require(Client:WaitForChild("Theme"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
+local Flashing = require(script.Parent.Parent:WaitForChild("Flashing"))
 
 local OpeningController = {}
 
@@ -130,8 +131,13 @@ end
 -- The parts, each drawn from the clock alone ----------------------------------
 
 -- Shakes that die away after each of these moments.
+-- Small and slow for her fists, because four in a row at full strength made the
+-- bright picture flicker too fast to be safe.
 local function shake(now: number, moments: { number }, amount: number, pace: number): number
 	local sum = 0
+	if Flashing.isReduced() then
+		return sum
+	end
 	for _, moment in moments do
 		if now >= moment then
 			sum += amount * math.exp(-(now - moment) * 15) * math.sin((now - moment) * pace)
@@ -167,6 +173,18 @@ local function drawPage(index: number, now: number, at: Vector2, zoom: number)
 	end
 end
 
+-- Fades every panel of a page but one. Captions said aloud stay.
+local function sink(index: number, kept: string, gone: number)
+	if gone <= 0 then
+		return
+	end
+	for _, piece in pages[index].pieces do
+		if piece.object.Name ~= kept and not (index == 2 and piece.object.Name == "Caption") then
+			piece.fade(gone)
+		end
+	end
+end
+
 local function drawComic(now: number)
 	local isFirst = now < Config.Fire
 	pages[1].frame.Visible = isFirst
@@ -178,15 +196,19 @@ local function drawComic(now: number)
 		local zoom = 0.955 + 0.006 * now
 		zoom += (2 - zoom + 0.06 * math.max(now - Config.Clock - 1.2, 0)) * near
 		drawPage(1, now, Vector2.new(960 + 316.5 * near, 540 + 215.4 * near), zoom)
+		-- Everything but the clock sinks into the dark. So many bright windows
+		-- rushing past would flicker too fast to be safe.
+		sink(1, "ClockTwelve", smooth(Config.Clock - 0.45, Config.Clock + 0.2, now))
 	else
 		-- Closer to her, until the news cuts it off.
 		local near = math.clamp((now - Config.Mother - 0.5) / (Config.News - Config.Mother - 0.5), 0, 1) ^ 1.7
 		local knocks = { Config.Words + 0.04, Config.Words + 0.24, Config.Words + 0.43, Config.Words + 0.61 }
 		local slams = { Config.Fire, Config.Fire + 2, Config.Mother, Config.Words }
 		drawPage(2, now, Vector2.new(
-			960 + 265 * near + shake(now, knocks, 6, 95),
-			540 + 5 * near + shake(now, slams, 9, 70) + shake(now, knocks, 5, 70)
-		), 0.965 + 0.004 * (now - Config.Fire) + 0.36 * near)
+			960 + 220 * near + shake(now, knocks, 1.5, 40),
+			540 + 5 * near + shake(now, slams, 9, 70) + shake(now, knocks, 5, 24)
+		), 0.965 + 0.004 * (now - Config.Fire) + 0.3 * near)
+		sink(2, "Mother", smooth(Config.Words - 0.2, Config.Words + 0.6, now))
 	end
 end
 
@@ -375,7 +397,10 @@ local function finish()
 		camera.CameraType = Enum.CameraType.Custom
 	end
 	for _, picture in pictures do
-		picture.Visible = false
+		-- The panels of the comic are hidden by their page, and are needed again.
+		if picture.Parent == screen then
+			picture.Visible = false
+		end
 	end
 	title.TextTransparency = 1
 	-- The dark lifts on the lift.

@@ -10,9 +10,14 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).TowelRoom
+local Flashing = require(script.Parent.Parent:WaitForChild("Flashing"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
 local TowelRoomController = {}
+
+-- How fast the flames move by themselves. At full speed they were just over the
+-- limit for red flashes when seen from right beside them.
+local CALM_PACE = 0.65
 
 local random = Random.new()
 local group: SoundGroup
@@ -23,6 +28,9 @@ local level = 0
 local mood, wantedMood, moodRate = 1, 1, 1
 -- How tall the flames may get, whatever the light does.
 local tallest = 1
+-- How fast they move. Seen from close by, fast flames flash red too often to be
+-- safe for people with photosensitive epilepsy.
+local pace = CALM_PACE
 
 -- Blows the smoke away, so it does not hang between him and them, or lets it
 -- gather again.
@@ -38,9 +46,11 @@ function TowelRoomController.setSmoke(isThere: boolean)
 end
 
 -- Makes the fire sink or leap up, over about this many seconds.
--- `flames` keeps the flames themselves lower than the light.
-function TowelRoomController.setFire(height: number, seconds: number, flames: number?)
+-- `flames` keeps the flames themselves lower than the light, and `speed` slows
+-- them down.
+function TowelRoomController.setFire(height: number, seconds: number, flames: number?, speed: number?)
 	tallest = flames or 1
+	pace = speed or CALM_PACE
 	wantedMood = height
 	moodRate = 3 / math.max(seconds, 0.05)
 end
@@ -111,6 +121,9 @@ end
 
 -- Slow, uneven swaying, never a flash.
 local function sway(clock: number, seed: number): number
+	if Flashing.isReduced() then
+		return 1
+	end
 	return 1 + 0.16 * math.noise(clock * 1.9, seed) + 0.1 * math.noise(clock * 4.3, seed + 20)
 end
 
@@ -132,7 +145,9 @@ local function moveFlames(room: Instance)
 				usual = flames.Rate
 				flames:SetAttribute("Usual", usual)
 			end
-			flames.Rate = (usual :: number) * math.min(mood, tallest)
+			flames.Rate = (usual :: number) * math.min(mood, tallest) * (if Flashing.isReduced() then Flashing.FlamesLeft else 1)
+			-- Flames that are going out may hurry, even with less flashing.
+			flames.TimeScale = if tallest == 0 then pace elseif Flashing.isReduced() then Flashing.FlameSpeed else pace
 		end
 	end
 	local index = 0

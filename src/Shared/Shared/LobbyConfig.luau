@@ -118,6 +118,8 @@ local LobbyConfig = {
 		DarkSeconds = 7.5,
 		Title = "MERIDIAN HOTEL",
 		Line = "Night shift. 10 pm to 6 am.",
+		-- With "Reduce flashing" on, the light only comes up, over this long.
+		SoftSeconds = 2.5,
 		-- The light catching: how bright, and for how long. Falls are at least
 		-- 0.36 seconds apart, like every flicker here.
 		Catches = {

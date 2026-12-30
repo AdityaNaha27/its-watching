@@ -3,6 +3,7 @@
 -- corridor seen by a camera, with grain and a floor label over it. Everything
 -- is made from parts and frames, so there are no images to upload.
 
+local Flashing = require(script.Parent:WaitForChild("Flashing"))
 local Theme = require(script.Parent:WaitForChild("Theme"))
 
 export type Scene = {
@@ -266,6 +267,9 @@ function SecurityFeed.new(monitor: BasePart, parent: Instance, name: string?): F
 	end
 
 	function feed.setStatic(amount: number)
+		if Flashing.isReduced() then
+			amount *= Flashing.StaticLeft
+		end
 		for _, strip in strips do
 			strip.frame.BackgroundTransparency = 0.86 - amount * 0.46
 		end
@@ -273,6 +277,10 @@ function SecurityFeed.new(monitor: BasePart, parent: Instance, name: string?): F
 	end
 
 	function feed.stepGrain()
+		-- The grain stays, but it holds still.
+		if Flashing.isReduced() then
+			return
+		end
 		for _, strip in strips do
 			strip.gradient.Offset = Vector2.new(random:NextNumber(-0.25, 0.25), 0)
 		end

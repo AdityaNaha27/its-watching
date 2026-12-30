@@ -363,6 +363,11 @@ local ScareConfig = {
 		-- Being caught: he snatches them off the floor, holds them up to his face,
 		-- and shrieks into theirs. Their view is his until the screen goes black.
 		Grab = {
+			-- The flames behind him go out as he lifts them, at this speed, and only
+			-- their glow is left. Seen from this close they flash red too often to be
+			-- safe. Checked with tools/flashcheck.py, so check again after a change.
+			Flames = 0,
+			FlameSpeed = 2.2,
 			LiftSeconds = 0.5,
 			-- Face to face, without a sound.
 			HoldSeconds = 0.75,

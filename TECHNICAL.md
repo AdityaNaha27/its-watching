@@ -476,3 +476,24 @@ Check Roblox's Community Standards first. No realistic blood, wounds, gore or bo
 - Shown once each time the game is opened. The teleport setting `SawWarnings` carries that between servers. Untested, because teleports need the live game.
 - If the player is turned away or a run starts meanwhile, they stop at once and count as unseen.
 - No alcohol, tobacco or drugs anywhere in the hotel. Roblox bans the last two and makes alcohol 18+.
+
+## Flashing
+
+- One switch, in the lobby's top right corner and in the hotel menu (P). `Client/Flashing.luau` holds the choice, and everything that flickers asks it. `FlashingController` keeps it and `FlashingService` saves it in the `FlashingPreferences` data store. Never saved in Studio. Somebody with Roblox's own reduced motion on starts with it on.
+- With it on: failing lights and flashlights burn steadily, security screens keep 30% of their static and the grain holds still, lamps the server makes flicker fade instead, the fire in 1207 is lower and slower, the comic does not shake.
+- Anything new that flickers must ask `Flashing.isReduced()`.
+- `tools/flashcheck.py` measures a recording made with `video_capture` (30 seconds at most, about 28 frames a second). Run it with `CLIPS=<folder> python3 tools/flashcheck.py name=<start of the recording's folder>`. It is our own check and not a certified test such as Harding.
+- Limits: more than three flashes in a second over 20% of the screen (Xbox guideline 118), or 25% of any ninth of it (WCAG).
+
+| Scene, switch off | Screen | Worst patch | Strong red, older formula |
+|---|---|---|---|
+| Opening | 1.9% (was 24.3%) | 6.3% (was 70.9%) | 7.2% |
+| Caught in 1207 | 0.2% (was 2.9%) | 1.7% (was 24.3%) | 13.3% (was 61.7%) |
+| Cameras and the jumpscare | 0.7% | 1.8% | 0% |
+| The ending in the lift | 0.2% | 1.3% | 5.5% |
+| The front door | 0.2% | 1.7% | 59.6%, 0% by WCAG 2.2 |
+| Caught by the Woman | 0.7% | 4.7% | 0% |
+| Lobby, floor 12, first sight, generator, window | 0% | 0% | under 2% |
+
+- The front door is over only by the older red formula, while the view turns quickly past red-brown wood.
+- Not recorded: the ride to floor 13. Its bulb goes dark at most twice in a second.

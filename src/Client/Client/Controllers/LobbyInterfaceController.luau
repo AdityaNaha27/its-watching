@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LobbyConfig = require(Shared:WaitForChild("LobbyConfig"))
 local SessionTypes = require(Shared:WaitForChild("SessionTypes"))
+local Flashing = require(script.Parent.Parent:WaitForChild("Flashing"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
 local InviteController = require(script.Parent:WaitForChild("InviteController"))
@@ -38,6 +39,7 @@ local startButton: Interface.PaperButton
 local readyButton: Interface.PaperButton
 local accessButton: Interface.PaperButton
 local inviteButton: Interface.PaperButton
+local flashButton: Interface.PaperButton
 
 local isReady = false
 -- True while the lift ride has the screen.
@@ -107,16 +109,17 @@ local function createSheet()
 end
 
 -- A corner of the screen that holds one button.
-local function createCorner(name: string, side: number, size: Vector2): Frame
+local function createCorner(name: string, side: number, size: Vector2, isTop: boolean?): Frame
 	local corner = Instance.new("Frame")
 	corner.Name = name
 	corner.BackgroundTransparency = 1
-	corner.AnchorPoint = Vector2.new(side, 1)
-	corner.Position = UDim2.new(side, if side == 0 then MARGIN else -MARGIN, 1, -MARGIN)
+	local up = if isTop then 0 else 1
+	corner.AnchorPoint = Vector2.new(side, up)
+	corner.Position = UDim2.new(side, if side == 0 then MARGIN else -MARGIN, up, if isTop then MARGIN else -MARGIN)
 	corner.Size = UDim2.fromOffset(size.X, size.Y)
 	Interface.scaleWithScreen(corner)
 	corner.Parent = screen
-	addPanel(corner, UDim2.fromScale(0, 0.4))
+	addPanel(corner, UDim2.fromScale(0, if isTop then -0.4 else 0.4))
 	return corner
 end
 
@@ -137,6 +140,20 @@ local function createButtons()
 	readyButton = Interface.createButton("ReadyButton", fill, 32, mainCorner, function()
 		LobbyController.setReady(not isReady)
 	end)
+
+	-- Here as well as in the hotel's menu, because the lights fail from the start.
+	local flashCorner = createCorner("FlashCorner", 1, Vector2.new(250, 52), true)
+	flashButton = Interface.createButton("FlashButton", fill, 20, flashCorner, function()
+		Flashing.set(not Flashing.isReduced())
+	end)
+	local function describe()
+		flashButton.setText(Flashing.describe())
+	end
+	describe()
+	Flashing.onChanged(describe)
+	for _, below in { startButton, readyButton } do
+		below.button.NextSelectionUp = flashButton.button
+	end
 
 	startButton.button.NextSelectionLeft = accessButton.button
 	accessButton.button.NextSelectionRight = startButton.button
@@ -163,7 +180,7 @@ end
 
 local function refreshFocus()
 	if screen.Enabled then
-		Interface.focusForGamepad({ startButton, readyButton, accessButton, inviteButton })
+		Interface.focusForGamepad({ startButton, readyButton, accessButton, inviteButton, flashButton })
 	end
 end
 
@@ -218,6 +235,7 @@ local function draw(snapshot: SessionTypes.Snapshot)
 	startButton.setVisible(isHost)
 	accessButton.setVisible(isHost)
 	readyButton.setVisible(not isHost)
+	flashButton.button.NextSelectionDown = if isHost then startButton.button else readyButton.button
 	inviteButton.button.NextSelectionRight = if isHost then accessButton.button else readyButton.button
 
 	if isHost then

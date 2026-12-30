@@ -1,5 +1,6 @@
 --!strict
--- The small menu in the hotel: turn the head movement off, and end the shift.
+-- The small menu in the hotel: turn the head movement or the flashing off, and
+-- end the shift.
 -- Also shows the controls for a few seconds on arrival.
 
 local Players = game:GetService("Players")
@@ -9,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Arrival = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Arrival
 local SessionTypes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SessionTypes"))
+local Flashing = require(script.Parent.Parent:WaitForChild("Flashing"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
@@ -25,6 +27,7 @@ local screen: ScreenGui
 local openButton: Interface.PaperButton
 local window: Frame
 local bobButton: Interface.PaperButton
+local flashButton: Interface.PaperButton
 local endButton: Interface.PaperButton
 local closeButton: Interface.PaperButton
 local hint: TextLabel
@@ -35,6 +38,7 @@ local hasSeenHint = false
 
 local function draw()
 	bobButton.setText(if MovementController.isHeadMovementOn() then "Head movement: ON" else "Head movement: OFF")
+	flashButton.setText(Flashing.describe())
 	endButton.setVisible(isHost)
 	endButton.setText(if os.clock() < confirmUntil then "Sure? Ends it for all" else "End the shift")
 end
@@ -51,7 +55,7 @@ local function setOpen(open: boolean)
 	MovementController.setControls(not open)
 	Interface.setActiveWindow(if open then WINDOW else nil)
 	if open then
-		Interface.focusForGamepad({ bobButton, endButton, closeButton }, WINDOW)
+		Interface.focusForGamepad({ bobButton, flashButton, endButton, closeButton }, WINDOW)
 	end
 end
 
@@ -125,7 +129,7 @@ local function create()
 	window.Name = "Window"
 	window.AnchorPoint = Vector2.new(0.5, 0.5)
 	window.Position = UDim2.fromScale(0.5, 0.5)
-	window.Size = UDim2.fromOffset(420, 380)
+	window.Size = UDim2.fromOffset(420, 386)
 	window.Visible = false
 	Interface.applyPaper(window, 70)
 	Interface.scaleWithScreen(window, Theme.WindowMinScale)
@@ -135,14 +139,18 @@ local function create()
 	title.Size = UDim2.new(1, -56, 0, 36)
 	title.Text = "Night shift"
 
-	local size = UDim2.fromOffset(364, 74)
+	local size = UDim2.fromOffset(364, 62)
 	bobButton = Interface.createButton("BobButton", size, 24, window, function()
 		MovementController.setHeadMovement(not MovementController.isHeadMovementOn())
 		draw()
 	end)
-	bobButton.button.Position = UDim2.fromOffset(28, 82)
+	bobButton.button.Position = UDim2.fromOffset(28, 74)
 	-- Lets the mouse go while the window is open, even in first person.
 	bobButton.button.Modal = true
+	flashButton = Interface.createButton("FlashButton", size, 24, window, function()
+		Flashing.set(not Flashing.isReduced())
+	end)
+	flashButton.button.Position = UDim2.fromOffset(28, 148)
 	endButton = Interface.createButton("EndButton", size, 24, window, function()
 		if os.clock() < confirmUntil then
 			setOpen(false)
@@ -153,11 +161,11 @@ local function create()
 		draw()
 		task.delay(CONFIRM_SECONDS + 0.1, draw)
 	end)
-	endButton.button.Position = UDim2.fromOffset(28, 176)
+	endButton.button.Position = UDim2.fromOffset(28, 222)
 	closeButton = Interface.createButton("CloseButton", size, 24, window, function()
 		setOpen(false)
 	end)
-	closeButton.button.Position = UDim2.fromOffset(28, 270)
+	closeButton.button.Position = UDim2.fromOffset(28, 296)
 	closeButton.setText("Back to work")
 end
 
@@ -190,6 +198,7 @@ end
 function HotelMenuController.Start()
 	create()
 	bindKeys()
+	Flashing.onChanged(draw)
 	refreshOpenButton()
 	Interface.onPreferredInputChanged(refreshOpenButton)
 	HotelController.onEntered(function()

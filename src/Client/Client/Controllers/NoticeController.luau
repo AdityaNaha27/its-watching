@@ -15,6 +15,7 @@ local Arrival = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("H
 local LobbyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig"))
 local SessionTypes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
+local Flashing = require(script.Parent.Parent:WaitForChild("Flashing"))
 local LobbySounds = require(script.Parent.Parent:WaitForChild("LobbySounds"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
 local Warnings = require(script.Parent.Parent:WaitForChild("Warnings"))
@@ -57,7 +58,7 @@ local function haunt(message: string)
 	trembling = RunService.PreRender:Connect(function()
 		local elapsed = os.clock() - started
 		label.MaxVisibleGraphemes = math.floor(elapsed / SECONDS_PER_LETTER)
-		if elapsed < nextTwitch then
+		if elapsed < nextTwitch or Flashing.isReduced() then
 			return
 		end
 		local isJolt = math.random() < 0.12
@@ -139,6 +140,19 @@ end
 
 -- The lobby's ceiling light struggles on as the screen lifts.
 local function catchLight()
+	if Flashing.isReduced() then
+		-- Or it simply comes up.
+		local started, level = os.clock(), 0
+		while level < 1 and LobbyAmbienceController.GetOverride() == level do
+			task.wait()
+			level = math.min((os.clock() - started) / Opening.SoftSeconds, 1)
+			LobbyAmbienceController.SetOverride(level)
+		end
+		if LobbyAmbienceController.GetOverride() == level then
+			LobbyAmbienceController.SetOverride(nil)
+		end
+		return
+	end
 	for _, step in Opening.Catches do
 		LobbyAmbienceController.SetOverride(step.Level)
 		task.wait(step.Seconds)

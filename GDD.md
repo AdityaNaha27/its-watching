@@ -1006,3 +1006,5 @@ Use original or properly licensed assets.
 ## Warnings before the lobby
 
 On first opening the game: a black screen with the lobby waltz, and a warning about flashing lights, jumpscares, loud sounds, darkness and distressing scenes. Then "MERIDIAN HOTEL. Night shift. 10 pm to 6 am." Then the lobby. Nothing to press. Players coming back from a shift see only the title.
+
+**Less flashing:** a switch in the lobby and the hotel menu for players who are sensitive to flashing. Lights stop flickering for them alone. Every scare stays. For everyone, the flames in room 1207 go out as the Observer lifts somebody, and the comic's other panels sink into the dark when the view closes in on the clock and on the mother.

@@ -96,11 +96,13 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		end
 		remote:FireServer("scare", out)
 	elseif kind == "opening" then
+		-- The hands are always on, behind the black. The notice is only still up
+		-- because the test starts a shift sooner than anybody could.
 		local gui, camera = game:GetService("Players").LocalPlayer.PlayerGui, workspace.CurrentCamera
 		local music
 		for _, sound in game:GetService("SoundService").Opening:GetChildren() do if sound.IsPlaying and not sound.Looped and sound.Volume > 0 then music = sound break end end
 		local others = 0
-		for _, item in gui:GetChildren() do if item:IsA("ScreenGui") and item.Name ~= "Opening" and item.Enabled then others += 1 end end
+		for _, item in gui:GetChildren() do if item:IsA("ScreenGui") and item.Name ~= "Opening" and item.Name ~= "Hands" and item.Name ~= "NoticeScreen" and item.Enabled then others += 1 end end
 		remote:FireServer("window", { on = gui.Opening.Enabled, others = others, comic = gui.Opening.Page1.Visible or gui.Opening.Page2.Visible, held = camera.CameraType == Enum.CameraType.Scriptable, view = camera.FieldOfView, music = music and music.TimePosition or -1, news = gui.Opening.News.ImageTransparency == 0, title = gui.Opening.Title.TextTransparency < 0.1, bulb = workspace.Hotel.Lift.Bulb:FindFirstChildOfClass("PointLight").Brightness })
 	elseif kind == "window" then
 		remote:FireServer("window", { him = workspace:FindFirstChild("Observer") ~= nil, roof = game:GetService("SoundService"):FindFirstChild("Roof") ~= nil })
