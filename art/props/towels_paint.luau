@@ -6,10 +6,10 @@
 -- never touches, under a mostly see-through layer of Fabric called Cloth.
 local CLOTH = { Black = 0.64, Maroon = 0.45 } -- how see-through
 local PICTURES = {
-	["100041009032067"] = { Black = 97316807550071, Grey = 138393827768697, Maroon = 109307494563215 }, -- folded
-	["92373734221155"] = { Black = 72984375632422, Grey = 124962723911903, Maroon = 113167802994367 }, -- rolled
-	["138578219033321"] = { Black = 81934805356176, Grey = 94578621992292, Maroon = 78773433909891 }, -- long
-	["96333002578709"] = { Black = 96943108182723, Grey = 94358877082351, Maroon = 94358877082351 }, -- dropped
+	["100041009032067"] = { Black = 97316807550071, Grey = 70824935625223, Maroon = 109307494563215 }, -- folded
+	["92373734221155"] = { Black = 72984375632422, Grey = 130638698217831, Maroon = 113167802994367 }, -- rolled
+	["138578219033321"] = { Black = 81934805356176, Grey = 123606267014551, Maroon = 78773433909891 }, -- long
+	["96333002578709"] = { Black = 96943108182723, Grey = 121659789293631, Maroon = 121659789293631 }, -- dropped
 }
 
 local random = Random.new(31)

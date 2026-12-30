@@ -82,7 +82,9 @@ end
 
 local function addCopy(part: BasePart, lamps: { Lamp }, darkest: number, parent: Instance, glow: Glow?)
 	local size = part.Size
-	if part.Transparency >= 1 or math.max(size.X, size.Y, size.Z) < SMALLEST then
+	-- A door is drawn as its plain, unseen Leaf, and not as the carved one on it.
+	local isHidden = part.Transparency >= 1 and part.Name ~= "Leaf"
+	if isHidden or part.Name == "CarvedDoor" or math.max(size.X, size.Y, size.Z) < SMALLEST then
 		return
 	end
 	local isLamp = part.Material == Enum.Material.Neon

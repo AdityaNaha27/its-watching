@@ -4,7 +4,7 @@ import json, struct, io, os
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
-COLOURS = {'Black': (92, 90, 91), 'Grey': (52, 51, 52), 'Maroon': (78, 13, 20)}  # black and maroon are see-through over black
+COLOURS = {'Black': (92, 90, 91), 'Grey': (31, 31, 34), 'Maroon': (78, 13, 20)}  # black and maroon are see-through over black
 os.makedirs(HERE + '/towel-colours', exist_ok=True)
 for name in ('TowelStack', 'TowelRolls', 'TowelDropped', 'TowelLong'):
     b = open(f'{HERE}/{name}.glb', 'rb').read()
