@@ -45,6 +45,7 @@ local CLEAR_OF_DOORS = 1.6
 local event: RemoteEvent
 local frontDoors: Model
 local receptionist: Model
+local radio: Instance
 local stage: Stage = "Idle"
 -- Goes up whenever everything is put back, so whatever is waiting knows.
 local current = 0
@@ -241,6 +242,8 @@ local function setMorning(isMorning: boolean)
 	if isMorning then
 		frontDoors:SetAttribute("Kind", "FrontDoor")
 		frontDoors:SetAttribute("Prompt", "Leave the hotel")
+		-- As if nothing had happened.
+		radio:SetAttribute("Song", "Band")
 	end
 	receptionist:SetAttribute("Who", if isMorning then MORNING else "Receptionist")
 	for _, moon in moonlights do
@@ -363,6 +366,7 @@ function EndingService.Init()
 	local hotel = Workspace:WaitForChild("Hotel") :: any
 	frontDoors = hotel.GroundFloor.Entrance.Doors
 	receptionist = hotel.GroundFloor.Receptionist
+	radio = hotel.GroundFloor.Furniture.FrontDesk.Radio
 	for _, name in { "Kind", "Prompt" } do
 		doorsBefore[name] = frontDoors:GetAttribute(name)
 	end

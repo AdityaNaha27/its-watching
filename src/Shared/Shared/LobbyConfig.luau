@@ -45,6 +45,8 @@ local LobbyConfig = {
 		-- Turning to face the way they came, then the doors closing on it.
 		Turn = 1.15,
 		DoorsClose = 1,
+		-- From when the doors start to close. The cutscene begins as it is gone.
+		MusicFades = 2.6,
 		BulbDies = 0.3,
 		FieldOfView = 68,
 		RushFieldOfView = 78,

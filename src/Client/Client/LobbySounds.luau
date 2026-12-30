@@ -21,6 +21,8 @@ local musicPresence = Instance.new("NumberValue")
 musicPresence.Value = 1
 local hushUntil = 0
 local musicHushUntil = 0
+-- The lift has taken them, and the music stays behind.
+local isMusicLeft = false
 local music: Sound? = nil
 local isActive = true
 
@@ -126,7 +128,7 @@ function LobbySounds.Hush(seconds: number, fadeSeconds: number, stopsMusic: bool
 		musicHushUntil = math.max(musicHushUntil, os.clock() + seconds)
 		TweenService:Create(musicPresence, TweenInfo.new(fadeSeconds), { Value = 0 }):Play()
 		task.delay(seconds, function()
-			if os.clock() >= musicHushUntil - 0.05 then
+			if os.clock() >= musicHushUntil - 0.05 and not isMusicLeft then
 				TweenService:Create(musicPresence, TweenInfo.new(1.5), { Value = 1 }):Play()
 			end
 		end)
@@ -141,6 +143,19 @@ function LobbySounds.Hush(seconds: number, fadeSeconds: number, stopsMusic: bool
 	end)
 end
 
+-- Fades the music away as the lift doors close, until the lobby is back.
+function LobbySounds.LeaveMusic(seconds: number)
+	isMusicLeft = true
+	TweenService:Create(musicPresence, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Value = 0 }):Play()
+end
+
+function LobbySounds.BringMusicBack()
+	if isMusicLeft then
+		isMusicLeft = false
+		TweenService:Create(musicPresence, TweenInfo.new(2.5), { Value = 1 }):Play()
+	end
+end
+
 -- Fades every lobby sound out while the player is in the hotel.
 function LobbySounds.SetActive(active: boolean)
 	isActive = active
@@ -150,6 +165,7 @@ function LobbySounds.SetActive(active: boolean)
 		return
 	end
 	if active then
+		LobbySounds.BringMusicBack()
 		-- From the top, each time somebody comes back.
 		if not waltz.IsPlaying then
 			waltz:Play()

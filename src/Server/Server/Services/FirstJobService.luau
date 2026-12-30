@@ -47,6 +47,7 @@ local run = 0
 
 local floor: Instance
 local monitors: Instance
+local radio: Instance
 
 -- Keeps the journal on the step the team has reached.
 local function updateJob()
@@ -153,6 +154,8 @@ local function useFuseBox(player: Player, object: Instance)
 		end
 	elseif not isBoxSeen then
 		isBoxSeen = true
+		-- Whoever comes back for the key finds that the band has gone.
+		radio:SetAttribute("Song", "Alone")
 		updateJob()
 		InteractionService.announce("One fuse has blown. Spares are in the ground floor store")
 	else
@@ -200,6 +203,7 @@ local function reset()
 	isGreeted = false
 	isBoxSeen = false
 	isRechecked = false
+	radio:SetAttribute("Song", "Band")
 	LiftService.setLocked(STOP, true)
 	setFixed(false)
 end
@@ -208,6 +212,7 @@ function FirstJobService.Init()
 	local hotel = Workspace:WaitForChild("Hotel")
 	floor = hotel:WaitForChild("Floor7")
 	monitors = hotel:WaitForChild("Office"):WaitForChild("MonitorDesk")
+	radio = (hotel :: any).GroundFloor.Furniture.FrontDesk:WaitForChild("Radio")
 	monitors:SetAttribute("PromptLow", true)
 	monitors:AddTag("Interactable")
 	InteractionService.register("Monitors", useMonitors)

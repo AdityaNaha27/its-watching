@@ -330,6 +330,25 @@ local HotelConfig = {
 		MaxTurnDegrees = 78,
 	},
 
+	-- The old radio in reception. The songs are original, made by
+	-- art/music/radio.py. The band plays until the blown fuse is found. From then
+	-- on only the triangle is left, and at six the band is back.
+	Radio = {
+		Songs = {
+			Band = { Id = 85050449442383, Volume = 0.8 },
+			Alone = { Id = 122438923027437, Volume = 0.7 },
+		},
+		-- Full loudness within this many studs, and nothing from Reach.
+		FullWithin = 6,
+		Reach = 58,
+		SameFloor = 11,
+		-- In decibels, for high sounds at the edge of its reach.
+		FarHighs = -16,
+		ChangeSeconds = 5,
+		HushSeconds = 0.4,
+		BackSeconds = 4,
+	},
+
 	Ambience = {
 		-- Placeholders from Pro Sound Effects: a faint room tone, and rain heard
 		-- from inside a building.

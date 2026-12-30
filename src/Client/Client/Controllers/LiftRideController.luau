@@ -172,7 +172,8 @@ local function ride(snapshot: SessionTypes.Snapshot)
 			isDark = true
 			LobbyAmbienceController.SetOverride(0)
 			hideFigures()
-			LobbySounds.Hush(LobbyConfig.Travel.RideSeconds, 0.2, true)
+			-- The music comes along, as far as the lift.
+			LobbySounds.Hush(LobbyConfig.Travel.RideSeconds, 0.2)
 		end
 	end)
 	if not arrived then
@@ -228,6 +229,7 @@ local function ride(snapshot: SessionTypes.Snapshot)
 		return
 	end
 	moveDoors(this, false, Ride.DoorsClose)
+	LobbySounds.LeaveMusic(Ride.MusicFades)
 	if not animate(this, Ride.DoorsClose + 0.15, function() end) then
 		return
 	end
@@ -261,6 +263,7 @@ end
 -- The move failed: the bulb comes back, the doors open, and they are returned.
 local function turnBack()
 	current += 1
+	LobbySounds.BringMusicBack()
 	local this = current
 	if not screen.Enabled then
 		-- Called back before the doors had closed: just go dark and return.

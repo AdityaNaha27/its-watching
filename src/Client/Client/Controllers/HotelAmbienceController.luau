@@ -129,6 +129,10 @@ function HotelAmbienceController.hush(seconds: number, fadeSeconds: number)
 	end)
 end
 
+function HotelAmbienceController.isQuiet(): boolean
+	return os.clock() < quietUntil
+end
+
 function HotelAmbienceController.Start()
 	for _, part in CollectionService:GetTagged("FailingLight") do
 		add(part)

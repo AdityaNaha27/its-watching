@@ -103,6 +103,7 @@ local ok, err = pcall(function()
 	at(b, -1, 63.1, 1007)
 	use(b, floor.FuseBox)
 	check("without a fuse, it says where to look", heard(b, "ground floor store") and cameraB:GetAttribute("CameraLive") == false)
+	check("and the band has left the radio", hotel.GroundFloor.Furniture.FrontDesk.Radio:GetAttribute("Song") == "Alone")
 	use(b, floor.Doors.Room710)
 	at(b, 1.5, 63.1, 1005)
 	use(b, floor.Doors.Room710)
@@ -123,6 +124,7 @@ local ok, err = pcall(function()
 
 	remote:FireClient(a, "send", "CancelRun")
 	check("everything is put back afterwards", waitFor(function() return cameraB:GetAttribute("CameraLive") == false and fuse.Parent == home and office.MonitorDesk:HasTag("Interactable") and not isLit(up) and Lift.getStop() == "Reception" end, 20))
+	check("the band is back for the next shift", hotel.GroundFloor.Furniture.FrontDesk.Radio:GetAttribute("Song") == "Band")
 end)
 if not ok then check("test ran to the end", false, err) end
 if fails > 0 then
