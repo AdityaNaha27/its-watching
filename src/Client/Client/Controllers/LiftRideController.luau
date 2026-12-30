@@ -10,6 +10,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local TeleportService = game:GetService("TeleportService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
@@ -189,7 +190,8 @@ local function ride(snapshot: SessionTypes.Snapshot)
 	local bendLength = (corner - eyes).Magnitude + (bend - corner).Magnitude
 	local total = bendLength + (inside - bend).Magnitude
 	lanternLight.Enabled = true
-	LobbySounds.PlayRide("Rush", lantern)
+	-- Without a place, or the music would bury it. They ride along with it anyway.
+	LobbySounds.PlayRide("Rush", SoundService)
 	motor = LobbySounds.PlayRide("Motor", bulb)
 	setBulb(true)
 	task.delay(Ride.Rush - Ride.DoorsLead, function()
@@ -230,7 +232,11 @@ local function ride(snapshot: SessionTypes.Snapshot)
 	end
 	moveDoors(this, false, Ride.DoorsClose)
 	LobbySounds.LeaveMusic(Ride.MusicFades)
-	if not animate(this, Ride.DoorsClose + 0.15, function() end) then
+	if not animate(this, Ride.DoorsClose, function() end) then
+		return
+	end
+	LobbySounds.PlayLastNote()
+	if not animate(this, 0.15, function() end) then
 		return
 	end
 

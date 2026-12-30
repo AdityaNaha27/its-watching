@@ -24,7 +24,10 @@ local musicHushUntil = 0
 -- The lift has taken them, and the music stays behind.
 local isMusicLeft = false
 local music: Sound? = nil
+local lastNote: Sound? = nil
 local isActive = true
+-- 0 to 1 as it creeps in, rather than starting with the room.
+local came = Instance.new("NumberValue")
 
 local group = Instance.new("SoundGroup")
 group.Name = "Lobby"
@@ -89,6 +92,14 @@ function LobbySounds.Preload()
 	for _, id in Config.Ids.Lift do
 		table.insert(sounds, create(id, 0, group))
 	end
+	-- Outside the group, because it rings on after the lobby has gone.
+	local note = Instance.new("Sound")
+	note.Name = "LastNote"
+	note.SoundId = Config.Ids.LastNote
+	note.Volume = Config.LastNoteVolume
+	note.Parent = SoundService
+	lastNote = note
+	table.insert(sounds, note)
 	ContentProvider:PreloadAsync(sounds)
 end
 
@@ -105,12 +116,6 @@ function LobbySounds.StartLoops(tube: BasePart): (lightLevel: number) -> ()
 	waltz.Name = "LobbyMusic"
 	waltz.Looped = true
 	music = waltz
-	if isActive then
-		waltz:Play()
-	end
-	-- It creeps in, rather than starting with the room.
-	local came = Instance.new("NumberValue")
-	TweenService:Create(came, TweenInfo.new(Config.MusicFadeIn), { Value = 1 }):Play()
 
 	return function(lightLevel: number)
 		-- A struggling tube buzzes lower as it dims, and stops when it dies.
@@ -143,10 +148,27 @@ function LobbySounds.Hush(seconds: number, fadeSeconds: number, stopsMusic: bool
 	end)
 end
 
+-- Only once this is known to be a lobby. A server for a run starts out looking
+-- like one, behind the dark.
+function LobbySounds.StartMusic()
+	if music and isActive and not music.IsPlaying then
+		music:Play()
+		TweenService:Create(came, TweenInfo.new(Config.MusicFadeIn), { Value = 1 }):Play()
+	end
+end
+
 -- Fades the music away as the lift doors close, until the lobby is back.
 function LobbySounds.LeaveMusic(seconds: number)
 	isMusicLeft = true
 	TweenService:Create(musicPresence, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Value = 0 }):Play()
+end
+
+-- One last triangle, for the moment the doors shut.
+function LobbySounds.PlayLastNote()
+	if lastNote then
+		lastNote.TimePosition = 0
+		lastNote:Play()
+	end
 end
 
 function LobbySounds.BringMusicBack()
@@ -167,9 +189,7 @@ function LobbySounds.SetActive(active: boolean)
 	if active then
 		LobbySounds.BringMusicBack()
 		-- From the top, each time somebody comes back.
-		if not waltz.IsPlaying then
-			waltz:Play()
-		end
+		LobbySounds.StartMusic()
 	else
 		task.delay(0.7, function()
 			if not isActive then

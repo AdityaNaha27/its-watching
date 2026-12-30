@@ -46,7 +46,7 @@ local LobbyConfig = {
 		Turn = 1.15,
 		DoorsClose = 1,
 		-- From when the doors start to close. The cutscene begins as it is gone.
-		MusicFades = 2.6,
+		MusicFades = 1.9,
 		BulbDies = 0.3,
 		FieldOfView = 68,
 		RushFieldOfView = 78,
@@ -162,6 +162,8 @@ local LobbyConfig = {
 		Ids = {
 			-- Original, made by art/music/waltz.py.
 			Music = "rbxassetid://89294064178032",
+			-- By art/music/lastnote.py.
+			LastNote = "rbxassetid://126321315189258",
 			Hum = "rbxassetid://9112889082",
 			Room = "rbxassetid://9112775375",
 			-- The recordings differ hugely in loudness. Gain evens them out.
@@ -178,7 +180,7 @@ local LobbyConfig = {
 				Motor = { Id = "rbxassetid://9114533605", Start = 0.95, Volume = 0.9 },
 				Doors = { Id = "rbxassetid://9116638438", Start = 0.5, Volume = 0.45 },
 				Clunk = { Id = "rbxassetid://9114544104", Start = 0.08, Volume = 0.28 },
-				Rush = { Id = "rbxassetid://9119415100", Start = 0.7, Volume = 0.5 },
+				Rush = { Id = "rbxassetid://9119415100", Start = 0.7, Volume = 1.8 },
 			},
 			Static = "rbxassetid://9119583974",
 			-- Start skips the silence at the beginning of the recording.
@@ -192,6 +194,7 @@ local LobbyConfig = {
 		-- The music comes first. Everything else stays well under it.
 		MusicVolume = 0.5,
 		MusicFadeIn = 4,
+		LastNoteVolume = 0.6,
 		HumVolume = 0.55,
 		RoomVolume = 0.25,
 		CreakVolume = NumberRange.new(0.35, 0.9),

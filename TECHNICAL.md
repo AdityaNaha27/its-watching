@@ -229,7 +229,7 @@ Simulated players have no real avatar. In Studio only, `LobbyAvatarController` u
 - Weaker devices may draw no shadows, which makes the lobby brighter and flatter. Do not rely on shadows to keep light off a surface.
 
 - The lobby music is ours: `art/music/waltz.py` and `band.py` make it from nothing, and `LobbySounds` plays it (asset 89294064178032). `Hush` only stops it when asked. In a Studio recording the rest of the lobby is about 19 decibels under it.
-- `LobbySounds.LeaveMusic` fades the lobby music over `LiftRide.MusicFades` as the lift doors close, so it is gone when the opening starts.
+- `LobbySounds.LeaveMusic` fades the lobby music over `LiftRide.MusicFades` as the lift doors close, so it is gone when the opening starts. `LastNote`, one triangle A by `art/music/lastnote.py`, plays as they shut. It is outside the `Lobby` group, so it rings on. The music only starts once a snapshot says `Lobby`, because a run's own server starts out looking like a lobby.
 - `RadioController` plays reception's radio (`FrontDesk.Radio`, tag `Radio`). The server sets its `Song` attribute to `Band` or `Alone`: `FirstJobService` when the blown fuse is found and at every reset, `EndingService` at six. It follows `HotelAmbienceController.hush`. Songs by `art/music/radio.py`, model by `art/props/radio_model.py`, settings in `HotelConfig.Radio`.
 - All other lobby sounds are placeholders from Roblox's free Pro Sound Effects library. Avoid player uploads from the Creator Store, as many are taken from other games. Swap sounds by changing the IDs in `LobbyConfig.Sound`.
 - Recordings differ hugely in loudness. Measure a new sound with `PlaybackLoudness` before setting its volume.

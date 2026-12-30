@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local LobbyAmbienceController = require(script.Parent:WaitForChild("LobbyAmbienceController"))
+local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
 local LobbySounds = require(script.Parent.Parent:WaitForChild("LobbySounds"))
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig")).Sound
 
@@ -30,6 +31,11 @@ function LobbySoundController.Start()
 	task.spawn(LobbySounds.Preload)
 
 	local update = LobbySounds.StartLoops(tube)
+	LobbyController.onChanged(function(snapshot)
+		if snapshot.phase == "Lobby" then
+			LobbySounds.StartMusic()
+		end
+	end)
 	local wasOut = false
 	RunService.PreRender:Connect(function()
 		local level = LobbyAmbienceController.GetLightLevel()
