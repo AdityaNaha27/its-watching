@@ -368,7 +368,7 @@ function LiftService.Init()
 		if takeOver and takeOver(player, object) then
 			return
 		end
-		InteractionService.playSound("Switch", if object:IsA("Model") then object.PrimaryPart :: BasePart else object :: BasePart)
+		InteractionService.playSound("LiftBeep", if object:IsA("Model") then object.PrimaryPart :: BasePart else object :: BasePart)
 		local isCall = object.Name == "CallButton"
 		if target == current.stop and isBusy then
 			InteractionService.say(player, if isCall then "It's coming" else "The lift is moving")

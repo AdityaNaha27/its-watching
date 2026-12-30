@@ -5,6 +5,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -35,6 +36,18 @@ local isChoosing = false
 local hasPicked = false
 local lastPhase = ""
 
+local sounds: { [string]: Sound } = {}
+
+local function play(name: string, speed: number?)
+	for _, sound in sounds do
+		sound:Stop()
+	end
+	local sound = sounds[name]
+	sound.PlaybackSpeed = speed or 1
+	sound.TimePosition = 0
+	sound:Play()
+end
+
 local function fade(object: GuiObject, goal: { [string]: any }, seconds: number)
 	TweenService:Create(object, TweenInfo.new(seconds, Enum.EasingStyle.Sine), goal):Play()
 end
@@ -55,6 +68,8 @@ end
 local function showLost(left: number)
 	count += 1
 	local this = count
+	-- Lower still when it was the last but one.
+	play("Lost", if left == 1 then 0.84 else 1)
 	title.Text = if left == 1 then "1 life left" else `{left} lives left`
 	title.TextColor3 = if left == 1 then Theme.Stamp else Theme.Bone
 	fade(title, { TextTransparency = 0 }, 0.5)
@@ -92,6 +107,7 @@ local function showNobodyLeft()
 	end
 	WatchController.stop()
 	Players.LocalPlayer.CameraMode = Enum.CameraMode.Classic
+	play("Nobody")
 	title.Text = Config.NobodyText
 	title.TextColor3 = Theme.Bone
 	fade(title, { TextTransparency = 0 }, 1.2)
@@ -111,6 +127,7 @@ local function showOut()
 	JournalController.close()
 	HotelMenuController.close()
 	cover.BackgroundTransparency = 0
+	play("Out")
 	title.Text = Config.OutText
 	title.TextColor3 = Theme.Bone
 	fade(title, { TextTransparency = 0 }, 1)
@@ -206,6 +223,14 @@ end
 function LivesController.Start()
 	event = ReplicatedStorage:WaitForChild("LivesEvent") :: RemoteEvent
 	create()
+	for name, settings in Config.Sounds do
+		local sound = Instance.new("Sound")
+		sound.Name = `Lives{name}`
+		sound.SoundId = `rbxassetid://{settings.Id}`
+		sound.Volume = settings.Volume
+		sound.Parent = SoundService
+		sounds[name] = sound
+	end
 	event.OnClientEvent:Connect(function(action: string, left: number)
 		if not HotelController.isInside() then
 			return

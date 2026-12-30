@@ -584,6 +584,10 @@ local ScareConfig = {
 		},
 		-- Between the last note and the first, when it is played again.
 		NotesRest = 1.5,
+		-- Ends the tune for good, as the lift doors shut on floor 13. In tune with
+		-- it, by art/music/lastsounds.py.
+		FinalNoteId = 103938506967023,
+		FinalNoteVolume = 0.9,
 		-- Heard from far down the corridor. In decibels.
 		NoteHigh = -5,
 		NoteBoost = 5,
@@ -728,6 +732,13 @@ local ScareConfig = {
 		OutText = "She has you now.",
 		OutSeconds = 4,
 		NobodyText = "Nobody left.",
+		-- By art/music/lastsounds.py. One low note, two of them, and the lobby's
+		-- waltz without its last note.
+		Sounds = {
+			Lost = { Id = 99122913990741, Volume = 0.7 },
+			Out = { Id = 130611705260630, Volume = 0.8 },
+			Nobody = { Id = 112068405590370, Volume = 0.7 },
+		},
 		FadeSeconds = 1,
 	},
 
@@ -737,7 +748,13 @@ local ScareConfig = {
 		-- While everyone waits in the lift she stands beyond the gate, humming.
 		-- It stops dead the moment the last of them is in.
 		GateAt = Vector3.new(0, 180, 1029),
-		HumVolume = 0.17,
+		-- Silent, because her toy piano plays all through the run and two tunes at
+		-- once would clash. It was 0.17.
+		HumVolume = 0,
+		-- How loud the toy piano is while they run, and how long it takes to
+		-- swell to full once they are all in.
+		TuneRunning = 0.6,
+		TuneSwells = 2.5,
 		HumFadeSeconds = 2,
 		-- Nothing at all happens for this long.
 		SilenceSeconds = 2.6,
@@ -809,6 +826,10 @@ local ScareConfig = {
 			NameEvery = 0.35,
 			NameSeconds = 0.7,
 			BookGoesAt = 24,
+			-- The lobby's waltz creeps in under the guest book over this long, and
+			-- the lobby itself comes out of the dark over this long.
+			MusicSeconds = 10,
+			LobbySeconds = 6,
 			Arrived = "Tonight",
 			-- Drawn by art/papers/guestbook.py. With 0, a plainer page is used.
 			Picture = 93818516811787,

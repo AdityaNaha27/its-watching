@@ -165,7 +165,8 @@ local LobbyConfig = {
 			-- By art/music/lastnote.py.
 			LastNote = "rbxassetid://126321315189258",
 			Hum = "rbxassetid://9112889082",
-			Room = "rbxassetid://9112775375",
+			-- The hotel's own hum of old lights, by art/music/roomsfinal.py.
+			Room = "rbxassetid://108504589702657",
 			-- The recordings differ hugely in loudness. Gain evens them out.
 			Creaks = {
 				{ Id = "rbxassetid://9126263691", Gain = 2.2 },
@@ -196,7 +197,7 @@ local LobbyConfig = {
 		MusicFadeIn = 4,
 		LastNoteVolume = 0.6,
 		HumVolume = 0.55,
-		RoomVolume = 0.25,
+		RoomVolume = 0.13,
 		CreakVolume = NumberRange.new(0.35, 0.9),
 		LiftVolume = 0.6,
 		StaticVolume = 0.16,

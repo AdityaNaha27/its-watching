@@ -16,7 +16,8 @@ local LiftCabController = {}
 
 local strength = 0
 
-local function isMoving(): boolean
+-- Whether this player is in a lift that has not stopped yet.
+function LiftCabController.isMoving(): boolean
 	local character = Players.LocalPlayer.Character
 	local hotel = Workspace:FindFirstChild("Hotel")
 	if not character or not hotel or not HotelController.isInside() then
@@ -38,7 +39,7 @@ end
 
 function LiftCabController.Start()
 	RunService:BindToRenderStep("LiftCab", AFTER_HEAD, function(deltaTime: number)
-		local goal = if isMoving() and MovementController.isHeadMovementOn() then 1 else 0
+		local goal = if LiftCabController.isMoving() and MovementController.isHeadMovementOn() then 1 else 0
 		strength += (goal - strength) * (1 - math.exp(-5 * deltaTime))
 		local camera = Workspace.CurrentCamera
 		if strength > 0.01 and camera.CameraType == Enum.CameraType.Custom then

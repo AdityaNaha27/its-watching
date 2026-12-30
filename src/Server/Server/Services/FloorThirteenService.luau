@@ -339,7 +339,7 @@ local function onPressed(player: Player, object: Instance): boolean
 	elseif roomStage ~= "Report" and not isSkipped then
 		return false
 	end
-	InteractionService.playSound("Switch", if object:IsA("Model") then object.PrimaryPart :: BasePart else object :: BasePart)
+	InteractionService.playSound("LiftBeep", if object:IsA("Model") then object.PrimaryPart :: BasePart else object :: BasePart)
 	task.spawn(play, run)
 	return true
 end

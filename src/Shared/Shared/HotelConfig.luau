@@ -528,6 +528,7 @@ local HotelConfig = {
 			-- The same knock, slower and from the other side.
 			KnockBack = { Id = 9114141555, Start = 0.05, Stop = 0.95, Volume = 7, Speed = 0.68, Dip = 2 },
 			FuseFit = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.6, Speed = 1.5 },
+			LiftBeep = { Id = 85009495196037, Start = 0, Stop = 0.31, Volume = 0.2, Reach = 34 },
 			LiftDoors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 0.45 },
 			LiftMotor = { Id = 9114533605, Start = 0.95, Stop = 6.2, Volume = 0.9 },
 			LiftDing = { Id = 9114132512, Start = 0, Stop = 3.5, Volume = 0.45, Speed = 0.9 },

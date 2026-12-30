@@ -33,6 +33,7 @@ local riseGroup: SoundGroup
 local tremble: TremoloSoundEffect
 local notes: { Sound } = {}
 local noteGroup: SoundGroup
+local finalNote: Sound
 -- Goes up when a ride ends, so anything still to come knows to stop.
 local current = 0
 -- The same for the tune.
@@ -152,6 +153,36 @@ function FloorThirteenRideController.playNotes(times: number)
 			end)
 		end
 	end
+end
+
+-- The same, without end, while they run for the lift.
+function FloorThirteenRideController.playTune(loudness: number)
+	tune += 1
+	local this = tune
+	noteGroup.Volume = loudness
+	local wait = Config.Notes[#Config.Notes][1] + Config.NotesRest
+	while this == tune do
+		for index, note in Config.Notes do
+			task.delay(note[1], function()
+				if this == tune then
+					notes[index]:Play()
+					notes[index].TimePosition = Config.Note.Start
+				end
+			end)
+		end
+		task.wait(wait)
+	end
+end
+
+function FloorThirteenRideController.setTuneLoudness(loudness: number, seconds: number)
+	TweenService:Create(noteGroup, TweenInfo.new(seconds), { Volume = loudness }):Play()
+end
+
+-- Broken off by one great note that rings on.
+function FloorThirteenRideController.endTune()
+	tune += 1
+	finalNote.TimePosition = 0
+	finalNote:Play()
 end
 
 -- Cut off, with nothing left ringing.
@@ -332,6 +363,12 @@ function FloorThirteenRideController.Start()
 		sound.PlaybackSpeed = Config.Note.Speed * 2 ^ (note[2] / 12)
 		notes[index] = sound
 	end
+
+	finalNote = Instance.new("Sound")
+	finalNote.Name = "FinalNote"
+	finalNote.SoundId = `rbxassetid://{Config.FinalNoteId}`
+	finalNote.Volume = Config.FinalNoteVolume
+	finalNote.Parent = SoundService
 
 	local event = ReplicatedStorage:WaitForChild("FloorThirteenEvent") :: RemoteEvent
 	event.OnClientEvent:Connect(function(action: string, value: any)

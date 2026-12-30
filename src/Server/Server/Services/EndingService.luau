@@ -293,6 +293,7 @@ end
 local function play(this: number)
 	stage = "Run"
 	WomanService.setHunting(true)
+	event:FireAllClients("Tune")
 	task.spawn(standAtGate, this)
 	local isStillOn = function(): boolean
 		return current == this
@@ -305,6 +306,8 @@ local function play(this: number)
 	WomanService.setAway(true)
 	WomanService.setHunting(false)
 	event:FireAllClients("Silence")
+	-- Her toy piano is all that goes on.
+	event:FireAllClients("TuneNear")
 	hold()
 	if seeThemOff(this) then
 		goHome(this)

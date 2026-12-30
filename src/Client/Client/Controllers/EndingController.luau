@@ -19,10 +19,12 @@ local Config = ScareConfig.Ending
 local Scene = Config.Scene
 local GuestBook = require(Client:WaitForChild("GuestBook"))
 local HotelSounds = require(Client:WaitForChild("HotelSounds"))
+local LobbySounds = require(Client:WaitForChild("LobbySounds"))
 local Interface = require(Client:WaitForChild("Interface"))
 local Observer = require(Client:WaitForChild("Observer"))
 local ObserverPoses = require(Client:WaitForChild("ObserverPoses"))
 local DustyAirController = require(script.Parent:WaitForChild("DustyAirController"))
+local FloorThirteenRideController = require(script.Parent:WaitForChild("FloorThirteenRideController"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local HotelMenuController = require(script.Parent:WaitForChild("HotelMenuController"))
@@ -271,9 +273,13 @@ local function draw(now: number)
 	book.draw(now - Scene.NamesAt, 1 - shown)
 end
 
-local function finish()
+-- `isStillHere` when the way back to the lobby failed.
+local function finish(isStillHere: boolean?)
 	if not isPlaying then
 		return
+	end
+	if isStillHere then
+		LobbySounds.CancelReturn()
 	end
 	isPlaying = false
 	Players.LocalPlayer:SetAttribute("InScene", nil)
@@ -296,6 +302,8 @@ local function finish()
 		gui.Enabled = true
 	end
 	table.clear(hiddenScreens)
+	-- Seen to the end, the lobby comes back as slowly as its music.
+	local isAtEnd = not isStillHere and os.clock() - begun > Scene.BookAt
 	local camera = Workspace.CurrentCamera
 	camera.FieldOfView = FIELD_OF_VIEW
 	book.draw(0, 1)
@@ -304,7 +312,8 @@ local function finish()
 	end
 	-- The dark lifts, on the lobby or on where they were.
 	dark.BackgroundTransparency = 0
-	local fade = TweenService:Create(dark, TweenInfo.new(1.2), { BackgroundTransparency = 1 })
+	dark.Active = false
+	local fade = TweenService:Create(dark, TweenInfo.new(if isAtEnd then Scene.LobbySeconds else 1.2, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
 	fade.Completed:Once(function(state)
 		if state == Enum.PlaybackState.Completed and not isPlaying then
 			screen.Enabled = false
@@ -366,10 +375,13 @@ local function start(names: { string })
 			HotelSounds.play("Unlock", SoundService)
 		end },
 		{ at = Scene.BookAt, act = function()
+			-- The lobby is on its way back.
+			LobbySounds.BeginReturn(Scene.MusicSeconds)
 			HotelSounds.play("Paper", SoundService)
 		end },
 	}
 	dark.BackgroundTransparency = 0
+	dark.Active = true
 	screen.Enabled = true
 	begun = os.clock()
 	RunService:BindToRenderStep("Ending", AFTER_EVERYTHING, function()
@@ -425,6 +437,13 @@ function EndingController.Start()
 		Silence = function()
 			hum:Stop()
 		end,
+		-- Her toy piano, over and over, until the lift doors have shut.
+		Tune = function()
+			FloorThirteenRideController.playTune(Config.TuneRunning)
+		end,
+		TuneNear = function()
+			FloorThirteenRideController.setTuneLoudness(1, Config.TuneSwells)
+		end,
 		Appear = function(at)
 			HotelAmbienceController.hush(Config.HushSeconds, 0.5)
 			DustyAirController.setThin(true)
@@ -434,13 +453,17 @@ function EndingController.Start()
 			SubtitleController.whisper(Config.Lines[index], Config.SecondsPerLetter, Config.PauseSeconds, Config.LineHolds)
 		end,
 		Gone = function()
+			FloorThirteenRideController.endTune()
 			removeHim()
 			DustyAirController.setThin(false)
 		end,
 		Scene = start,
-		SceneOver = finish,
+		SceneOver = function()
+			finish(true)
+		end,
 		Clear = function()
 			hum:Stop()
+			FloorThirteenRideController.stopNotes()
 			removeHim()
 			DustyAirController.setThin(false)
 			finish()

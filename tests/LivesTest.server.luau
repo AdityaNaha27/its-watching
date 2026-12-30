@@ -26,7 +26,8 @@ local function run()
 	Scares.setPaused(true)
 	local function at(p, x, z) p.Character:PivotTo(CFrame.new(x, 183, z)) end
 	-- The lift has to be up there, because people wake up in it.
-	require(Services.FloorThirteenService).jumpToEnd() task.wait(4)
+	-- It cannot leave while its doors are still opening for them.
+	waitFor(function() require(Services.FloorThirteenService).jumpToEnd() return require(Services.LiftService).getStop() == "Floor13" end, 20) task.wait(4)
 	require(Services.WallPhoneService).openGate()
 	check("no lives shown before floor 13", a:GetAttribute("Lives") == nil)
 	Lives.begin()
@@ -51,7 +52,7 @@ local function run()
 	c.Character.Humanoid.Health = 0
 	check("resetting costs a life", waitFor(function() return Lives.getLives(c) == 1 end, 3) and heard(a, "lost a life"), Lives.getLives(c))
 	task.wait(0.9) check("one left", see(c).title == "1 life left", see(c).title)
-	check("and they wake up on floor 13", waitFor(function() return c.Character ~= old and placed(c) end, 20) and c.Character:GetPivot().Position.Y > 172 and Lives.getLives(c) == 1)
+	check("and they wake up on floor 13", waitFor(function() return c.Character ~= old and placed(c) end, 20) and c.Character:GetPivot().Position.Y > 172 and Lives.getLives(c) == 1, `{c.Character ~= old} {c.Character and c.Character:GetPivot().Position} {Lives.getLives(c)}`)
 	Woman.hide() task.wait(9)
 	at(c, 0, 1060) task.wait(5)
 	check("chat still reaches the others", Chat.mayWarn(c, a))

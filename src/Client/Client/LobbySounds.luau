@@ -26,6 +26,8 @@ local isMusicLeft = false
 local music: Sound? = nil
 local lastNote: Sound? = nil
 local isActive = true
+-- The music has begun ahead of the lobby, at the very end.
+local isReturning = false
 -- 0 to 1 as it creeps in, rather than starting with the room.
 local came = Instance.new("NumberValue")
 
@@ -178,6 +180,32 @@ function LobbySounds.BringMusicBack()
 	end
 end
 
+-- At the very end the waltz creeps back over the guest book, before the lobby
+-- itself does. Only the music: the room follows with the picture.
+function LobbySounds.BeginReturn(seconds: number)
+	if isActive or not music then
+		return
+	end
+	isReturning = true
+	isMusicLeft = false
+	presence.Value = 0
+	musicPresence.Value = 1
+	came.Value = 0
+	music.TimePosition = 0
+	music:Play()
+	TweenService:Create(group, TweenInfo.new(0.3), { Volume = Config.Master }):Play()
+	TweenService:Create(came, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { Value = 1 }):Play()
+end
+
+-- They are not going back after all.
+function LobbySounds.CancelReturn()
+	if isReturning then
+		isReturning = false
+		presence.Value = 1
+		LobbySounds.SetActive(false)
+	end
+end
+
 -- Fades every lobby sound out while the player is in the hotel.
 function LobbySounds.SetActive(active: boolean)
 	isActive = active
@@ -186,7 +214,10 @@ function LobbySounds.SetActive(active: boolean)
 	if not waltz then
 		return
 	end
-	if active then
+	if active and isReturning then
+		isReturning = false
+		TweenService:Create(presence, TweenInfo.new(6), { Value = 1 }):Play()
+	elseif active then
 		LobbySounds.BringMusicBack()
 		-- From the top, each time somebody comes back.
 		LobbySounds.StartMusic()

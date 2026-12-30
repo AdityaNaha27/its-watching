@@ -16,12 +16,14 @@ local LobbyConfig = require(Shared:WaitForChild("LobbyConfig")).Sound
 local MusicDuck = require(script.Parent.Parent:WaitForChild("MusicDuck"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
+local LiftCabController = require(script.Parent:WaitForChild("LiftCabController"))
 
 local OfficeMusicController = {}
 
 -- 1 on the office's own level, and 0 further up the stairs.
 local function getHere(): number
-	if not HotelController.isInside() then
+	-- Not until the lift has stopped there.
+	if not HotelController.isInside() or LiftCabController.isMoving() then
 		return 0
 	end
 	local height = Workspace.CurrentCamera.CFrame.Position.Y

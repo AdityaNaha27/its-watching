@@ -16,6 +16,7 @@ local Config = HotelConfig.FloorSounds
 local MusicDuck = require(script.Parent.Parent:WaitForChild("MusicDuck"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
+local LiftCabController = require(script.Parent:WaitForChild("LiftCabController"))
 
 local FloorSoundController = {}
 
@@ -59,7 +60,8 @@ function FloorSoundController.Start()
 
 	RunService.Heartbeat:Connect(function(passed)
 		local eyes = Workspace.CurrentCamera.CFrame.Position
-		local isInside = HotelController.isInside()
+		-- A floor is not heard until the lift has stopped there.
+		local isInside = HotelController.isInside() and not LiftCabController.isMoving()
 		local isQuiet = HotelAmbienceController.isQuiet()
 		local now = Workspace:GetServerTimeNow()
 		for _, loop in loops do
