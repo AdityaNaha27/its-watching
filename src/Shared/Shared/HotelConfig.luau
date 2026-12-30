@@ -352,6 +352,23 @@ local HotelConfig = {
 		BackSeconds = 4,
 	},
 
+	-- The lobby's waltz in the office, as background music.
+	OfficeMusic = {
+		Volume = 0.24,
+		Highs = -5,
+		-- Heights: full up to Full, and gone from Gone, part of the way upstairs.
+		Level = { Bottom = -24, Full = -11, Gone = -7 },
+		InSeconds = 4,
+		OutSeconds = 2,
+		-- From the moment somebody looks at the cameras after the fuse. The note,
+		-- by art/music/officenote.py, lands as the Observer appears
+		-- (ScareConfig.OfficeFromBehind.AppearsAt).
+		EndSeconds = 1.7,
+		NoteAt = 1.9,
+		NoteId = 121282804320179,
+		NoteVolume = 0.5,
+	},
+
 	Ambience = {
 		-- Placeholders from Pro Sound Effects: a faint room tone, and rain heard
 		-- from inside a building.

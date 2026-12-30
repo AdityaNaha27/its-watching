@@ -64,6 +64,7 @@ local ok, err = pcall(function()
 	check("and cannot step back", state[a].open and state[a].held)
 	check("a calm moment first", not state[a].him and not state[a].face)
 	check("he appears for both at the desk", waitFor(function() return state[a].him and state[b].him end, 3) and not state[c].him, os.clock() - t0)
+	check("the office music has broken off", office:GetAttribute("MusicOver") == true)
 	check("the teammate stays free", not state[b].held and not state[b].open)
 	check("his face, for both", waitFor(function() return state[a].face and state[b].face end, 5) and not state[c].face)
 	local took = os.clock() - t0
@@ -80,6 +81,7 @@ local ok, err = pcall(function()
 	waitFor(function() for _, p in list do if p.Character then return false end end return true end, 30)
 	task.wait(4)
 	check("the end of a shift closes it", not state[a].open and not state[a].locked)
+	check("and the music is back for the next one", office:GetAttribute("MusicOver") == nil)
 
 	-- Second shift: B is already watching when the fuse goes in, then quits.
 	start()
