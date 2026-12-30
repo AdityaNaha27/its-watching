@@ -236,7 +236,7 @@ local function create()
 		label.TextTransparency = 1
 	end
 
-	tapButton = Interface.createButton("UseButton", UDim2.fromOffset(150, 56), 22, screen, use)
+	tapButton = Interface.createButton("UseButton", UDim2.fromOffset(150, 56), 22, screen, use, true)
 	tapButton.button.AnchorPoint = Vector2.new(0.5, 0)
 	tapButton.button.Position = UDim2.fromScale(0.5, 0.55)
 	tapButton.button.Selectable = false

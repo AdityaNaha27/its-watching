@@ -26,7 +26,7 @@ end
 
 -- Column 0 is furthest right, row 0 is lowest.
 function TouchControls.addButton(name: string, text: string, column: number, row: number, onPressed: () -> ())
-	local paper = Interface.createButton(name, UDim2.fromOffset(SIZE.X, SIZE.Y), 22, getScreen(), onPressed)
+	local paper = Interface.createButton(name, UDim2.fromOffset(SIZE.X, SIZE.Y), 22, getScreen(), onPressed, true)
 	local button = paper.button
 	-- Never steps into the controller highlight.
 	button.Selectable = false

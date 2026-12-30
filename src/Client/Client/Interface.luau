@@ -3,12 +3,20 @@
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Theme = require(script.Parent:WaitForChild("Theme"))
 
 local Interface = {}
+
+-- A finger on a sheet of paper, by art/music/papertap.py.
+local tap = Instance.new("Sound")
+tap.Name = "PaperTap"
+tap.SoundId = "rbxassetid://118887838758648"
+tap.Volume = 0.8
+tap.Parent = SoundService
 
 -- The window that currently owns the controller highlight, if any.
 local activeWindow: string? = nil
@@ -89,7 +97,8 @@ function Interface.applyPaper(object: GuiObject, shadeRotation: number)
 	edge.Parent = object
 end
 
-function Interface.createButton(name: string, size: UDim2, textSize: number, parent: Instance, onPressed: () -> ()): PaperButton
+-- `isSilent` is for buttons pressed all the time while playing.
+function Interface.createButton(name: string, size: UDim2, textSize: number, parent: Instance, onPressed: () -> (), isSilent: boolean?): PaperButton
 	local button = Instance.new("TextButton")
 	button.Name = name
 	button.Size = size
@@ -136,6 +145,12 @@ function Interface.createButton(name: string, size: UDim2, textSize: number, par
 	end)
 	button.Activated:Connect(function()
 		if enabled then
+			if not isSilent then
+				-- Never twice quite the same.
+				tap.PlaybackSpeed = 0.94 + math.random() * 0.12
+				tap.TimePosition = 0
+				tap:Play()
+			end
 			onPressed()
 		end
 	end)
