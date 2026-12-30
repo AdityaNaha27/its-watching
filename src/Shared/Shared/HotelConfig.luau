@@ -389,8 +389,8 @@ local HotelConfig = {
 			Floor12 = { Id = 114266868775187, Volume = 0.55, Heights = NumberRange.new(115, 131) },
 		},
 		-- In room 1207, from when the Observer bursts out until its door slams, by
-		-- art/music/chase.py. It comes up under the end of his scream.
-		Chase = { Id = 100341561654040, Volume = 0.6, After = 1.3, InSeconds = 0.9, OutSeconds = 3 },
+		-- art/music/chase2.py. It comes up under the end of his scream.
+		Chase = { Id = 115795135146537, Volume = 0.5, After = 1.3, InSeconds = 0.9, OutSeconds = 3 },
 	},
 
 	Ambience = {
