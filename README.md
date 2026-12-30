@@ -66,7 +66,7 @@ flowchart LR
 
 This was a collaboration between one person and an AI, and the split is worth being clear about.
 
-**Aditya Naha** is the designer and director. He came up with the story, the hotel, the characters and the ending, drew the reference art for the two entities, set the rules, and chose the music, scares and look from samples. Every feature started with a plan he approved. He played the builds and sent back what didn't work.
+**Aditya Naha** is the designer and director. He came up with the story, the hotel, the characters and the ending, drew the reference art for the two entities, set the rules, and chose the music, scares and look from samples. Every larger feature started with a plan he approved. He played the builds and sent back what didn't work.
 
 **Claude** did the implementation: the Luau code, most of the building in Studio, the 3D models, textures, comic panels and music made in code, the automated tests, and these documents.
 
