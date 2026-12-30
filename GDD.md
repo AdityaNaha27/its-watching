@@ -1002,3 +1002,7 @@ Use original or properly licensed assets.
 - The overseer supplies drawings from several angles, in a T-pose or A-pose, plus sounds.
 - Rigging and one animation are tested before a model is polished.
 - If a generated model does not match the drawings well enough, that is reported.
+
+## Warnings before the lobby
+
+On first opening the game: a black screen with the lobby waltz, and a warning about flashing lights, jumpscares, loud sounds, darkness and distressing scenes. Then "MERIDIAN HOTEL. Night shift. 10 pm to 6 am." Then the lobby. Nothing to press. Players coming back from a shift see only the title.

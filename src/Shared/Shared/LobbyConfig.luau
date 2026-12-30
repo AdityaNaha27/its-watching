@@ -20,6 +20,24 @@ local LobbyConfig = {
 	-- How long a message stays up before the player gets their own lobby.
 	MessageSeconds = 4.5,
 
+	-- On the dark opening screen, with the waltz, before the lobby is first seen.
+	-- Opening's title follows. Later visits show only the title.
+	Warnings = {
+		Title = "BEFORE YOUR SHIFT",
+		Lines = {
+			"This game contains flickering lights and flashing images that may trigger seizures in people with photosensitive epilepsy.\nIf you feel unwell, stop playing.",
+			"It also contains jumpscares, sudden loud sounds, darkness and distressing scenes.",
+		},
+		Advice = "Headphones recommended, at a comfortable volume.",
+		FadeIn = 1.2,
+		-- How long the words stay. Long enough to read twice.
+		Seconds = 8,
+		WordsFadeOut = 1.4,
+		DarkSeconds = 0.3,
+		-- How long Opening's title stays after them.
+		TitleSeconds = 2.6,
+	},
+
 	Travel = {
 		-- How long the server waits before moving a team. The first is the lift
 		-- ride, so keep it a little longer than the LiftRide steps add up to.

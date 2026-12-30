@@ -150,6 +150,12 @@ function LobbySounds.Hush(seconds: number, fadeSeconds: number, stopsMusic: bool
 	end)
 end
 
+-- The room comes back sooner than it was going to.
+function LobbySounds.EndHush(seconds: number)
+	hushUntil = 0
+	TweenService:Create(presence, TweenInfo.new(seconds), { Value = 1 }):Play()
+end
+
 -- Only once this is known to be a lobby. A server for a run starts out looking
 -- like one, behind the dark.
 function LobbySounds.StartMusic()

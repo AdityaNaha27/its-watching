@@ -2,21 +2,28 @@
 -- The dark screen a player sees before they are let into a lobby, and the
 -- unsettling message shown when they are turned away. Afterwards the screen
 -- lifts on a lobby of their own. On first joining it is also the opening screen,
--- which stays until Roblox has had time to draw the lights.
+-- which carries the warnings and stays until Roblox has had time to draw the
+-- lights.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Arrival = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Arrival
-local Opening = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig")).Opening
+local LobbyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig"))
 local SessionTypes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SessionTypes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
+local LobbySounds = require(script.Parent.Parent:WaitForChild("LobbySounds"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
+local Warnings = require(script.Parent.Parent:WaitForChild("Warnings"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local LobbyAmbienceController = require(script.Parent:WaitForChild("LobbyAmbienceController"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
+
+local Opening = LobbyConfig.Opening
+local Timing = LobbyConfig.Warnings
 
 local ATTRIBUTE = "TurnedAway"
 local FADE_SECONDS = 1.2
@@ -37,6 +44,7 @@ local title: TextLabel
 local line: TextLabel
 local isOpening = true
 local isWaiting = false
+local hasWarnings = false
 
 -- Types the message out, then lets it tremble and stutter.
 local function haunt(message: string)
@@ -84,6 +92,51 @@ local function setOpeningWords(transparency: number, seconds: number)
 	end
 end
 
+-- Waits until `isDone` or for so many seconds. Returns false if the player was
+-- turned away or left the lobby in the meantime.
+local function waitInLobby(seconds: number, isDone: (() -> boolean)?): boolean
+	local ends = os.clock() + seconds
+	while os.clock() < ends and not (isDone and isDone()) do
+		local snapshot = LobbyController.getSnapshot()
+		if isTurnedAway or (snapshot and snapshot.phase ~= "Lobby") then
+			return false
+		end
+		task.wait()
+	end
+	return true
+end
+
+-- The warnings and then the title, with the waltz alone in the dark. The hum of the room comes
+-- back with the picture.
+local function warnThem()
+	Interface.setActiveWindow("Notice")
+	LobbySounds.Hush(Timing.FadeIn + Timing.Seconds + Timing.WordsFadeOut + Timing.TitleSeconds + 10, 0)
+	local waltz = SoundService:FindFirstChild("LobbyMusic") :: Sound?
+	local isRead = waitInLobby(6, function()
+		return game:IsLoaded() and (not waltz or waltz.IsLoaded)
+	end)
+	if isRead then
+		Warnings.fade(0, Timing.FadeIn)
+		isRead = waitInLobby(Timing.FadeIn + Timing.Seconds)
+	end
+	if isRead then
+		Warnings.markSeen()
+		hasWarnings = false
+		Warnings.fade(1, Timing.WordsFadeOut)
+		-- Then the hotel's name, as on every other visit.
+		if waitInLobby(Timing.WordsFadeOut + Timing.DarkSeconds) then
+			setOpeningWords(0, 1.2)
+			waitInLobby(1.2 + Timing.TitleSeconds)
+		end
+	else
+		Warnings.fade(1, 0.05)
+	end
+	LobbySounds.EndHush(3)
+	if not isTurnedAway then
+		Interface.setActiveWindow(nil)
+	end
+end
+
 -- The lobby's ceiling light struggles on as the screen lifts.
 local function catchLight()
 	for _, step in Opening.Catches do
@@ -104,6 +157,9 @@ local function reveal()
 	end
 	if isOpening then
 		isWaiting = true
+		if hasWarnings then
+			warnThem()
+		end
 		local left = Opening.DarkSeconds - (os.clock() - begun)
 		if left > 0 then
 			task.wait(left)
@@ -182,7 +238,12 @@ function NoticeController.Start()
 	end
 	title.Text = Opening.Title
 	line.Text = Opening.Line
-	setOpeningWords(0, 1.2)
+	hasWarnings = not Warnings.wereSeen()
+	if hasWarnings then
+		Warnings.create(cover)
+	else
+		setOpeningWords(0, 1.2)
+	end
 	LobbyAmbienceController.SetOverride(0)
 
 	Players.LocalPlayer:GetAttributeChangedSignal(ATTRIBUTE):Connect(checkTurnedAway)

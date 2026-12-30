@@ -469,3 +469,10 @@ Check Roblox's Community Standards first. No realistic blood, wounds, gore or bo
 - The description needs the `universe.place:write` permission, and the home page pictures need `universe.thumbnail:write`. Neither is granted.
 - Links and social handles may not go in the description. They belong in the page's Social Links. Instagram is not an accepted type.
 - No horrifying or disfigured characters in these pictures, so never the Observer's face.
+
+## Warnings
+
+- `Client/Warnings.luau` writes them on the opening screen of `NoticeController`: warnings, then the title, then the lobby. Words and timings are in `LobbyConfig.Warnings`.
+- Shown once each time the game is opened. The teleport setting `SawWarnings` carries that between servers. Untested, because teleports need the live game.
+- If the player is turned away or a run starts meanwhile, they stop at once and count as unseen.
+- No alcohol, tobacco or drugs anywhere in the hotel. Roblox bans the last two and makes alcohol 18+.
