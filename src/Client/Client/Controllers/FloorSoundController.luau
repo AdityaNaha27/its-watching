@@ -76,12 +76,15 @@ function FloorSoundController.Start()
 				seconds = if loop.isReturning then Config.BackSeconds else Config.InSeconds
 			end
 			loop.isReturning = mood ~= nil or (loop.isReturning and loop.shown < 1)
-			loop.shown = follow(loop.sound, loop.floor.Volume, loop.shown, isWanted, seconds, passed, now)
+			-- After a scare it begins again from the same place for everybody.
+			local since = place and place:GetAttribute("MoodSince") :: number?
+			local at = if since then now - since + Config.BackAt else now
+			loop.shown = follow(loop.sound, loop.floor.Volume, loop.shown, isWanted, seconds, passed, at)
 
 			if loop.name == "Floor12" then
-				local since = now - ((place and place:GetAttribute("MoodSince") or now) :: number)
-				local isChased = isHere and mood == "Chase" and since > chaseConfig.After
-				chaseShown = follow(chase, chaseConfig.Volume, chaseShown, isChased, if isChased then chaseConfig.InSeconds else chaseConfig.OutSeconds, passed, since - chaseConfig.After)
+				local chasedFor = if since then now - since else 0
+				local isChased = isHere and mood == "Chase" and chasedFor > chaseConfig.After
+				chaseShown = follow(chase, chaseConfig.Volume, chaseShown, isChased, if isChased then chaseConfig.InSeconds else chaseConfig.OutSeconds, passed, chasedFor - chaseConfig.After)
 			end
 		end
 	end)

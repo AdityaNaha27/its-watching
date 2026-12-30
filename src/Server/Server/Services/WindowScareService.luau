@@ -94,6 +94,7 @@ function WindowScareService.visit()
 	-- Once he has crossed the roof and laughed.
 	task.wait(Config.MusicBackAfter)
 	if run == this and floor:GetAttribute("Mood") == "Silent" then
+		floor:SetAttribute("MoodSince", Workspace:GetServerTimeNow())
 		floor:SetAttribute("Mood", nil)
 	end
 end

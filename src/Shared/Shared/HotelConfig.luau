@@ -376,8 +376,10 @@ local HotelConfig = {
 		InSeconds = 4,
 		OutSeconds = 2,
 		HushSeconds = 0.4,
-		-- Coming back after a scare on floor 12.
-		BackSeconds = 6,
+		-- Coming back after a scare on floor 12. It starts at this second of the
+		-- loop, just before the toy piano plays, and never in one of its gaps.
+		BackSeconds = 4,
+		BackAt = 2.2,
 		-- It dies away over this long as you walk into room 1207.
 		TowelRoomSeconds = 5,
 		Floors = {
