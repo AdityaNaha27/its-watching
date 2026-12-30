@@ -371,6 +371,18 @@ local HotelConfig = {
 		NoteVolume = 0.5,
 	},
 
+	-- One long loop for a whole floor. Heights are where the eyes are.
+	FloorSounds = {
+		InSeconds = 4,
+		OutSeconds = 2,
+		HushSeconds = 0.4,
+		Floors = {
+			-- A low hum with small service bells far down the corridor, by
+			-- art/music/floor7.py.
+			Floor7 = { Id = 118547604265689, Volume = 0.45, Heights = NumberRange.new(59, 71) },
+		},
+	},
+
 	Ambience = {
 		-- Placeholders from Pro Sound Effects: a faint room tone, and rain heard
 		-- from inside a building.
