@@ -1,6 +1,21 @@
 # IT'S WATCHING...
 
-Game design document. This is the current version: it combines the original brief with every change approved since.
+Game design document. **It spoils the whole story.**
+
+Sections 1 to 11 describe the game as it is built, with the reasons behind the choices. The appendix keeps the ideas that were planned and not built, or were replaced by something better.
+
+- [1. GAME OVERVIEW](#1-game-overview)
+- [2. THE MAIN STORY](#2-the-main-story)
+- [3. THE SUPERNATURAL ENTITIES](#3-the-supernatural-entities)
+- [4. THE GAME LOBBY](#4-the-game-lobby)
+- [5. LEVEL DESIGN](#5-level-design)
+- [6. MAIN GAMEPLAY SYSTEMS](#6-main-gameplay-systems)
+- [7. STORY STRUCTURE](#7-story-structure)
+- [8. AUDIO AND VISUAL DIRECTION](#8-audio-and-visual-direction)
+- [9. SCARE CONTROL](#9-scare-control)
+- [10. ENTITY MODELS](#10-entity-models)
+- [11. WARNINGS AND ACCESSIBILITY](#11-warnings-and-accessibility)
+- [APPENDIX: NOT IN THE GAME](#appendix-not-in-the-game)
 
 ---
 
@@ -24,7 +39,7 @@ Game design document. This is the current version: it combines the original brie
 
 **Session duration:** Approximately 20–40 minutes.
 
-**Development team:** One developer (overseer and design strategist), with Claude building, coding and testing.
+**Made by:** Aditya Naha, designer and director, with Claude (Anthropic) building, coding and testing through Claude Code.
 
 ### Core premise
 
@@ -68,6 +83,8 @@ When the building was still family homes, a fire broke out on its thirteenth flo
 
 One of them was a young mother. She had got out, and went back in for her baby boy. He died too.
 
+She never left the floor. For years she has wandered it, searching for him. She became known as the Woman in White.
+
 The floor was sealed. When the building became a hotel, the thirteenth floor was rubbed out of the plans, its button was taken out of the lift and its number off the signs. The hotel says it has twelve floors. Who decided this is never said.
 
 ### History of the building
@@ -81,13 +98,13 @@ The floor was sealed. When the building became a hotel, the thirteenth floor was
 
 Floor 13 was never converted. It is still apartments.
 
-**Changed on 29 December 2026:** the fire used to be 213 years ago, older than the building. The overseer wants players to understand early that this is the floor that was lost, so the fire now belongs to the time of the family homes, and the opening shows it.
+**Changed on 29 December 2026:** the fire used to be 213 years ago, older than the building. Aditya wants players to understand early that this is the floor that was lost, so the fire now belongs to the time of the family homes, and the opening shows it.
 
 ## The opening
 
-About 40 seconds, in the closed lift, at the start of every shift. The whole team sees it at the same moment. It cannot be skipped (overseer's choice). It does not play again when a team tries floor 13 again.
+About 40 seconds, in the closed lift, at the start of every shift. The whole team sees it at the same moment. It cannot be skipped (Aditya's choice). It does not play again when a team tries floor 13 again.
 
-Told as a comic until the news (overseer's choice): drawn panels, and people only ever as dark shapes. The music is sad first (Mozart, "Lacrimosa"), and turns dramatic (Verdi, "Dies Irae") when the floor is erased. From the fire to the erasing, every picture lands on a blow of the music.
+Told as a comic until the news (Aditya's choice): drawn panels, and people only ever as dark shapes. The music is sad first (Mozart, "Lacrimosa"), and turns dramatic (Verdi, "Dies Irae") when the floor is erased. From the fire to the erasing, every picture lands on a blow of the music.
 
 1. The light in the lift goes. Page one: the Meridian at night with its thirteen floors, the thirteenth floor warm and lived in, and a clock. The view moves in on the clock. It turns to 1:13.
 2. Page two: the fire breaks out. People run from it. A woman with long hair beats on the door of flat 13D, a pram beside it: "My baby!" This is all that is ever shown of her here. 13D is her flat.
@@ -98,13 +115,9 @@ Told as a comic until the news (overseer's choice): drawn panels, and people onl
 
 The blank plate is really there, above the 11 button in every lift.
 
-The woman's presence remained on Floor 13.
-
-For years, she wandered the floor searching for her lost baby.
-
-Eventually, she became known as the Woman in White.
-
 ## The research organization
+
+This part of the story is only hinted at in the game so far, for example by five guests in the register who checked in on the same day and never checked out.
 
 Much later, an organization began investigating unusual spatial phenomena associated with the building.
 
@@ -156,7 +169,7 @@ The Observer is the primary supernatural presence and central antagonist.
 
 Its appearance should be memorable and recognizable.
 
-Built from the overseer's drawing and head sheet: near-black cracked skin, a paler skull-like face, black eye holes, stained human teeth, and arms that hang to the knees. About 8.35 studs tall when hunched.
+Built from Aditya's drawing and head sheet: near-black cracked skin, a paler skull-like face, black eye holes, stained human teeth, and arms that hang to the knees. About 8.35 studs tall when hunched.
 
 ### Behaviour
 
@@ -166,57 +179,13 @@ It studies the players and exploits their reactions.
 
 It should not constantly chase players. Instead, it should manipulate the environment, create uncertainty, and occasionally appear when players least expect it.
 
-### Abilities
-
-- Visual illusions.
-- Audio manipulation.
-- Environmental manipulation.
-- Spatial distortion.
-- Apparitions and brief appearances.
-- Player-specific hallucinations.
-- Manipulation of security cameras and recordings.
-
-### Signature encounter: The Wall Peek
-
-The Wall Peek is a live in-game event, never a cutscene. Never lock or move the player's camera, freeze the player or take away control.
-
-1. A player looks toward a suitable corner from a set distance.
-2. The Observer peeks its head around the corner.
-3. It slowly brings one hand into view and waves.
-4. It pulls its head and hand back behind the wall.
-
-The player chooses what happens next:
-
-- **Runs towards it:** the Observer is gone before they can see behind the wall. If they arrive early, it snaps out of sight mid-wave.
-- **Runs away:** nothing happens. No chase, sound sting or penalty. The Observer is removed once it is out of view.
-- **Stays and watches:** it finishes the wave and withdraws.
-
-Rules:
-
-- The server decides when it triggers and for which player.
-- Only that player's client shows it.
-- Use corners with solid cover, so the player never sees the Observer vanish into thin air.
-- Never trigger it during another major threat encounter.
-
-Tests: sprint at it from every possible angle, run away at each stage of the peek, and check that teammates do not see it.
-
-Other possible appearances include:
-- Standing at the end of a corridor.
-- Appearing behind glass.
-- Appearing in CCTV footage but not in the actual room.
-- Standing in a doorway during a light flicker.
-- Appearing in reflections.
-- Briefly looking around corners.
-
-Not every appearance should be dangerous.
-
 ## B. The Woman in White
 
 The Woman in White is the primary physical hunting threat.
 
 ### Appearance
 
-Final design, approved by the overseer from his own drawing on 28 December 2026:
+Final design, approved by Aditya from his own drawing on 28 December 2026:
 
 - About 8 studs tall, extremely frail and thin, with pale mottled skin.
 - Hollow black eye sockets with a stern flat top edge. No eyebrows.
@@ -227,11 +196,11 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 - A faint cold glow falls on the walls and floor around her, so a dark corner turns pale before she comes round it. She glows a little herself, with a pale mist behind her that her black hair stands out against. It sinks to almost nothing when she stands still.
 - Only when she catches someone: the same face in rage, with a tall black open mouth and her hair lifting away.
 
-### How she hunts (approved by the overseer, 28 December 2026)
+### How she hunts (approved by Aditya, 28 December 2026)
 
 - Searching she walks at 9.5, a little faster than a player walks (8.5). Chasing she is as fast as a player who runs (15), and players tire after 6 seconds, so they must hide, crawl or lose her.
 - She hums while she wanders and stops humming to listen. She rocks her empty arms. A door swings slowly open before she comes through.
-- When she sees someone she stands still for a second and a half while her arms open, and then she runs. Her humming stops, everything goes silent, and there is only one slow creak and a breath close to the ear (chosen by the overseer on 29 December 2026: a loud gasp or many cracks felt comedic).
+- When she sees someone she stands still for a second and a half while her arms open, and then she runs. Her humming stops, everything goes silent, and there is only one slow creak and a breath close to the ear (chosen by Aditya on 29 December 2026: a loud gasp or many cracks felt comedic).
 - She sees 27 studs in the dark, 38 if a flashlight is on, and only 15 if someone crouches. She does not see behind her or through walls.
 - She never touches anyone who is hiding. If she saw them climb in, she stands outside for 5 to 9 seconds without humming, and leaves. Climbing out near her can be heard.
 - After catching someone she stands and rocks for a few seconds, so the others can get away.
@@ -242,7 +211,7 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 
 **Lives** (plan approved and built 29 December 2026):
 
-- While the screen is black it says "2 lives left", then "1 life left". The journal shows it too. Nothing stays on screen. Being caught costs a life, and so does resetting from Roblox's menu while on floor 13 (overseer, 30 December 2026).
+- While the screen is black it says "2 lives left", then "1 life left". The journal shows it too. Nothing stays on screen. Being caught costs a life, and so does resetting from Roblox's menu while on floor 13 (Aditya, 30 December 2026).
 - The last one: "She has you now." No blood and no body. Then they see through a teammate's eyes and can change whose. Their chat only reaches others who are out, so they cannot warn anyone.
 - All gone: "Nobody left." The host picks "Try floor 13 again" or "Back to the lobby", and the others see who is choosing. If the host leaves, the next one chooses.
 - Again means 3 new lives, the batteries back in new places, and waking in front of the lift with the gate open. The opening, her first appearance and the call are not repeated.
@@ -250,14 +219,14 @@ Final design, approved by the overseer from his own drawing on 28 December 2026:
 
 **The generator** (approved and built 29 December 2026):
 
-- After the call its glowing outline shows through every wall, for the whole team, because finding it in the dark was too harsh (overseer, 30 December 2026). As soon as somebody sees it up close the glow goes out for the rest of the shift, also if they try again, and everyone is told to look for batteries.
+- After the call its glowing outline shows through every wall, for the whole team, because finding it in the dark was too harsh (Aditya, 30 December 2026). As soon as somebody sees it up close the glow goes out for the rest of the shift, also if they try again, and everyone is told to look for batteries.
 - Signs lead from the first corridor to the generator room. In front of the engine stands a rack with four places and four lamps.
 - A carried battery is seen in the player's hands, and hanging from a teammate's left hand. The flashlight can still be used.
 - Every battery that goes in makes the engine cough and turn over. She hears that and comes to look, so whoever plugs it in should not stay.
 - The lights come back one part of the floor at a time: around the generator, the north, the west, and last the way to the lift. Weak yellow pools with darkness in between. A third of them go on failing.
 - With four, the lift's light and number come back, and the escape begins.
 
-**The escape** (the overseer's idea, plan approved and built 30 December 2026. It replaces the wiring puzzle):
+**The escape** (Aditya's idea, plan approved and built 30 December 2026. It replaces the wiring puzzle):
 
 - With the fourth battery in, she goes after whoever is nearest, seen or not. Hiding and the first corridor still protect.
 - The lift waits for everyone who is alive and shows how many are in. 45 seconds after the first, whoever is missing wakes up inside.
@@ -284,153 +253,9 @@ She now encounters players and mistakenly believes they are her lost child.
 
 When she realizes they are not, she becomes hostile.
 
-For gameplay purposes, being caught should incapacitate a player rather than permanently eliminate them from the session. Other players should have an opportunity to help them recover.
+# 4. THE GAME LOBBY
 
-### Audio design
-
-Her presence should be communicated primarily through audio.
-
-When she approaches, players gradually hear delicate baby-like chimes resembling a cradle mobile or music box.
-
-The sound becomes clearer as she gets closer.
-
-She may quietly whisper phrases such as:
-- "Where's my baby?"
-- "Peek-a-boo."
-- "Are you there?"
-- "Come here, little one."
-- "I can't find you."
-
-When she catches a player, use a sudden, distorted scream.
-
-Use original or properly licensed audio.
-
-### AI behaviour
-
-Create a state-based AI system with states such as:
-
-- Dormant.
-- Wandering.
-- Investigating.
-- Searching.
-- Pursuing.
-- Lost target.
-- Retreating.
-
-She should investigate sounds and player behaviour rather than automatically knowing everyone's location.
-
-Encounters must be frightening but fair.
-
-### Major encounter: Electrical Restoration
-
-The Woman in White should become a significant threat during a longer electrical restoration puzzle.
-
-Players must:
-
-1. Locate three missing electrical components.
-2. Identify the correct circuit configuration.
-3. Recover an archived maintenance document.
-4. Activate multiple electrical panels.
-5. Restore the central electrical system.
-
-This sequence should take approximately 5–8 minutes.
-
-The Woman in White should roam during the puzzle, creating pressure while players work together.
-
-Her appearances should be randomized within controlled limits. Never spawn her directly beside a player without warning.
-
----
-
-# 4. ENVIRONMENTAL HORROR SYSTEM
-
-The building itself should feel alive.
-
-Create an EventDirectorService responsible for selecting and managing environmental events.
-
-Possible events include:
-
-- Doors slamming behind players.
-- Lights flickering.
-- Distant wailing.
-- Footsteps in empty corridors.
-- Electrical interference.
-- False footsteps.
-- Security cameras malfunctioning.
-- Doors appearing in unexpected locations.
-- Corridors subtly changing.
-- Brief shadowy apparitions.
-
-### Escalation
-
-Organize environmental activity into four stages:
-
-1. Minor disturbances.
-2. Noticeable inconsistencies.
-3. Persistent supernatural activity.
-4. Major instability.
-
-The system should control event frequency, intensity, cooldowns, and compatibility with other gameplay events.
-
-Silence is important. Do not constantly trigger events.
-
-Some events can affect everyone, while others may be experienced by only one player.
-
----
-
-# 5. HIDDEN ENCOUNTER: THE EMPTY CRADLE
-
-This is a rare optional encounter connecting the Observer and the Woman in White.
-
-### Encounter sequence
-
-Players discover a hidden abandoned room.
-
-Inside is an old wooden cradle.
-
-They hear faint baby laughter and the cradle appears to be rocking by itself.
-
-As players approach:
-
-1. The laughter becomes clearer.
-2. The cradle continues rocking.
-3. The laughter briefly stops.
-4. When a player gets close enough, the Observer suddenly appears in a startling manifestation.
-5. The Observer laughs in a distorted manner.
-6. The Observer disappears.
-7. The cradle disappears.
-8. The laughter stops completely.
-9. The room returns to its previous state.
-
-Optionally, players hear one final wooden creak after everything disappears.
-
-### Implementation requirements
-
-- Rare, session-based encounter.
-- No objective marker.
-- Triggered by player proximity.
-- Server-controlled activation.
-- Client-side visual and audio presentation where appropriate.
-- Prevent repeated triggering.
-- Do not trigger during another major threat encounter.
-- Nearby players may experience slightly different versions.
-
-### Narrative significance
-
-The cradle is connected to the Woman in White's lost child.
-
-The Observer appears to exploit memories associated with the original tragedy.
-
-However, players should not know whether the encounter represents a real memory, a supernatural event, or an illusion.
-
----
-
-# 6. THE GAME LOBBY
-
-The lobby is extremely important.
-
-I do not want a generic Roblox menu or a bright, conventional waiting room.
-
-The game should begin in an atmospheric, abandoned-looking security office connected to a dark corridor. It opens on a black screen with the hotel's name and the hours of the shift, and then the office light stutters on.
+Not a generic Roblox menu, and not a bright, conventional waiting room. The game begins in an atmospheric, abandoned-looking security office connected to a dark corridor. It opens on a black screen with the hotel's name and the hours of the shift, and then the office light stutters on.
 
 It is a back room of the old hotel: brown wallpaper, dark wood panelling and a dusty red carpet that runs on down the corridor.
 
@@ -514,7 +339,7 @@ Other players can leave freely.
 
 **One server, many lobbies:** up to 30 players share a server, in teams of up to five. Each team sees and hears only its own lobby, and never knows the others are there. Pressing Play opens a lobby of your own.
 
-**Music (overseer's choices, 30 December 2026):** the lobby has a slow, jazzy, creepy waltz with its tune on a triangle. It forgets a few notes, and at the end the triangle goes on alone. It comes along down the corridor and fades as the lift doors close. One last triangle note rings out as they shut (overseer's idea). In reception an old radio plays a tired jazz trio. Once the blown fuse is found, the band has gone and only the triangle is left. At six the band is back, as if nothing had happened. No music while the Woman in White hunts on floor 13. The one exception is the last run to the lift: her toy piano plays over and over until everyone is in, goes on through the Observer's words, and breaks off in one great note as the doors shut. Losing a life is one low note, the last life two, and "Nobody left" is the lobby's waltz without its last note. The waltz itself creeps back as the guest book appears, and the lobby comes slowly out of the dark with it. The office has the lobby's waltz too, quieter, as background music. When the Observer shows himself on the cameras it fades, one sour note rings as he appears, and the office is silent until the screens recover. Then the waltz creeps back in, as if nothing had happened. Floor 7 has no tune: a low hum that swells, small service bells ringing far down the corridor where nobody is, a distant door, and pipes. Floor 12 has a chord that always seems to sink, coming and going, and a toy piano that runs down, playing bits of the lobby's waltz, with some notes pulled back in. It hints at the Woman's toy piano on floor 13. It stops dead when the key to 1207 is taken, and dies away on the path into 1207. After the Observer bursts out, frantic synth music with clanging metal plays until everyone is out and the door slams. Then the floor's own music creeps back. Everywhere, the music sinks whenever a scare is heard, and rises again after it. The clock in reception ticks steadily though its hands never move from 1:13. Rain and rare, far thunder are heard at the front doors, and the hotel hums with old lights everywhere but floor 13 (overseer's choices).
+**Music (Aditya's choices, 30 December 2026):** the lobby has a slow, jazzy, creepy waltz with its tune on a triangle. It forgets a few notes, and at the end the triangle goes on alone. It comes along down the corridor and fades as the lift doors close. One last triangle note rings out as they shut (Aditya's idea). In reception an old radio plays a tired jazz trio. Once the blown fuse is found, the band has gone and only the triangle is left. At six the band is back, as if nothing had happened. No music while the Woman in White hunts on floor 13. The one exception is the last run to the lift: her toy piano plays over and over until everyone is in, goes on through the Observer's words, and breaks off in one great note as the doors shut. Losing a life is one low note, the last life two, and "Nobody left" is the lobby's waltz without its last note. The waltz itself creeps back as the guest book appears, and the lobby comes slowly out of the dark with it. The office has the lobby's waltz too, quieter, as background music. When the Observer shows himself on the cameras it fades, one sour note rings as he appears, and the office is silent until the screens recover. Then the waltz creeps back in, as if nothing had happened. Floor 7 has no tune: a low hum that swells, small service bells ringing far down the corridor where nobody is, a distant door, and pipes. Floor 12 has a chord that always seems to sink, coming and going, and a toy piano that runs down, playing bits of the lobby's waltz, with some notes pulled back in. It hints at the Woman's toy piano on floor 13. It stops dead when the key to 1207 is taken, and dies away on the path into 1207. After the Observer bursts out, frantic synth music with clanging metal plays until everyone is out and the door slams. Then the floor's own music creeps back. Everywhere, the music sinks whenever a scare is heard, and rises again after it. The clock in reception ticks steadily though its hands never move from 1:13. Rain and rare, far thunder are heard at the front doors, and the hotel hums with old lights everywhere but floor 13 (Aditya's choices).
 
 **Who can join:** lobbies are friends-only by default, and the host can open them to anyone. A player who tried to join someone and is not allowed in sees, in unsettling white text: "The host has rejected your invite request". They then get a lobby of their own.
 
@@ -530,17 +355,9 @@ If the move fails, the bulb comes back and the doors open again. Anyone left beh
 
 **After a run:** the team comes back to a lobby together.
 
-Use supported Roblox-native friend invitation, party, session, and teleport functionality.
-
-Before implementing this, inspect the current official Roblox documentation and determine which APIs and platform features are appropriate.
-
-Do not invent unsupported matchmaking or invitation APIs.
-
-The lobby must be tested with at least two actual players before being considered complete.
-
 ---
 
-# 7. LEVEL DESIGN
+# 5. LEVEL DESIGN
 
 The main location is the Meridian Hotel.
 
@@ -551,7 +368,6 @@ The main location is the Meridian Hotel.
 - Elevator area.
 - Main corridors.
 - Hotel rooms.
-- Restricted research area.
 
 ### Ground floor and staff level
 
@@ -567,34 +383,34 @@ Opens after the phone call in step 1. Same look as floor 7. Aims for 6 to 8 minu
 
 1. After the fuse, the team goes back to the office once to check camera B. The office phone rings: the receptionist says nobody answers in room 1207, and the last guard lost its key on patrol up there. After that, nobody needs the cameras.
 2. Several rooms are unlocked and must be searched. 1204 is hard to find: around a dark corner, with its number fallen on the floor.
-3. 1204 is a suite somebody still lives in: a slept-in bed, packed suitcases, a lamp left on, and a chair facing the bathroom door. In its bathroom a bath under the window is full of black water, with the key glinting at the bottom. Players see it, reach in, try the plug, and learn that the drain valve is shut. The valve is in the hydro room at the other end of the floor. Before anyone has seen the key, the valve will not turn and only says "Oops, better not touch that". The wheel is also stuck, because no water reaches it: beside it is an open panel of broken pipes. Pieces turn when tapped, water fills them as far as they join, and a few rusty ones are bolted down. The layout changes every shift and can always be solved, there is no timer, and one player works it while the others watch it on the wall. After 45 seconds without progress the next piece rattles (asked for by testers, plan approved by the overseer on 29 December 2026). The bath only drains with the plug out and the valve open. Turning it makes the water sink slowly. The water only starts to sink once somebody is at the bath to see it, so a player alone does not miss it.
+3. 1204 is a suite somebody still lives in: a slept-in bed, packed suitcases, a lamp left on, and a chair facing the bathroom door. In its bathroom a bath under the window is full of black water, with the key glinting at the bottom. Players see it, reach in, try the plug, and learn that the drain valve is shut. The valve is in the hydro room at the other end of the floor. Before anyone has seen the key, the valve will not turn and only says "Oops, better not touch that". The wheel is also stuck, because no water reaches it: beside it is an open panel of broken pipes. Pieces turn when tapped, water fills them as far as they join, and a few rusty ones are bolted down. The layout changes every shift and can always be solved, there is no timer, and one player works it while the others watch it on the wall. After 45 seconds without progress the next piece rattles (asked for by testers, plan approved by Aditya on 29 December 2026). The bath only drains with the plug out and the valve open. Turning it makes the water sink slowly. The water only starts to sink once somebody is at the bath to see it, so a player alone does not miss it.
 4. When someone takes the key, claws clink on the glass. The Observer is outside the window with both hands on it, looking in. As soon as he is seen he shrieks at whoever saw him. Half a second later he crouches and climbs away, hand over hand. Everyone hears heavy steps cross above them, with dust falling from the ceiling, and then his high, breathless laugh, echoing. Nobody ever sees him arrive: he waits until no one is looking at the window. If somebody keeps staring at it, he drops in with a bang and shrieks at once.
-5. Room 1207 is packed to the ceiling with wet hotel towels, folded and rolled, in dark grey, black and a little deep maroon (overseer's choice, because white felt comforting), with a dark path between them. The floor creaks and the sound of fire grows. In a clearing kneels a fully black Roblox avatar, in flames, with no blood or flesh. Under it is a pentagram in red ink: a circle around a five-pointed star, with 13 candles on the circle. Wet towels lie scattered on the floor. (Overseer's choice, 27 December 2026.) It is never explained.
+5. Room 1207 is packed to the ceiling with wet hotel towels, folded and rolled, in dark grey, black and a little deep maroon (Aditya's choice, because white felt comforting), with a dark path between them. The floor creaks and the sound of fire grows. In a clearing kneels a fully black Roblox avatar, in flames, with no blood or flesh. Under it is a pentagram in red ink: a circle around a five-pointed star, with 13 candles on the circle. Wet towels lie scattered on the floor. (Aditya's choice, 27 December 2026.) It is never explained.
 6. Once the door is unlocked, everyone's screen says "Inspect the opening in the room" with a count such as "2/3 players", which includes teammates elsewhere in the hotel. The Observer waits until the whole team is in the opening. From the first person stepping in, he waits 12 seconds for anyone hanging back on the path, who hears slow creaking steps behind them, and 25 seconds for anyone elsewhere. If nobody steps in, nothing happens and the job stays open.
 7. Nothing on screen hints at a scare. Two seconds of quiet. The fire sinks and a towel slides off the wall. Then he bursts through the towels behind the body with the same shriek as on the monitors: the second approved jumpscare. He picks a part of the wall with nobody near it. The torn hole stays, with only black behind it. Players keep control of their view.
-8. He stares for a moment, then follows them out at a slow walk, stepping around the fire. He never kills. Anyone he reaches gets the third approved jumpscare (overseer's request, 27 December 2026): he snatches them off the floor, slowly draws them in to his face, and shrieks into theirs. Then the screen goes black and they wake in the corridor. For these two seconds their view is turned to his face, the only time the game does this. He holds one player at a time, so the others can use it to run. After 25 seconds he walks faster, so nobody can lead him in circles. Nobody can shut the door on the others.
+8. He stares for a moment, then follows them out at a slow walk, stepping around the fire. He never kills. Anyone he reaches gets the third approved jumpscare (Aditya's request, 27 December 2026): he snatches them off the floor, slowly draws them in to his face, and shrieks into theirs. Then the screen goes black and they wake in the corridor. For these two seconds their view is turned to his face, the only time the game does this. He holds one player at a time, so the others can use it to run. After 25 seconds he walks faster, so nobody can lead him in circles. Nobody can shut the door on the others.
 9. When everyone is out, the door slams and stays shut, and the team is told to report to the receptionist. They never reach her: the lift takes them to floor 13 instead (see Act 2).
 
 Also on this floor, up to twice a shift, a door slams while someone is in a room, with a fast, hard creak. It never locks, never happens in 1207, and never in 1204 during the window scare.
 
 ### Lights over things that matter
 
-Asked for by the overseer on 30 December 2026, because readable notes were taken for decoration. A tiny soft light floats over them and slowly brightens and dims. White is for notes and goes out once that player has read it. Red is for the fuse, keys and batteries, and goes out when they are taken. Loose sheets that are only decoration never have one. Batteries have none until their hiding place is open, and the key to room 1207 has none until the bath is empty, so the searching still matters.
+Asked for by Aditya on 30 December 2026, because readable notes were taken for decoration. A tiny soft light floats over them and slowly brightens and dims. White is for notes and goes out once that player has read it. Red is for the fuse, keys and batteries, and goes out when they are taken. Loose sheets that are only decoration never have one. Batteries have none until their hiding place is open, and the key to room 1207 has none until the bath is empty, so the searching still matters.
 
 ### The first wrong things
 
-Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without the overseer's approval. A shift uses five to seven of these, picked at random, with long gaps. In one shift the baby may cry up to three times, each player may hear the breath once, and everything else, including the feet under a door, happens once at most. Something new always comes before a repeat. None takes control away from the player.
+Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without Aditya's approval. A shift uses five to seven of these, picked at random, with long gaps. In one shift the baby may cry up to three times, each player may hear the breath once, and everything else, including the feet under a door, happens once at most. Something new always comes before a repeat. None takes control away from the player.
 
 - **Office monitors** (only the watcher sees): a figure on floor 7 with its back to the camera; one more person than is really up there.
 - **Floor 7:** a closed room knocks back; room 704 stands open when they return; light and two feet under a door, which step away; a baby crying behind a door, which stops dead when someone reaches it.
 - **Ground floor:** the pram from the storeroom blocks the corridor, facing them; a man in a long coat and a hat across the street, gone after a look away (only one player sees). He has his own turn beside the random ones: once somebody has been in reception for a few seconds he is out there, at most twice a shift.
 - **Anywhere, to someone alone:** every sound stops, then one breath behind them.
 
-Turned down by the overseer: passing footsteps, the desk bell, the staring receptionist, the empty lift, an extra door, and new lines in the journal.
+Turned down by Aditya: passing footsteps, the desk bell, the staring receptionist, the empty lift, an extra door, and new lines in the journal.
 
 ### The one jumpscare
 
-Asked for by the overseer on 27 December 2026. Changed on 30 December 2026, because it was too easy to miss: it is now part of the story and happens once in every shift.
+Asked for by Aditya on 27 December 2026. Changed on 30 December 2026, because it was too easy to miss: it is now part of the story and happens once in every shift.
 
 1. Pressing E at the office desk moves the player's view in until all six screens fill it. E steps back. This works all night.
 2. After the fuse is fitted, the first player to check the cameras is held there, with no way out offered. If somebody was already watching, it starts for them a few seconds later.
@@ -621,17 +437,17 @@ A creepy old lady behind the front desk. She stoops, smiles, and slowly turns he
 
 ### Floor 13
 
-Floor 13 is a real residential floor, far bigger than the others, and players spend most of the game here. The overseer removed the research laboratory: there is no reason for one in a residential building.
+Floor 13 is a real residential floor, far bigger than the others, and players spend most of the game here. Aditya removed the research laboratory: there is no reason for one in a residential building.
 
 A square of corridors runs around an open courtyard with a dead tree. Around it are the residents' lounge, a shared kitchen, flats A to H, Flat 13, a playroom, a laundry, a boiler room, a generator room, the caretaker's flat, a post room and stairs that lead nowhere.
 
-**What players do here** (overseer's plan): find things scattered across the floor, collect power from abandoned appliances to run the generator, and leave. The lift's wiring was replaced by the escape. The last room and the fight in it are on hold.
+**What players do here** (Aditya's plan): find things scattered across the floor, collect power from abandoned appliances to run the generator, and leave. The lift's wiring was replaced by the escape. The last room and the fight in it are on hold.
 
-**Atmosphere** (overseer's request, first version, waiting for feedback): abandoned for a very long time. Rotten wallpaper, damp, mould, cobwebs, fallen ceilings, and dust so thick that a flashlight is needed to see a few metres.
+**Atmosphere** (Aditya's request): abandoned for a very long time. Rotten wallpaper, damp, mould, cobwebs, fallen ceilings, and dust so thick that a flashlight is needed to see a few metres.
 
 **Crouching:** eight holes link rooms, five fallen ceilings lie across corridors and doorways, and one storage cage has a gate jammed halfway. Only someone crouching gets through. Flat F and the bricked-up stairs can only be reached by crawling.
 
-**The corridors as a hunting ground:** the Woman in White will hunt here. She may enter any room (overseer's decision). Crawling is her only weakness: she cannot get through a gap that needs crouching. Every corridor she can reach is part of a loop, with no dead ends. Only two fallen ceilings lie in the corridors, both in the south west, so there she must go through rooms. The other three lie in doorways. How she looks and behaves waits for the overseer.
+**The corridors as a hunting ground:** the Woman in White hunts here. She may enter any room (Aditya's decision). Crawling is her only weakness: she cannot get through a gap that needs crouching. Every corridor she can reach is part of a loop, with no dead ends. Only two fallen ceilings lie in the corridors, both in the south west, so there she must go through rooms. The other three lie in doorways.
 
 **Hiding:** fifteen wardrobes and crates of brown, ancient, cracked wood, nine in the corridors and six in rooms, each for one player. Players step into a wardrobe and peek through its slits. They climb into a crate from the top and peek through the gap under its lid. In both they can turn to either side and look along the corridor. Inside it is almost black, with a heartbeat and breathing. The flashlight goes out. She can never hurt someone who is hiding, even if she saw them climb in. In that case she comes to stand right outside for a while, then leaves. The door creaks both ways, so coming out too early can bring her back.
 
@@ -645,9 +461,7 @@ Instead, create reusable room modules with controlled variations, allowing diffe
 
 ---
 
-# 8. MAIN GAMEPLAY SYSTEMS
-
-The game should include:
+# 6. MAIN GAMEPLAY SYSTEMS
 
 ### Player movement
 
@@ -666,8 +480,6 @@ The game should include:
 
 ### Interaction system
 
-In the game now:
-
 - Look at something close and a small prompt appears. E, X on a controller, or a tap uses it.
 - Everyone sees the same doors, lights and items.
 - Doors swing away from whoever opens them, and never trap anyone.
@@ -675,100 +487,21 @@ In the game now:
 - **Rule:** whenever anyone finds an item a puzzle needs, the whole team is told who found what, on screen and with a sound, wherever they are.
 - Each guard has a flashlight, off at the start. There are no batteries for now. Teammates see the beam move with their head.
 
-
-Create a reusable interaction framework supporting:
-
-- Doors.
-- Elevators.
-- Computers.
-- Terminals.
-- Documents.
-- Switches.
-- Electrical panels.
-- Security cameras.
-- Keypads.
-
-### Inventory
-
-Items may include:
-
-- Flashlight.
-- Access cards.
-- Keys.
-- Batteries.
-- Fuses.
-- Documents.
-- Photographs.
-
 ### Journal
 
-**Built so far:** one journal shared by the team, with the current job, the key items and who found them, and every paper found. It empties after each shift. Reading does not pause the game. Papers are optional: they tell the story and are never needed to finish a job. The first six are in the office, front desk, storeroom, room 704, staff room and electrical room. The security log ends mid-sentence in a hand smeared down the page in soot. It is soot and never blood: Roblox can take down uploaded pictures of realistic blood whatever the age label. The newspaper covers the last two residents moving out and the renovation into a hotel. It mentions twelve floors, and never a thirteenth or a fire. There is only one fire in the story, the one in the opening, and no paper found this early may hint that another happened.
+One journal shared by the team, with the current job, the key items and who found them, and every paper found. It empties after each shift. Reading does not pause the game. Papers are optional: they tell the story and are never needed to finish a job. The first six are in the office, front desk, storeroom, room 704, staff room and electrical room. The security log ends mid-sentence in a hand smeared down the page in soot. It is soot and never blood: Roblox can take down uploaded pictures of realistic blood whatever the age label. The newspaper covers the last two residents moving out and the renovation into a hotel. It mentions twelve floors, and never a thirteenth or a fire. There is only one fire in the story, the one in the opening, and no paper found this early may hint that another happened.
 
-Create a journal that records:
-
-- Collected documents.
-- Photographs.
-- Anomalies.
-- Important observations.
-- Clues.
-- Objectives.
-
-Important story discoveries should be shared across the team so that progression does not depend on which player picked up a document.
-
-### Cooperative puzzles
-
-Some puzzles should require communication and coordination.
-
-Examples:
-- One player reads symbols while another operates a terminal.
-- Players activate separate control panels.
-- One player monitors CCTV while another investigates a room.
-- Players compare information found in different locations.
-
-### Player incapacitation
-
-Players caught by threats should temporarily become incapacitated.
-
-Other players should be able to help them recover.
-
-Avoid permanent elimination that forces someone to sit out for the rest of a session.
-
-### Progression
-
-Use cosmetic progression only.
-
-Possible rewards:
-- Flashlight skins.
-- Journal themes.
-- Titles.
-- Achievements.
-- Character cosmetics.
-
-Avoid pay-to-win mechanics.
-
----
-
-# 9. STORY STRUCTURE
-
-The game should have five main acts.
+# 7. STORY STRUCTURE
 
 ### Act 1 — The Night Shift
 
-Players arrive at the building.
-
-Tasks include:
-- Checking security cameras.
-- Investigating a malfunctioning camera.
-- Retrieving maintenance documents.
-- Investigating the elevator.
-
-Only subtle signs of the Observer should appear.
+The team signs in, rides the lift up and meets the receptionist. Two jobs follow: bring back the dead camera on floor 7, then find the lost key to room 1207 on floor 12. Small things are wrong from the start, and the Observer only shows himself bit by bit. See "Ground floor and staff level" and "Floor 12".
 
 ### Act 2 — Floor 13
 
 **How they get there** (approved direction, may be tweaked): early on the lift is normal and trusted. The floor display flickers to 13, and the monitors show an unknown corridor. The last job brings everyone back together, and the lift will not leave without the whole team. They press a button on floor 12 to report to the receptionist, and it climbs past 12 instead. The doors open on Floor 13 and the lift goes dead. Restoring it is Act 3.
 
-**The ride** (approved 28 December 2026, reworked the same day after the overseer saw it, about 45 seconds):
+**The ride** (approved 28 December 2026, reworked the same day after Aditya saw it, about 45 seconds):
 
 1. The lift waits for the whole team, with a count on screen. Anyone who has not come after 45 seconds blacks out and wakes up inside with the others.
 2. Relief: soft light, and the display counts down 12, 11, 10, 9. It stops at 8. The power fails with loud electrical buzzing: the light flickers and dies, then every flashlight. Only the red number is left. The buzzing runs down into silence.
@@ -776,10 +509,10 @@ Only subtle signs of the Observer should appear.
 4. It is hauled back up, with a lot of creaking metal and gears. A bell rings at every floor: 9, 10, 11, 12.
 5. At 12 the 2 breaks up and slowly turns into a 3, under a very high, rising scream of metal. The red number never goes out.
 6. At 13 the sound lets go, the last bell rings, and the doors open slowly on a long, dim corridor. Faint music box notes come down it.
-   **Her first appearance** (the overseer's idea, approved and built 29 December 2026, about 22 seconds): the Woman in White stands under the far light, facing them, without humming. The tune stops dead when she speaks: "My baby... is that you?" The far light fails and she is gone. Two seconds of nothing. The closer light goes dark, and comes on with her under it, head tipping over, for half a second with one quiet breath. Dark again: "You're not my baby." In that dark a gate rattles shut. The light returns on an empty corridor. Feet are held for all of it, but everyone may look where they like. Flashlights stay dead and the dust stays thin until she has gone. Her words are only written, never heard.
+   **Her first appearance** (Aditya's idea, approved and built 29 December 2026, about 22 seconds): the Woman in White stands under the far light, facing them, without humming. The tune stops dead when she speaks: "My baby... is that you?" The far light fails and she is gone. Two seconds of nothing. The closer light goes dark, and comes on with her under it, head tipping over, for half a second with one quiet breath. Dark again: "You're not my baby." In that dark a gate rattles shut. The light returns on an empty corridor. Feet are held for all of it, but everyone may look where they like. Flashlights stay dead and the dust stays thin until she has gone. Her words are only written, never heard.
 7. Once everybody has stepped out, the lift goes dead. Nobody is told. Anyone who tries a button reads "The lift is dead".
 
-**The telephone** (approved and built 29 December 2026, about 30 seconds from answering to the open gate): a rusty folding gate stands open at the end of the first corridor, and she is seen in front of it. It rattles shut in the dark after her last words, as if she had gone through and shut the team in (the overseer's idea to leave it open at first). Five seconds after the Woman in White has gone, an old wall telephone beside it starts to ring, and it rings until somebody answers. The receiver is left hanging on its cord, and the whole team hears the receptionist, wherever they stand:
+**The telephone** (approved and built 29 December 2026, about 30 seconds from answering to the open gate): a rusty folding gate stands open at the end of the first corridor, and she is seen in front of it. It rattles shut in the dark after her last words, as if she had gone through and shut the team in (Aditya's idea to leave it open at first). Five seconds after the Woman in White has gone, an old wall telephone beside it starts to ring, and it rings until somebody answers. The receiver is left hanging on its cord, and the whole team hears the receptionist, wherever they stand:
 
 1. "Thirteen? Goodness. Nobody's been up there since the fire, dears."
 2. "I lived two doors down from her. She got out, you know. Then she went back for her little boy."
@@ -790,173 +523,19 @@ Two seconds of crackle, then the line dies. More than two seconds of silence. Th
 
 **Flat 13D** is halfway down that corridor: soot on the wall, the ceiling and the door, with pale smears where fists and palms beat on it. It is the door from the opening. It stays shut. Soot only, never blood.
 
-There is no shriek in the lift for now (overseer's choice). The Observer is only heard on the roof. The notes are the Woman in White's sound, an original tune, and players learn it here before they meet her. On floor 13 she hunts. Whether the Observer still watches there is not decided.
+There is no shriek in the lift for now (Aditya's choice). The Observer is only heard on the roof. The notes are the Woman in White's sound, an original tune, and players learn it here before they meet her. On floor 13 she hunts. Whether the Observer still watches there is not decided.
 
-Players discover the impossible floor.
+### Act 3 — The generator and the way out
 
-They explore unfamiliar spaces, find inconsistencies in floor plans, recover documents, and encounter the Observer.
+The team finds four batteries hidden across the floor and carries them, one at a time, to the generator while the Woman in White hunts. The fourth one gives the lift its power, and everybody runs for it. The Observer is waiting in the corridor. See "The generator" and "The escape" under the Woman in White.
 
-Include the signature Wall Peek encounter.
+### The ending
 
-### Act 3 — Electrical Restoration
-
-Players must restore the electrical system.
-
-The Woman in White begins hunting them during this extended puzzle.
-
-### Act 4 — The papers
-
-There is no archive room any more. The papers are spread over the flats. Players uncover:
-- Original building plans.
-- Fire reports.
-- The hotel register, with missing guests and researchers.
-- Research documents.
-- Evidence of the organization's investigation.
-
-The Observer becomes increasingly manipulative.
-
-### Act 5 — Final Discovery
-
-Players enter the deepest area of Floor 13.
-
-Environmental manipulation becomes much more aggressive.
-
-Players uncover the final evidence and make decisions that determine their ending.
+The game has one ending: six in the morning at reception, and the front door. See "Six in the morning" under the Woman in White. It leaves open whether anybody really got out.
 
 ---
 
-# 10. ENDINGS
-
-There should be four primary endings.
-
-### Ending 1 — The Escape
-
-Players restore the elevator and successfully leave Floor 13.
-
-They escape without discovering the complete truth.
-
-However, the elevator briefly displays Floor 13 again.
-
-This leads into the mandatory post-escape cutscene described below.
-
-### Ending 2 — The Truth
-
-Players recover the major research records.
-
-They discover the organization's involvement and uncover more of the Observer's history.
-
-They escape with evidence.
-
-The final document suggests that the research may never have stopped.
-
-### Ending 3 — The Release
-
-Players recover the Woman in White's belongings and important records.
-
-They uncover her identity and complete a special sequence that interrupts the Observer's manipulation.
-
-Her presence disappears.
-
-The players escape, and the elevator briefly displays Floor 13.
-
-### Ending 4 — The Observer
-
-A hidden ending.
-
-Players enter the deepest chamber and experience a final illusion.
-
-They believe they have escaped, but the apparent lobby is another reconstruction.
-
-The elevator displays an unknown floor.
-
-The ending should be unsettling and leave players questioning what actually happened.
-
----
-
-# 11. POST-ESCAPE CUTSCENE — THE NEXT SHIFT
-
-**Replaced on 30 December 2026** by the scene at the front door, the overseer's own idea (see "The escape" and "Six in the morning" under the Woman in White). The text below is the first idea and is not built.
-
-This is a mandatory scene following the standard Escape ending.
-
-It is one of the most important moments in the game.
-
-### Scene 1 — The escape
-
-The elevator doors open into the familiar Meridian Hotel lobby.
-
-The players rush out.
-
-They are relieved and exhausted.
-
-The elevator doors close behind them.
-
-For a few seconds, everything is quiet.
-
-### Scene 2 — The next shift
-
-The entrance doors open.
-
-A security guard arrives, carrying his belongings and preparing to begin his shift.
-
-He notices the players and asks:
-
-"Whoa. What's going on? Why do you all look like you've seen a ghost?"
-
-The players attempt to explain what happened:
-- The impossible thirteenth floor.
-- The Woman in White.
-- The Observer.
-- The strange events inside.
-
-The guard laughs.
-
-"Floor thirteen? There's no floor thirteen. You lot need some sleep."
-
-He walks towards the elevator.
-
-### Scene 3 — The reveal
-
-The guard enters the elevator.
-
-The camera moves behind him.
-
-Players see his back as he presses an elevator button.
-
-The doors remain open.
-
-He slowly turns around.
-
-His face is that of the Observer.
-
-The Observer briefly tilts its head.
-
-Cut to black.
-
-Display the title:
-
-**IT'S WATCHING...**
-
-### Scene 4 — Return to lobby
-
-Return players to the main game lobby.
-
-### Implementation requirements
-
-- Synchronize the cutscene for all players.
-- Use cinematic camera control.
-- Carefully time camera transitions.
-- Keep the reveal brief.
-- Use silence and restrained audio.
-- Do not explain whether the Observer physically escaped or whether the lobby itself is an illusion.
-
-The final impression should be:
-
-**Did the players actually escape?**
-
----
-
-# 12. AUDIO AND VISUAL DIRECTION
+# 8. AUDIO AND VISUAL DIRECTION
 
 The game should have a consistent visual identity.
 
@@ -990,21 +569,244 @@ Use original or properly licensed assets.
 
 ---
 
-# 13. SCARE CONTROL
+# 9. SCARE CONTROL
 
 - All scare distances, timings, frequencies, volumes and cooldowns live in one config file.
 - A developer-only test menu can trigger any scare on demand.
 
 ---
 
-# 14. ENTITY MODELS
+# 10. ENTITY MODELS
 
-- The overseer supplies drawings from several angles, in a T-pose or A-pose, plus sounds.
+- Aditya supplies drawings from several angles, in a T-pose or A-pose, plus sounds.
 - Rigging and one animation are tested before a model is polished.
 - If a generated model does not match the drawings well enough, that is reported.
 
-## Warnings before the lobby
+---
+
+# 11. WARNINGS AND ACCESSIBILITY
 
 On first opening the game: a black screen with the lobby waltz, and a warning about flashing lights, jumpscares, loud sounds, darkness and distressing scenes. Then "MERIDIAN HOTEL. Night shift. 10 pm to 6 am." Then the lobby. Nothing to press. Players coming back from a shift see only the title.
 
 **Less flashing:** a switch in the lobby and the hotel menu for players who are sensitive to flashing. Lights stop flickering for them alone. Every scare stays. For everyone, the flames in room 1207 go out as the Observer lifts somebody, and the comic's other panels sink into the dark when the view closes in on the clock and on the mother.
+
+---
+
+# APPENDIX: NOT IN THE GAME
+
+## Planned, not built
+
+These are the original ideas, in their original words.
+
+### The Wall Peek
+
+The Wall Peek is a live in-game event, never a cutscene. Never lock or move the player's camera, freeze the player or take away control.
+
+1. A player looks toward a suitable corner from a set distance.
+2. The Observer peeks its head around the corner.
+3. It slowly brings one hand into view and waves.
+4. It pulls its head and hand back behind the wall.
+
+The player chooses what happens next:
+
+- **Runs towards it:** the Observer is gone before they can see behind the wall. If they arrive early, it snaps out of sight mid-wave.
+- **Runs away:** nothing happens. No chase, sound sting or penalty. The Observer is removed once it is out of view.
+- **Stays and watches:** it finishes the wave and withdraws.
+
+Rules:
+
+- The server decides when it triggers and for which player.
+- Only that player's client shows it.
+- Use corners with solid cover, so the player never sees the Observer vanish into thin air.
+- Never trigger it during another major threat encounter.
+
+Tests: sprint at it from every possible angle, run away at each stage of the peek, and check that teammates do not see it.
+
+### More of the Observer's abilities
+
+- Visual illusions.
+- Audio manipulation.
+- Environmental manipulation.
+- Spatial distortion.
+- Apparitions and brief appearances.
+- Player-specific hallucinations.
+- Manipulation of security cameras and recordings.
+
+### More of the Observer's appearances
+
+Other possible appearances:
+- Standing at the end of a corridor.
+- Appearing behind glass.
+- Appearing in CCTV footage but not in the actual room.
+- Standing in a doorway during a light flicker.
+- Appearing in reflections.
+- Briefly looking around corners.
+
+Not every appearance should be dangerous.
+
+### The empty cradle
+
+This is a rare optional encounter connecting the Observer and the Woman in White.
+
+**Encounter sequence**
+
+Players discover a hidden abandoned room.
+
+Inside is an old wooden cradle.
+
+They hear faint baby laughter and the cradle appears to be rocking by itself.
+
+As players approach:
+
+1. The laughter becomes clearer.
+2. The cradle continues rocking.
+3. The laughter briefly stops.
+4. When a player gets close enough, the Observer suddenly appears in a startling manifestation.
+5. The Observer laughs in a distorted manner.
+6. The Observer disappears.
+7. The cradle disappears.
+8. The laughter stops completely.
+9. The room returns to its previous state.
+
+Optionally, players hear one final wooden creak after everything disappears.
+
+**Implementation requirements**
+
+- Rare, session-based encounter.
+- No objective marker.
+- Triggered by player proximity.
+- Server-controlled activation.
+- Client-side visual and audio presentation where appropriate.
+- Prevent repeated triggering.
+- Do not trigger during another major threat encounter.
+- Nearby players may experience slightly different versions.
+
+**Narrative significance**
+
+The cradle is connected to the Woman in White's lost child.
+
+The Observer appears to exploit memories associated with the original tragedy.
+
+However, players should not know whether the encounter represents a real memory, a supernatural event, or an illusion.
+
+### A director for the whole building
+
+Part of this exists: scares are chosen, limited and spaced out for each shift (see "The first wrong things"). The stages and the changing corridors do not.
+
+The building itself should feel alive.
+
+Create an EventDirectorService responsible for selecting and managing environmental events.
+
+Possible events include:
+
+- Doors slamming behind players.
+- Lights flickering.
+- Distant wailing.
+- Footsteps in empty corridors.
+- Electrical interference.
+- False footsteps.
+- Security cameras malfunctioning.
+- Doors appearing in unexpected locations.
+- Corridors subtly changing.
+- Brief shadowy apparitions.
+
+**Escalation**
+
+Organize environmental activity into four stages:
+
+1. Minor disturbances.
+2. Noticeable inconsistencies.
+3. Persistent supernatural activity.
+4. Major instability.
+
+The system should control event frequency, intensity, cooldowns, and compatibility with other gameplay events.
+
+Silence is important. Do not constantly trigger events.
+
+Some events can affect everyone, while others may be experienced by only one player.
+
+### The papers and the final discovery
+
+There is no archive room any more. The papers are spread over the flats. Players uncover:
+- Original building plans.
+- Fire reports.
+- The hotel register, with missing guests and researchers.
+- Research documents.
+- Evidence of the organization's investigation.
+
+The Observer becomes increasingly manipulative.
+
+**Act 5 — Final Discovery**
+
+Players enter the deepest area of Floor 13.
+
+Environmental manipulation becomes much more aggressive.
+
+Players uncover the final evidence and make decisions that determine their ending.
+
+### Four endings
+
+There should be four primary endings.
+
+**Ending 1 — The Escape**
+
+Players restore the elevator and successfully leave Floor 13.
+
+They escape without discovering the complete truth.
+
+However, the elevator briefly displays Floor 13 again.
+
+**Ending 2 — The Truth**
+
+Players recover the major research records.
+
+They discover the organization's involvement and uncover more of the Observer's history.
+
+They escape with evidence.
+
+The final document suggests that the research may never have stopped.
+
+**Ending 3 — The Release**
+
+Players recover the Woman in White's belongings and important records.
+
+They uncover her identity and complete a special sequence that interrupts the Observer's manipulation.
+
+Her presence disappears.
+
+The players escape, and the elevator briefly displays Floor 13.
+
+**Ending 4 — The Observer**
+
+A hidden ending.
+
+Players enter the deepest chamber and experience a final illusion.
+
+They believe they have escaped, but the apparent lobby is another reconstruction.
+
+The elevator displays an unknown floor.
+
+The ending should be unsettling and leave players questioning what actually happened.
+
+### Progression
+
+Use cosmetic progression only.
+
+Possible rewards:
+- Flashlight skins.
+- Journal themes.
+- Titles.
+- Achievements.
+- Character cosmetics.
+
+Avoid pay-to-win mechanics.
+
+## Replaced
+
+| First idea | What the game has instead |
+|---|---|
+| Teammates revive whoever is caught | Three lives each, waking at the lift, and watching teammates after the last one |
+| Restoring the electrical system from three components, a circuit and a document | Four hidden batteries carried to the generator |
+| Whispered lines and cradle chimes for the Woman in White | Her humming, which stops when she is about to hunt, and a toy piano |
+| A guard who does not believe the team, and has the Observer's face | The scene at the front door |
+| A restricted research area | Floor 13 as real family flats |

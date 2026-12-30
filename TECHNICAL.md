@@ -1,5 +1,44 @@
 # Technical notes
 
+How the game works, and what was learned building it. For a short tour, start with the [README](README.md). **This file has spoilers.**
+
+## Overview
+
+- Luau, in one Roblox place. About 28,000 lines: 35 services on the server, 53 controllers on each client, and shared settings and rules.
+- The server decides all game state. Clients ask, the server checks and answers, and each client draws the result.
+- Most state travels as attributes on models and players, so a part of the hotel that streams in late still shows the right thing without a special message.
+- Every value that shapes the feel of the game is in a settings file: `LobbyConfig`, `HotelConfig`, `ScareConfig` and `OpeningConfig`.
+- Up to 30 players share a lobby server in teams of up to five. Each run has a private server of its own.
+- Models, textures, comic panels and original music are made by Python scripts in `art/`, so they can be changed and made again.
+
+## Contents
+
+- [Where things live](#where-things-live)
+- [Script Sync folders](#script-sync-folders)
+- [Startup](#startup)
+- [Modules](#modules)
+- [Lobby room](#lobby-room)
+- [RemoteEvents](#remoteevents)
+- [Multiplayer tests](#multiplayer-tests)
+- [Things to know](#things-to-know)
+- [Decisions](#decisions)
+- [The Observer model](#the-observer-model)
+- [Props and the receptionist's body](#props-and-the-receptionists-body)
+- [The telephone, the gate and the soot](#the-telephone-the-gate-and-the-soot)
+- [Lives](#lives)
+- [The generator](#the-generator)
+- [Surfaces](#surfaces)
+- [Walls that flicker](#walls-that-flicker)
+- [The papers](#the-papers)
+- [The opening](#the-opening)
+- [Before uploading anything](#before-uploading-anything)
+- [The Woman in White model](#the-woman-in-white-model)
+- [Floor 12](#floor-12)
+- [The jumpscare](#the-jumpscare)
+- [The game's Roblox page](#the-games-roblox-page)
+- [Warnings](#warnings)
+- [Flashing](#flashing)
+
 ## Where things live
 
 | What | Kept in | Notes |
@@ -72,7 +111,7 @@ A module that fails is reported in the output and skipped.
 | `Client/Controllers/GuardBodyController` | Footsteps by floor material and the crouched body, for every guard | Tested in Studio |
 | `Server/Services/InteractionService` | Receives every "use", checks reach and walls, and passes it to the right service. Also sends short messages and sounds | Tested in Studio, 3 simulated players |
 | `Client/FailingLight` | The random behaviour of one failing light, used by the lobby and the hotel. Settings in `LobbyConfig.Flicker` | Tested in Studio |
-| `Client/Controllers/HotelAmbienceController` | Flickers every part tagged `FailingLight` in the hotel. Room tone, rain at the entrance and creaks. Settings in `HotelConfig.Ambience` | Tested in Studio. Not yet judged by ear |
+| `Client/Controllers/HotelAmbienceController` | Flickers every part tagged `FailingLight` in the hotel. Room tone, rain at the entrance and creaks. Settings in `HotelConfig.Ambience` | Tested in Studio. Not judged by ear since |
 | `Shared/Dialogue` | Everything people in the hotel say | Change freely |
 | `Server/Services/TalkService` | Speaks the next line to everyone nearby | Tested in Studio, 3 simulated players |
 | `Client/Controllers/SubtitleController` | Shows spoken lines like a typewriter | Tested in Studio |
@@ -126,7 +165,7 @@ A module that fails is reported in the output and skipped.
 | `Server/Services/FlashlightService` | Shares who has a flashlight on and where they look | Tested in Studio, 3 simulated players |
 | `Client/Controllers/HandsController` | Finds what the player looks at, shows the prompt, and the use and flashlight keys | Tested in Studio on PC and phone shapes |
 | `Client/Controllers/FlashlightController` | Draws every beam and raises teammates' arms | Tested in Studio |
-| `Client/HotelSounds` | Plays short sounds from `HotelConfig.Sound.Effects` | Tested in Studio. Not yet judged by ear |
+| `Client/HotelSounds` | Plays short sounds from `HotelConfig.Sound.Effects` | Tested in Studio. Not judged by ear since |
 | `Client/TouchControls` | The phone buttons in the hotel | Tested in Studio on a phone shape |
 | `Client/Controllers/HotelMenuController` | Small menu in the hotel, and the controls shown on arrival | Tested in Studio. Controller needs a real one |
 | `Client/Controllers/LobbyAmbienceController` | Random light faults (tick, stutter, sag, fail) and the slow pulse by the elevator. Settings in `LobbyConfig.Flicker` | Tested in Studio, timing measured over four minutes |
@@ -136,6 +175,21 @@ A module that fails is reported in the output and skipped.
 | `Client/LobbySounds` | Creates and plays every lobby sound. Volumes in `LobbyConfig.Sound` | Tested in Studio |
 | `Client/Controllers/LobbySoundController` | Decides when sounds happen. The hum follows the ceiling light | Tested in Studio. Levels measured from a recording, not yet judged by ear |
 | `Client/Controllers/LobbyController` | Keeps the latest state and sends requests | Tested in Studio |
+| `Server/Services/OpeningService`, `Client/Controllers/OpeningController` | The comic opening, played for the whole team at once. Settings in `Shared/OpeningConfig` | Tested in Studio, 3 simulated players |
+| `Server/Services/SecondJobService` | The second job: the phone call, the bath, the valve and the key on floor 12 | Tested in Studio, 3 simulated players |
+| `Server/Services/PipeService`, `Client/Controllers/PipePuzzleController`, `Client/PipeBoard` | The pipe puzzle. The rules, and boards that can always be solved, are in `Shared/PipeRules` | Tested in Studio, 3 simulated players |
+| `Server/Services/WindowScareService`, `Client/Controllers/WindowScareController` | The Observer at the window in room 1204 | Tested in Studio, 3 simulated players |
+| `Server/Services/TowelRoomService` | What happens in room 1207 and who is caught | Tested in Studio, 3 simulated players |
+| `Client/Controllers/TowelRoomController`, `TowelRoomScareController`, `TowelRoomLineController` | The room and its fire, the scare, and the line of text on screen | Tested in Studio, 3 simulated players |
+| `Server/Services/DoorSlamService` | Doors that slam by themselves on floor 12 | Tested in Studio, 3 simulated players |
+| `Client/Controllers/WomanController`, `WomanGlowController` | Draws the Woman in White where the server says she is, and the light around her | Tested in Studio, 3 simulated players |
+| `Client/Woman`, `WomanBreath`, `WomanScream`, `Shared/WomanPoses` | Her body, her sounds and her poses | Tested in Studio |
+| `Client/ObserverLaugh`, `ObserverScream` | The Observer's voice | Tested in Studio |
+| `Shared/See` | What blocks a line of sight | Tested in Studio |
+| `Client/Controllers/FloorSoundController`, `OfficeMusicController`, `RadioController`, `PendulumController` | What each floor sounds like, the office waltz, the radio and the clock | Tested in Studio |
+| `Client/MusicDuck` | Lowers the music while a scare is heard | Tested in Studio |
+| `Client/Warnings` | The warning screen before the lobby | Tested in Studio, 1 and 3 simulated players |
+| `Client/Flashing`, `Client/Controllers/FlashingController`, `Server/Services/FlashingService` | The "Reduce flashing" switch, and remembering it | Tested in Studio. Saving needs the live game |
 
 ## Lobby room
 
@@ -379,7 +433,7 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 
 ## Before uploading anything
 
-Check Roblox's Community Standards first. No realistic blood, wounds, gore or bodies in any picture or model, whatever the game's age label. No real people, brands or copied art. If in doubt, show the overseer the picture before it is uploaded. An upload can put his account at risk.
+Check Roblox's Community Standards first. No realistic blood, wounds, gore or bodies in any picture or model, whatever the game's age label. No real people, brands or copied art. If in doubt, show Aditya the picture before it is uploaded. An upload can put his account at risk.
 
 ## The Woman in White model
 
@@ -390,7 +444,7 @@ Check Roblox's Community Standards first. No realistic blood, wounds, gore or bo
 - For the scream, swap the head's `Resting` SurfaceAppearance for the model's `Scream` one.
 - The importer turned her round. `RootPart.PivotOffset` corrects it, so place her with `PivotTo`, never by setting `RootPart.CFrame`. The pivot is on the floor and she faces -Z.
 - Her skin and dress are darkened with `SurfaceAppearance.Color`, or a torch bleaches her white.
-- Floor 13 is grey so that she is the palest thing on it (overseer's choice). `DustyAirController` also makes that floor colder through a `ColdFloor` colour correction, set by the `Cold` values under `DustyAir`. The earlier green and brown texture ids are noted in `tools/Floor13Look.luau`.
+- Floor 13 is grey so that she is the palest thing on it (Aditya's choice). `DustyAirController` also makes that floor colder through a `ColdFloor` colour correction, set by the `Cold` values under `DustyAir`. The earlier green and brown texture ids are noted in `tools/Floor13Look.luau`.
 - Black things are marked as metal and her eyeballs' surfaces face away from the light. Without that Roblox puts a shine on them and the sockets stop looking empty.
 - Until her pictures arrive she shows as plain white. `Woman.preload` fetches both faces ahead of time, by drawing them in a 2 pixel frame once a player is in the hotel.
 - The model is tagged `WomanInWhite`. `WomanGlowController` gives any tagged model in the Workspace her faint light, on each player's own device. It grows with her speed, which it measures itself, so whatever moves her only has to move the model. Settings: `WomanGlow` in `HotelConfig`.
