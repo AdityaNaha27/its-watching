@@ -395,14 +395,33 @@ local HotelConfig = {
 		Chase = { Id = 99183683879522, Volume = 0.5, After = 1.3, InSeconds = 0.9, OutSeconds = 3 },
 	},
 
+	-- The old clock in reception. Its hands never move.
+	Clock = {
+		Id = 137754912730788,
+		Volume = 0.5,
+		FullWithin = 6,
+		Reach = 34,
+		SameFloor = 9,
+	},
+
 	Ambience = {
-		-- Placeholders from Pro Sound Effects: a faint room tone, and rain heard
-		-- from inside a building.
-		RoomId = 9112775375,
-		RoomVolume = 0.4,
-		RainId = 9112856750,
-		RainVolume = 3.2,
-		RainDistance = 75,
+		-- The low hum of the building, with a faint buzz from old lights. All made
+		-- by art/music/roomsfinal.py.
+		RoomId = 108504589702657,
+		RoomVolume = 0.16,
+		-- Eyes higher than this are on floor 13.
+		NoLightsAbove = 178,
+		-- Rain on the front doors, with thunder far away, twice in two minutes.
+		-- Full loudness within so many studs, and only Least of it from Reach on.
+		RainId = 90075944114688,
+		RainVolume = 0.5,
+		RainFullWithin = 10,
+		RainReach = 60,
+		RainLeast = 0.04,
+		-- Studs above or below, from where it starts to fade to where it is gone.
+		RainSameFloor = NumberRange.new(9, 17),
+		-- In decibels, for high sounds at the edge of its reach.
+		RainFarHighs = -22,
 		-- Average seconds between creaks. The creaks are the lobby's recordings.
 		CreakAverage = 40,
 		CreakDistance = NumberRange.new(16, 40),

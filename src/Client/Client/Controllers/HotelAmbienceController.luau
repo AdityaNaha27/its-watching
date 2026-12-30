@@ -33,7 +33,11 @@ local HotelAmbienceController = {}
 local random = Random.new()
 local failing: { Failing } = {}
 local room: Sound
-local rains: { Sound } = {}
+local lights: EqualizerSoundEffect
+local rain: Sound
+local rainTone: EqualizerSoundEffect
+-- Where the rain is heard from: the front doors.
+local rainAt: BasePart? = nil
 local quietUntil = 0
 
 local function add(part: Instance)
@@ -108,23 +112,41 @@ local function creak()
 	end)
 end
 
+-- The rain has no place in the world, because sounds with one come out far too
+-- quiet. It gets its loudness and dullness from the distance to the doors.
+local rainShown = 0
+local function updateRain(passed: number)
+	local at = rainAt
+	local far, sameFloor = 1, 0
+	if at and HotelController.isInside() then
+		local away = at.Position - Workspace.CurrentCamera.CFrame.Position
+		far = math.clamp((away.Magnitude - Config.RainFullWithin) / (Config.RainReach - Config.RainFullWithin), 0, 1)
+		sameFloor = 1 - math.clamp((math.abs(away.Y) - Config.RainSameFloor.Min) / (Config.RainSameFloor.Max - Config.RainSameFloor.Min), 0, 1)
+	end
+	local isQuiet = os.clock() < quietUntil
+	local goal = if isQuiet then 0 else (Config.RainLeast + (1 - Config.RainLeast) * (1 - far) ^ 2) * sameFloor
+	rainShown += (goal - rainShown) * (1 - math.exp(-passed * (if isQuiet then 8 else 1.5)))
+	rainTone.HighGain = Config.RainFarHighs * far
+	rainTone.MidGain = Config.RainFarHighs * 0.35 * far
+	rain.Volume = Config.RainVolume * rainShown
+	if rainShown > 0.002 then
+		if not rain.IsPlaying and rain.TimeLength > 0 then
+			rain:Play()
+			-- Everyone hears the same thunder.
+			rain.TimePosition = Workspace:GetServerTimeNow() % rain.TimeLength
+		end
+	elseif rain.IsPlaying then
+		rain:Stop()
+	end
+end
+
 -- Everything goes quiet: the hum, the rain and the building itself.
 function HotelAmbienceController.hush(seconds: number, fadeSeconds: number)
 	quietUntil = os.clock() + seconds
-	local quietened: { [Sound]: number } = { [room] = Config.RoomVolume }
-	for _, rain in rains do
-		if rain.Parent then
-			quietened[rain] = Config.RainVolume
-		end
-	end
-	for sound in quietened do
-		TweenService:Create(sound, TweenInfo.new(fadeSeconds), { Volume = 0 }):Play()
-	end
+	TweenService:Create(room, TweenInfo.new(fadeSeconds), { Volume = 0 }):Play()
 	task.delay(seconds, function()
 		if HotelController.isInside() then
-			for sound, volume in quietened do
-				TweenService:Create(sound, TweenInfo.new(2.5), { Volume = volume }):Play()
-			end
+			TweenService:Create(room, TweenInfo.new(2.5), { Volume = Config.RoomVolume }):Play()
 		end
 	end)
 end
@@ -149,26 +171,38 @@ function HotelAmbienceController.Start()
 	end)
 
 	room = createLoop(Config.RoomId, SoundService)
+	lights = Instance.new("EqualizerSoundEffect")
+	lights.LowGain, lights.MidGain, lights.HighGain = 0, 0, 0
+	lights.Parent = room
+	rain = createLoop(Config.RainId, SoundService)
+	rainTone = Instance.new("EqualizerSoundEffect")
+	rainTone.LowGain = 0
+	rainTone.Parent = rain
 	-- The entrance is streamed in later, and may come and go.
 	local function hearRain(part: Instance)
-		if not part:IsA("BasePart") or part:FindFirstChildOfClass("Sound") then
-			return
+		if part:IsA("BasePart") and part:IsDescendantOf(Workspace) then
+			rainAt = part
 		end
-		local rain = createLoop(Config.RainId, part)
-		rain.RollOffMode = Enum.RollOffMode.InverseTapered
-		rain.RollOffMinDistance = 8
-		rain.RollOffMaxDistance = Config.RainDistance
-		setPlaying(rain, Config.RainVolume)
-		table.insert(rains, rain)
 	end
 	for _, part in CollectionService:GetTagged("RainHeard") do
 		hearRain(part)
 	end
 	CollectionService:GetInstanceAddedSignal("RainHeard"):Connect(hearRain)
 
+	CollectionService:GetInstanceRemovedSignal("RainHeard"):Connect(function(part)
+		if part == rainAt then
+			rainAt = nil
+		end
+	end)
+
 	local wasInside = false
-	RunService.PreRender:Connect(function()
+	RunService.PreRender:Connect(function(passed)
 		local isInside = HotelController.isInside()
+		updateRain(passed)
+		-- The lights are dead on floor 13, so nothing buzzes there.
+		local isBuzzing = Workspace.CurrentCamera.CFrame.Position.Y < Config.NoLightsAbove
+		lights.MidGain = if isBuzzing then 0 else -20
+		lights.HighGain = if isBuzzing then 0 else -60
 		if isInside ~= wasInside then
 			wasInside = isInside
 			setPlaying(room, if isInside then Config.RoomVolume else 0)
