@@ -461,3 +461,11 @@ Check Roblox's Community Standards first. No realistic blood, wounds, gore or bo
 - The zoom (`zoomOnFace`) moves only the camera inside the picture, never the player's view.
 - The scream is built and loaded when the scare begins, and starts `ScreamLead` before his face appears. `Start` skips the quiet beginning of each clip. Creating the sounds at the last moment made them about 0.4 seconds late in a recording.
 - The laugh's echo sits on its SoundGroup, not on the sounds, so it rings on after the voices stop.
+
+## The game's Roblox page
+
+- Art is in `art/page`. Images, in slideshow order: poster 129869943678308, receptionist 127375273261443, cameras 117457724377907, team 123536048571364. Icon 105354356963604. All approved by Roblox.
+- Set through Open Cloud: PATCH `/assets/v1/assets/{placeId}` with `updateMask=previews` or `updateMask=icon`, sent as multipart. `previews` replaces the whole list. This does not publish the game.
+- The description needs the `universe.place:write` permission, and the home page pictures need `universe.thumbnail:write`. Neither is granted.
+- Links and social handles may not go in the description. They belong in the page's Social Links. Instagram is not an accepted type.
+- No horrifying or disfigured characters in these pictures, so never the Observer's face.
