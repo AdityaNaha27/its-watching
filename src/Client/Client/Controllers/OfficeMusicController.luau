@@ -1,8 +1,9 @@
 --!strict
 -- The lobby's waltz, quietly, in the office. When the Observer shows himself on
 -- the cameras it fades, and one sour note rings as he appears. The server marks
--- that with `MusicOver` on the office, and it stays silent for the rest of the
--- night. It has no place in the room, like background music.
+-- that with `MusicOver` on the office. Once the screens are back, the waltz creeps
+-- in again as if nothing had happened. It has no place in the room, like
+-- background music.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -64,10 +65,13 @@ function OfficeMusicController.Start()
 	end)
 
 	local shown = 0
+	-- True until the music is fully back after a scare.
+	local isReturning = false
 	RunService.Heartbeat:Connect(function(passed)
 		local isOver = office:GetAttribute("MusicOver") == true
 		local goal = if isOver or HotelAmbienceController.isQuiet() then 0 else getHere()
-		local seconds = if isOver then Config.EndSeconds elseif goal < shown then Config.OutSeconds else Config.InSeconds
+		local seconds = if isOver then Config.EndSeconds elseif goal < shown then Config.OutSeconds elseif isReturning then Config.BackSeconds else Config.InSeconds
+		isReturning = isOver or (isReturning and shown < goal)
 		shown = if shown < goal then math.min(shown + passed / seconds, goal) else math.max(shown - passed / seconds, goal)
 		music.Volume = Config.Volume * shown
 		if shown > 0 and not music.IsPlaying and music.TimeLength > 0 then

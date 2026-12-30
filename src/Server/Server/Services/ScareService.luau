@@ -283,7 +283,7 @@ local function showBehind(watcher: Player, onDone: (wasScreamed: boolean) -> ())
 	end
 	CameraDeskService.open(watcher, true)
 	sendTo(BEHIND, watcher, true)
-	-- The office's music breaks off, and does not come back tonight.
+	-- The office's music breaks off, until the screens are back.
 	;(hotel :: any).Office:SetAttribute("MusicOver", true)
 	for player in audience do
 		event:FireClient(player, BEHIND, false)
@@ -307,6 +307,7 @@ local function showBehind(watcher: Player, onDone: (wasScreamed: boolean) -> ())
 			return
 		end
 		finish(BEHIND)
+		;(hotel :: any).Office:SetAttribute("MusicOver", nil)
 		onDone(hasLaughed)
 	end)
 	return true

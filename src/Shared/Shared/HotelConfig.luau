@@ -364,6 +364,8 @@ local HotelConfig = {
 		-- by art/music/officenote.py, lands as the Observer appears
 		-- (ScareConfig.OfficeFromBehind.AppearsAt).
 		EndSeconds = 1.7,
+		-- Coming back once the screens have recovered.
+		BackSeconds = 6,
 		NoteAt = 1.9,
 		NoteId = 121282804320179,
 		NoteVolume = 0.5,
