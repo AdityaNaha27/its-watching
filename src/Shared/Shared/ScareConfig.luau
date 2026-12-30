@@ -223,6 +223,8 @@ local ScareConfig = {
 		-- He stares back and shrieks, then climbs away.
 		StareSeconds = 0.5,
 		FleeSeconds = 0.98,
+		-- The floor's music stays away this much longer, for his steps and laugh.
+		MusicBackAfter = 9,
 		-- First he crouches, then each hand in turn hauls him up. `At` is in
 		-- seconds from the end of the stare, `Height` in studs.
 		CoilSeconds = 0.17,

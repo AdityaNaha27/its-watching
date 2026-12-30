@@ -2,50 +2,86 @@
 -- What each floor sounds like: one long loop for a whole floor, from
 -- `HotelConfig.FloorSounds`. It has no place, and fades as you leave the floor.
 -- It cuts out with everything else when the building goes quiet for a scare.
+-- The server can change floor 12's mood, with the `Mood` attribute on the floor:
+-- "Silent" while the Observer is at the window, and "Chase" from when he bursts
+-- out in room 1207 until its door slams.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
-local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).FloorSounds
+local HotelConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig"))
+local Config = HotelConfig.FloorSounds
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
 local FloorSoundController = {}
 
+local function makeLoop(name: string, id: number): Sound
+	local sound = Instance.new("Sound")
+	sound.Name = name
+	sound.SoundId = `rbxassetid://{id}`
+	sound.Looped = true
+	sound.Volume = 0
+	sound.Parent = SoundService
+	return sound
+end
+
+local function isIn(point: Vector3, box: { Min: Vector3, Max: Vector3 }): boolean
+	return point:Max(box.Min) == point and point:Min(box.Max) == point
+end
+
+-- `shown` moves toward 0 or 1, and the sound plays while it is above 0. `at` is
+-- where in the loop everybody else is.
+local function follow(sound: Sound, volume: number, shown: number, isWanted: boolean, seconds: number, passed: number, at: number): number
+	shown = if isWanted then math.min(shown + passed / seconds, 1) else math.max(shown - passed / seconds, 0)
+	sound.Volume = volume * shown
+	if shown > 0 and not sound.IsPlaying and sound.TimeLength > 0 then
+		sound:Play()
+		sound.TimePosition = at % sound.TimeLength
+	elseif shown <= 0 and sound.IsPlaying then
+		sound:Stop()
+	end
+	return shown
+end
+
 function FloorSoundController.Start()
+	local hotel = Workspace:WaitForChild("Hotel")
 	local loops = {}
 	for name, floor in Config.Floors do
-		local sound = Instance.new("Sound")
-		sound.Name = name
-		sound.SoundId = `rbxassetid://{floor.Id}`
-		sound.Looped = true
-		sound.Volume = 0
-		sound.Parent = SoundService
-		table.insert(loops, { sound = sound, floor = floor, shown = 0 })
+		table.insert(loops, { sound = makeLoop(name, floor.Id), floor = floor, name = name, shown = 0, isReturning = false })
 	end
+	local chaseConfig = Config.Chase
+	local chase = makeLoop("Chase1207", chaseConfig.Id)
+	local chaseShown = 0
 
 	RunService.Heartbeat:Connect(function(passed)
-		local height = Workspace.CurrentCamera.CFrame.Position.Y
+		local eyes = Workspace.CurrentCamera.CFrame.Position
 		local isInside = HotelController.isInside()
 		local isQuiet = HotelAmbienceController.isQuiet()
+		local now = Workspace:GetServerTimeNow()
 		for _, loop in loops do
 			local heights = loop.floor.Heights
-			local isHere = isInside and height > heights.Min and height < heights.Max
-			local sound = loop.sound
-			if isHere and not isQuiet then
-				loop.shown = math.min(loop.shown + passed / Config.InSeconds, 1)
-			else
-				loop.shown = math.max(loop.shown - passed / (if isQuiet then Config.HushSeconds else Config.OutSeconds), 0)
+			local isHere = isInside and eyes.Y > heights.Min and eyes.Y < heights.Max
+			local place = hotel:FindFirstChild(loop.name)
+			local mood = place and place:GetAttribute("Mood")
+			local isWanted = isHere and not isQuiet and mood == nil
+			local seconds = if isQuiet or mood == "Silent" then Config.HushSeconds else Config.OutSeconds
+			if isWanted and loop.name == "Floor12" and isIn(eyes, HotelConfig.TowelRoom.Box) then
+				-- The fire is the only sound in there.
+				isWanted = false
+				seconds = Config.TowelRoomSeconds
+			elseif isWanted then
+				seconds = if loop.isReturning then Config.BackSeconds else Config.InSeconds
 			end
-			sound.Volume = loop.floor.Volume * loop.shown
-			if loop.shown > 0 and not sound.IsPlaying and sound.TimeLength > 0 then
-				sound:Play()
-				-- Everyone hears the same bells at the same moment.
-				sound.TimePosition = Workspace:GetServerTimeNow() % sound.TimeLength
-			elseif loop.shown <= 0 and sound.IsPlaying then
-				sound:Stop()
+			loop.isReturning = mood ~= nil or (loop.isReturning and loop.shown < 1)
+			loop.shown = follow(loop.sound, loop.floor.Volume, loop.shown, isWanted, seconds, passed, now)
+
+			if loop.name == "Floor12" then
+				local since = now - ((place and place:GetAttribute("MoodSince") or now) :: number)
+				local isChased = isHere and mood == "Chase" and since > chaseConfig.After
+				chaseShown = follow(chase, chaseConfig.Volume, chaseShown, isChased, if isChased then chaseConfig.InSeconds else chaseConfig.OutSeconds, passed, since - chaseConfig.After)
 			end
 		end
 	end)

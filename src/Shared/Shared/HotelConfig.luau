@@ -376,11 +376,21 @@ local HotelConfig = {
 		InSeconds = 4,
 		OutSeconds = 2,
 		HushSeconds = 0.4,
+		-- Coming back after a scare on floor 12.
+		BackSeconds = 6,
+		-- It dies away over this long as you walk into room 1207.
+		TowelRoomSeconds = 5,
 		Floors = {
 			-- A low hum with small service bells far down the corridor, by
 			-- art/music/floor7.py.
 			Floor7 = { Id = 118547604265689, Volume = 0.45, Heights = NumberRange.new(59, 71) },
+			-- A chord that always sinks, and a toy piano running down, by
+			-- art/music/floor12.py.
+			Floor12 = { Id = 114266868775187, Volume = 0.55, Heights = NumberRange.new(115, 131) },
 		},
+		-- In room 1207, from when the Observer bursts out until its door slams, by
+		-- art/music/chase.py. It comes up under the end of his scream.
+		Chase = { Id = 100341561654040, Volume = 0.6, After = 1.3, InSeconds = 0.9, OutSeconds = 3 },
 	},
 
 	Ambience = {

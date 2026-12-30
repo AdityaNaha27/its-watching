@@ -62,6 +62,13 @@ local function getPeople(): { Person }
 	return people
 end
 
+-- Floor 12's music. FloorSoundController plays it.
+local function setMood(mood: string?)
+	local floor = (Workspace :: any).Hotel.Floor12
+	floor:SetAttribute("MoodSince", Workspace:GetServerTimeNow())
+	floor:SetAttribute("Mood", mood)
+end
+
 local function countWhere(people: { Person }, isCounted: (Person) -> boolean): number
 	local count = 0
 	for _, person in people do
@@ -377,6 +384,7 @@ local function finish(this: number, asleepFor: number)
 		return
 	end
 	event:FireAllClients("Gone")
+	setMood(nil)
 	ScareService.keepQuiet(Config.QuietAfter)
 	-- Someone who slipped back in at the last moment is not left in there.
 	for _, person in getPeople() do
@@ -441,6 +449,7 @@ local function play()
 	local start = place + inward * Config.LungeDistance
 	event:SetAttribute("At", CFrame.lookAt(start, start + inward))
 	event:FireAllClients("Burst", hole)
+	setMood("Chase")
 	task.wait(Config.LungeSeconds + Config.ScreamSeconds + Config.StareSeconds)
 	if run ~= this then
 		return
@@ -459,6 +468,7 @@ local function reset()
 	table.clear(shown)
 	table.clear(caught)
 	event:FireAllClients("Clear")
+	setMood(nil)
 end
 
 -- The line at the bottom of one player's screen, for what comes after.

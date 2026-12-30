@@ -49,6 +49,9 @@ function WindowScareService.visit()
 	wasSeen = false
 	table.clear(watching)
 	event:FireAllClients("Watch", glass)
+	-- The floor's music stops dead. FloorSoundController hears of it here.
+	local floor = (Workspace :: any).Hotel.Floor12
+	floor:SetAttribute("Mood", "Silent")
 	-- Nothing else may steal the moment.
 	ScareService.keepQuiet(Config.LongestSeconds + Config.QuietAfter)
 	task.wait(Config.After)
@@ -84,8 +87,14 @@ function WindowScareService.visit()
 	end
 	event:FireAllClients("Flee")
 	task.wait(Config.StareSeconds + Config.FleeSeconds)
-	if run == this then
-		isThere = false
+	if run ~= this then
+		return
+	end
+	isThere = false
+	-- Once he has crossed the roof and laughed.
+	task.wait(Config.MusicBackAfter)
+	if run == this and floor:GetAttribute("Mood") == "Silent" then
+		floor:SetAttribute("Mood", nil)
 	end
 end
 
