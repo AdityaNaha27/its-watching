@@ -338,10 +338,13 @@ local HotelConfig = {
 			Band = { Id = 85050449442383, Volume = 0.8 },
 			Alone = { Id = 122438923027437, Volume = 0.7 },
 		},
-		-- Full loudness within this many studs, and nothing from Reach.
+		-- Full loudness within this many studs, and only Least of it from Reach
+		-- on, so it is faintly heard everywhere on its floor.
 		FullWithin = 6,
 		Reach = 58,
-		SameFloor = 11,
+		Least = 0.1,
+		-- Studs above or below it, from where it starts to fade to where it is gone.
+		SameFloor = NumberRange.new(7, 14),
 		-- In decibels, for high sounds at the edge of its reach.
 		FarHighs = -16,
 		ChangeSeconds = 5,
