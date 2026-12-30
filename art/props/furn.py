@@ -1,8 +1,9 @@
 import sys; from kit import *
 def srgb(h): return hexc(h)
-def sofa(SZ,Q=1,hw=3.2,nc=2,old=False,name='Sofa'):
+def sofa(SZ,Q=1,hw=3.2,nc=2,old=False,name='Sofa',wing=False):
+    TY=1.36 if wing else 1.; up=lambda y:.9+(y-.9)*TY
     inn=hw-.30; cw=inn/nc-.035; CX=[(-inn+(2*i+1)*inn/nc) for i in range(nc)]; bw=hw-.25
-    BT=[(x,y) for y,xs in ((2.05,(-2.2,-1.1,0,1.1,2.2) if nc>1 else (-1.1,0,1.1)),(2.62,(-1.65,-.55,.55,1.65) if nc>1 else (-.55,.55))) for x in xs]; RB=rot('x',7)
+    BT=[(x,y) for y,xs in ((2.05,(-2.2,-1.1,0,1.1,2.2) if nc>1 else ((-.55,.55) if wing else (-1.1,0,1.1))),(2.62,(-1.65,-.55,.55,1.65) if nc>1 else ((0,) if wing else (-.55,.55)))) for x in xs]; RB=rot('x',7)
     def wr(p,a=.018,s=1.7): return a*fbm(p*np.array([1,1.4,1.]),s,4)
     def frame(p):
         d=rbox(p,(0,.86,.05),(hw+.05,.40,1.27),.09); return d+wr(p,.012)
@@ -12,6 +13,8 @@ def sofa(SZ,Q=1,hw=3.2,nc=2,old=False,name='Sofa'):
         d=rbox(q,(hw,1.25,0),(.27,.78,1.29),.10); r=np.hypot(q[...,0]-hw-.04-out,(q[...,1]-2.22)*1.06)-.345; r=np.linalg.norm(np.maximum(np.stack([r+.08,zz+.08],-1),0),axis=-1)+np.minimum(np.maximum(r+.08,zz+.08),0)-.08
         return smin(d,r,.10)+wr(p,.014)+.022*np.exp(-((q[...,1]-1.93)/.05)**2)*(q[...,2]<-1.1)
     def back(p):
+        p0=p
+        if wing: p=p.copy(); p[...,1]=.9+(p[...,1]-.9)/TY
         q=(p-np.array([0,.9,1.06]))@RB; arch=.16*np.cos(np.clip(p[...,0]/bw,-1,1)*np.pi/2)
         d=rbox(q,(0,1.03,.08),(bw,1.17+0*arch.mean(),.27),.22); r=np.hypot((q[...,1]-2.08-arch),(q[...,2]-.12)*1.0)-.27; e=np.abs(q[...,0])-bw+.02; r=np.linalg.norm(np.maximum(np.stack([r+.1,e+.1],-1),0),axis=-1)+np.minimum(np.maximum(r+.1,e+.1),0)-.1
         d=smin(d,r,.22); fr=p[...,2]<1.15
@@ -23,13 +26,17 @@ def sofa(SZ,Q=1,hw=3.2,nc=2,old=False,name='Sofa'):
             for x2,y2 in BT:
                 if y2>y and abs(abs(x2-x)-.55)<.01:
                     a=np.array([x,y]);b=np.array([x2,y2]);t=np.clip(((p[...,:2]-a)@(b-a))/((b-a)@(b-a)),0,1);g=np.minimum(g,np.linalg.norm(p[...,:2]-a-t[...,None]*(b-a),axis=-1))
-        d=d+fr*.045*np.exp(-(g/.05)**2); return d+wr(p,.012)
+        d=d+fr*.045*np.exp(-(g/.05)**2)
+        if wing:
+            w=(p0-np.array([0,.9,1.06]))@RB; ax=np.abs(w[...,0]); y,z=w[...,1],w[...,2]; f=-.95+.34*np.clip((y-1.5)/1.6,0,1)**1.6+.30*np.exp(-((y-1.35)/.30)**2)
+            e=rbox(np.stack([ax-.05*np.clip(-z,0,1),y,(z-.2)/np.maximum((.2-f),.2)],-1),(hw-.10,2.05,-.5),(.135,1.02,.5),.12); roll=np.hypot(ax-(hw-.07),z-f-.02)-.165; roll=np.maximum(roll,np.maximum(1.05-y,y-3.03)); d=smin(d,smin(e,roll,.08),.13)
+        return d+wr(p0,.012)
     def cush(p,c):
         s=1 if c>=0 else -1; q=(p-np.array([c,1.60,-.17]))@rot('y',1.2*s)@rot('z',.8*s); u=np.clip(np.abs(q[...,0])/(cw-.01),0,1);w=np.clip(np.abs(q[...,2])/1.10,0,1); puff=(1-u**3)*(1-w**3)
         sag=.10*np.exp(-((q[...,0]/.75)**2+((q[...,2]+.1)/.55)**2)); q2=q.copy(); q2[...,1]=np.where(q[...,1]>0,q[...,1]+sag-.03,q[...,1])/(.82+.38*puff)
         return (rbox(q2,(0,0,0),(cw,.235,1.12),.17)*.85)+.020*fbm(p*np.array([1,1,1.]),2.6,4)*(1-.4*puff)
     P=[]
-    for fn,lo,hi,h,t,m in ((frame,(-hw-.2,.35,-1.4),(hw+.2,1.4,1.5),.06,420,'body'),(arms,(-hw-.6,.35,-1.5),(hw+.6,2.75,1.5),.045,1700,'body'),(back,(-bw-.15,.6,.6),(bw+.15,3.75,1.9),.045,1900,'back'),)+tuple(((lambda p,c=c:cush(p,c)),(c-cw-.2,1.1,-1.5),(c+cw+.2,2.2,1.1),.042,850,'seat') for c in CX):
+    for fn,lo,hi,h,t,m in ((frame,(-hw-.2,.35,-1.4),(hw+.2,1.4,1.5),.06,420,'body'),(arms,(-hw-.6,.35,-1.5),(hw+.6,2.75,1.5),.045,1700,'body'),((back,(-hw-.35,.6,-.5),(hw+.35,4.75,2.1),.05,3000,'back') if wing else (back,(-bw-.15,.6,.6),(bw+.15,3.75,1.9),.045,1900,'back')),)+tuple(((lambda p,c=c:cush(p,c)),(c-cw-.2,1.1,-1.5),(c+cw+.2,2.2,1.1),.042,850,'seat') for c in CX):
         v,f=mesh(fn,lo,hi,h,int(t*Q),.7); P.append({'v':v,'f':f,'mat':m,'a':np.zeros((len(v),1))})
     # cord sewn round the cushions
     for c0 in CX:
@@ -46,7 +53,7 @@ def sofa(SZ,Q=1,hw=3.2,nc=2,old=False,name='Sofa'):
                 t=np.linspace(0,.7,400)[:,None]; q=np.array([x,0,z])+t*np.array([nx*.80,.60*sg,nz*.80]); w=q@R.T+o; c=cush(w,c0); i=np.nonzero(c>-.004)[0][0]; loop.append(w[i])
             loop.append(loop[0]); v,f=tube(loop,.026,4,False); f=f if np.einsum('ij,ij->i',v[f[:,0]]-np.repeat(np.array(loop),4,0)[f[:,0]],np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])).sum()>0 else f[:,::-1]; P.append({'v':v,'f':f,'mat':'pipe'})
     for x,y in BT:
-        z=np.linspace(.4,1.6,500); q=np.stack([0*z+x,0*z+y,z],1); zz=z[np.nonzero(back(q)<0)[0][0]]; v,f=mesh(lambda p:ell(p,(x,y,zz+.0),(.062,.062,.04)),(x-.1,y-.1,zz-.1),(x+.1,y+.1,zz+.1),.025,44); P.append({'v':v,'f':f,'mat':'btn'})
+        y=up(y); z=np.linspace(.4,1.8,560); q=np.stack([0*z+x,0*z+y,z],1); zz=z[np.nonzero(back(q)<0)[0][0]]; v,f=mesh(lambda p:ell(p,(x,y,zz+.0),(.062,.062,.04)),(x-.1,y-.1,zz-.1),(x+.1,y+.1,zz+.1),.025,44); P.append({'v':v,'f':f,'mat':'btn'})
     for x in (-hw+.25,hw-.25):
         for z in (-1.02,1.02):
             v,f=lathe([(0,.0,.0,x,z),(0,.085,.085,x,z),(.10,.13,.13,x,z),(.22,.15,.15,x,z),(.32,.10,.10,x,z),(.36,.14,.14,x,z),(.55,.15,.15,x,z)],10); P.append({'v':v,'f':f[:,::-1] if np.einsum('ij,ij->i',v[f[:,0]]-[x,.2,z],np.cross(v[f[:,1]]-[x,.2,z],v[f[:,2]]-[x,.2,z])).sum()<0 else f,'mat':'wood'})
@@ -66,7 +73,7 @@ def sofa(SZ,Q=1,hw=3.2,nc=2,old=False,name='Sofa'):
     def cwear(P,N): 
         x=np.min([np.abs(P[:,0]-c) for c in CX],axis=0); return np.exp(-((x/.8)**2+((P[:,2]+.35)/.65)**2))*np.clip(N[:,1],0,1)*.95+.65*np.exp(-((P[:,2]+1.25)/.12)**2)
     def awear(P,N): return np.clip((np.abs(P[:,0])>hw-.5)*(np.exp(-((P[:,1]-2.55)/.16)**2)*(.95*np.exp(-((P[:,2]+.75)/.65)**2)))+.5*np.exp(-((P[:,1]-.5)/.08)**2),0,1)
-    def bwear(P,N): return .75*np.exp(-((P[:,1]-3.28)/.16)**2)*(P[:,2]<1.5)
+    def bwear(P,N): return .75*np.exp(-((P[:,1]-up(3.28))/.16)**2)*(P[:,2]<1.5)
     def cpipe(P,N): y=(P[:,1]-1.60); return np.where(np.abs(N[:,1])<.96,np.minimum(np.abs(y-.17),np.abs(y+.17))/.028,9)
     def apipe(P,N):
         x=np.abs(P[:,0]); r=np.hypot(x-hw-.07,(P[:,1]-2.22)*1.06); return np.where((P[:,2]<-1.12)&(x>hw-.4),np.where(P[:,1]>2.0,np.abs(r-.27),np.minimum(np.abs(x-hw+.21),np.abs(x-hw-.21)))/.026,9)
@@ -213,8 +220,8 @@ def bed(SZ,Q=1):
     fl=(np.array([[-9,0,-9],[9,0,-9],[9,0,9],[-9,0,9.]]),np.array([[0,2,1],[0,3,2]]))
     return bake(P,SZ,M,'Bed',extra=[fl],ao_dist=1.0)
 
-K={'Sofa':lambda:sofa(2048,.8),'Bed':lambda:bed(2048,.62),'OldSofa':lambda:sofa(2048,.8,old=True,name='OldSofa'),'OldChair':lambda:sofa(1024,.62,hw=1.735,nc=1,old=True,name='OldChair'),'SheetSofa':lambda:sheet(1024,.8,name='SheetSofa'),'SheetChair':lambda:sheet(1024,.8,hw=1.735,name='SheetChair'),'HotelBed':lambda:hotelbed(1024,1.)}
-CAM={'Sofa':[((-4.6,4.6,-8.2),(0,1.4,0)),((.5,3.6,-3.6),(1.6,1.6,0))],'Bed':[((-6.5,5.4,-7.5),(0,1.6,0))],'HotelBed':[((-6.8,5.8,-7.5),(0,1.5,0)),((6.5,4.5,-3.5),(0,1.5,1))]}
+K={'Sofa':lambda:sofa(2048,.8),'Bed':lambda:bed(2048,.62),'OldSofa':lambda:sofa(2048,.8,old=True,name='OldSofa'),'OldChair':lambda:sofa(1024,.62,hw=1.735,nc=1,old=True,name='OldChair'),'SheetSofa':lambda:sheet(1024,.8,name='SheetSofa'),'SheetChair':lambda:sheet(1024,.8,hw=1.735,name='SheetChair'),'HotelBed':lambda:hotelbed(1024,1.),'Wingback':lambda:sofa(1024,.62,hw=1.27,nc=1,name='Wingback',wing=True)}
+CAM={'Wingback':[((-4.2,4.0,-6.6),(0,2.1,0)),((4.6,4.2,5.2),(0,2.1,0))],'Sofa':[((-4.6,4.6,-8.2),(0,1.4,0)),((.5,3.6,-3.6),(1.6,1.6,0))],'Bed':[((-6.5,5.4,-7.5),(0,1.6,0))],'HotelBed':[((-6.8,5.8,-7.5),(0,1.5,0)),((6.5,4.5,-3.5),(0,1.5,1))]}
 if __name__=='__main__':
     import copy
     for n in sys.argv[1].split(','):

@@ -22,6 +22,8 @@ type Failing = {
 	part: BasePart,
 	color: Color3,
 	lights: { { light: Light, brightness: number } },
+	-- Cloth shades glow through their SurfaceAppearance.
+	glows: { { look: SurfaceAppearance, strength: number } },
 	getLevel: () -> number,
 	offset: number,
 }
@@ -42,12 +44,15 @@ local function add(part: Instance)
 		part = part,
 		color = part.Color,
 		lights = {},
+		glows = {},
 		getLevel = FailingLight.start(),
 		offset = random:NextNumber(10, 500),
 	}
 	for _, light in part:GetDescendants() do
 		if light:IsA("Light") then
 			table.insert(entry.lights, { light = light, brightness = light.Brightness })
+		elseif light:IsA("SurfaceAppearance") then
+			table.insert(entry.glows, { look = light, strength = light.EmissiveStrength })
 		end
 	end
 	table.insert(failing, entry)
@@ -172,6 +177,9 @@ function HotelAmbienceController.Start()
 			entry.part.Color = DEAD_GLASS:Lerp(entry.color, shown)
 			for _, item in entry.lights do
 				item.light.Brightness = item.brightness * shown
+			end
+			for _, item in entry.glows do
+				item.look.EmissiveStrength = item.strength * shown
 			end
 		end
 	end)
