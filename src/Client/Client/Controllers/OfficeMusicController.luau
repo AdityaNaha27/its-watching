@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("HotelConfig")).OfficeMusic
 local LobbyConfig = require(Shared:WaitForChild("LobbyConfig")).Sound
+local MusicDuck = require(script.Parent.Parent:WaitForChild("MusicDuck"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
@@ -73,7 +74,7 @@ function OfficeMusicController.Start()
 		local seconds = if isOver then Config.EndSeconds elseif goal < shown then Config.OutSeconds elseif isReturning then Config.BackSeconds else Config.InSeconds
 		isReturning = isOver or (isReturning and shown < goal)
 		shown = if shown < goal then math.min(shown + passed / seconds, goal) else math.max(shown - passed / seconds, goal)
-		music.Volume = Config.Volume * shown
+		music.Volume = Config.Volume * shown * MusicDuck.getLevel()
 		if shown > 0 and not music.IsPlaying and music.TimeLength > 0 then
 			music:Play()
 			-- Everyone hears the same moment of it.

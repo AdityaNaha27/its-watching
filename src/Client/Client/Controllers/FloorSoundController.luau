@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local HotelConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig"))
 local Config = HotelConfig.FloorSounds
+local MusicDuck = require(script.Parent.Parent:WaitForChild("MusicDuck"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
@@ -79,7 +80,7 @@ function FloorSoundController.Start()
 			-- After a scare it begins again from the same place for everybody.
 			local since = place and place:GetAttribute("MoodSince") :: number?
 			local at = if since then now - since + Config.BackAt else now
-			loop.shown = follow(loop.sound, loop.floor.Volume, loop.shown, isWanted, seconds, passed, at)
+			loop.shown = follow(loop.sound, loop.floor.Volume * MusicDuck.getLevel(), loop.shown, isWanted, seconds, passed, at)
 
 			if loop.name == "Floor12" then
 				local chasedFor = if since then now - since else 0

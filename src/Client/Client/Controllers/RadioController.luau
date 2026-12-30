@@ -11,6 +11,7 @@ local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Radio
+local MusicDuck = require(script.Parent.Parent:WaitForChild("MusicDuck"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
@@ -51,7 +52,7 @@ local function update(passed: number)
 	local isQuiet = HotelAmbienceController.isQuiet()
 	presence = approach(presence, if isQuiet or not isOn then 0 else 1, passed / (if isQuiet then Config.HushSeconds else Config.BackSeconds))
 	local name = if radio then radio:GetAttribute("Song") or "Band" else "Band"
-	local loudness = (Config.Least + (1 - Config.Least) * (1 - far) ^ 1.6) * sameFloor * presence
+	local loudness = (Config.Least + (1 - Config.Least) * (1 - far) ^ 1.6) * sameFloor * presence * MusicDuck.getLevel()
 	tone.HighGain = Config.FarHighs * far
 	tone.MidGain = Config.FarHighs * 0.3 * far
 	for key, song in songs do

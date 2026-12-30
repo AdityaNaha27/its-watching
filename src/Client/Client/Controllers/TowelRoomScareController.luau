@@ -365,9 +365,9 @@ local function appear(this: number, body: Observer.Observer, hole: Vector3, inwa
 			lastStep = math.floor(strides)
 			local loudness = (1 - getFar(at.Position)) ^ 3
 			if loudness > 0.02 then
-				playPlain(AllScares.Window.StepId, 0.05, 0.4, 1.3 * loudness, random:NextNumber(0.6, 0.7))
+				playPlain(AllScares.Window.StepId, 0.05, 0.4, 2.2 * loudness, random:NextNumber(0.6, 0.7))
 				local creak = Room.Creaks[random:NextInteger(1, #Room.Creaks)]
-				playPlain(creak.Id, creak.Start, creak.Stop, 0.55 * loudness, random:NextNumber(0.6, 0.75))
+				playPlain(creak.Id, creak.Start, creak.Stop, 0.9 * loudness, random:NextNumber(0.6, 0.75))
 			end
 		end
 

@@ -18,6 +18,7 @@ local See = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("See")
 local Figure = require(Client:WaitForChild("Figure"))
 local LobbySounds = require(Client:WaitForChild("LobbySounds"))
 local LiveFeed = require(Client:WaitForChild("LiveFeed"))
+local MusicDuck = require(script.Parent.Parent:WaitForChild("MusicDuck"))
 local Observer = require(Client:WaitForChild("Observer"))
 local ObserverPoses = require(Client:WaitForChild("ObserverPoses"))
 local ObserverScream = require(Client:WaitForChild("ObserverScream"))
@@ -33,7 +34,7 @@ local localPlayer = Players.LocalPlayer
 local event: RemoteEvent
 -- Goes up when everything must stop, such as at the end of a shift.
 local current = 0
-local crying: { sound: Sound, muffle: EqualizerSoundEffect, leaf: BasePart }? = nil
+local crying: { sound: Sound, plain: Sound, muffle: EqualizerSoundEffect, leaf: BasePart }? = nil
 
 local function degreesTo(point: Vector3): number
 	local camera = Workspace.CurrentCamera.CFrame
@@ -463,7 +464,9 @@ local function stopCrying(fadeSeconds: number)
 	crying = nil
 	if old then
 		if fadeSeconds > 0 then
-			TweenService:Create(old.sound, TweenInfo.new(fadeSeconds), { Volume = 0 }):Play()
+			for _, sound in { old.sound, old.plain } do
+				TweenService:Create(sound, TweenInfo.new(fadeSeconds), { Volume = 0 }):Play()
+			end
 			task.wait(fadeSeconds)
 		end
 		old.sound:Destroy()
@@ -473,11 +476,7 @@ end
 -- Somebody else has just been screamed at. A slow laugh, from far off.
 local function playFarLaugh()
 	local settings = Config.FarLaugh
-	local ear = Workspace.CurrentCamera.CFrame.Position
-	local office = Vector3.new(-8, -14, 990) - ear
-	local point = Instance.new("Attachment")
-	point.WorldPosition = ear + (if office.Magnitude > 1 then office.Unit else Vector3.zAxis) * settings.Distance
-	point.Parent = Workspace.Terrain
+	-- It has no place, because sounds with one come out unevenly.
 	-- The echo belongs to the group, so it rings on after the voice has stopped.
 	local group = Instance.new("SoundGroup")
 	group.Name = "FarLaugh"
@@ -502,24 +501,22 @@ local function playFarLaugh()
 	hall.DryLevel = -4
 	hall.Priority = 1
 	hall.Parent = group
+	group.Volume = settings.Loudness
 	group.Parent = SoundService
+	MusicDuck.dip("FarLaugh", settings.MusicLeft, settings.MusicSeconds)
 	for _, voice in settings.Sounds do
 		local sound = Instance.new("Sound")
 		sound.SoundId = `rbxassetid://{voice.Id}`
 		sound.Volume = voice.Volume
 		sound.PlaybackSpeed = voice.Speed
-		sound.RollOffMode = Enum.RollOffMode.InverseTapered
-		sound.RollOffMinDistance = settings.Distance
-		sound.RollOffMaxDistance = settings.Distance * 4
 		sound.SoundGroup = group
-		sound.Parent = point
+		sound.Parent = group
 		task.delay(voice.After, function()
 			sound:Play()
 		end)
 	end
 	-- Long enough for the last echo.
 	task.delay(18, function()
-		point:Destroy()
 		group:Destroy()
 	end)
 end
@@ -539,18 +536,40 @@ local function startCrying(leaf: BasePart)
 	muffle.HighGain = settings.MuffleFar
 	muffle.MidGain = settings.MuffleFar / 3
 	muffle.LowGain = 0
+	muffle.Priority = 1
 	muffle.Parent = sound
+	-- Sounds with a place come out unevenly, and sometimes hardly at all. This one
+	-- tells people where it is. A second one without a place, as loud as its
+	-- distance makes it, is always heard.
+	local plain = sound:Clone()
+	plain.Name = "CryingPlain"
+	local plainMuffle = plain:FindFirstChildOfClass("EqualizerSoundEffect") :: EqualizerSoundEffect
+	plain.Parent = SoundService
+	sound.Destroying:Once(function()
+		plain:Destroy()
+	end)
 	sound.Parent = leaf
-	sound:Play()
-	sound.TimePosition = settings.StartAt
+	for _, each in { sound, plain } do
+		each:Play()
+		each.TimePosition = settings.StartAt
+	end
 	TweenService:Create(sound, TweenInfo.new(3), { Volume = settings.Volume }):Play()
-	crying = { sound = sound, muffle = muffle, leaf = leaf }
+	crying = { sound = sound, plain = plain, muffle = muffle, leaf = leaf }
 	while crying and crying.sound == sound do
 		local away = (Workspace.CurrentCamera.CFrame.Position - leaf.Position).Magnitude
 		local near = 1 - math.clamp((away - settings.StopDistance) / (settings.Distance.Max - settings.StopDistance), 0, 1)
 		local high = settings.MuffleFar + (settings.MuffleNear - settings.MuffleFar) * near
 		muffle.HighGain = high
 		muffle.MidGain = high / 3
+		plainMuffle.HighGain = high
+		plainMuffle.MidGain = high / 3
+		local heard = 1 - math.clamp((away - settings.StopDistance) / (settings.HeardDistance - settings.StopDistance), 0, 1)
+		-- It swells and dies away together with the other one.
+		plain.Volume = settings.PlainVolume * heard ^ 1.3 * (sound.Volume / settings.Volume)
+		-- The nearer they are, the less music there is.
+		if away < settings.HeardDistance then
+			MusicDuck.dip("Crying", 0.6 + (settings.MusicLeft - 0.6) * near, 0.5)
+		end
 		task.wait(0.1)
 	end
 end

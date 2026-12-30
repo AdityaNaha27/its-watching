@@ -406,7 +406,7 @@ local HotelConfig = {
 		-- Average seconds between creaks. The creaks are the lobby's recordings.
 		CreakAverage = 40,
 		CreakDistance = NumberRange.new(16, 40),
-		CreakVolume = NumberRange.new(0.5, 1.2),
+		CreakVolume = NumberRange.new(1.4, 2.6),
 	},
 
 	-- Room 1207 on floor 12. Its walls and path are in the place.
@@ -491,6 +491,7 @@ local HotelConfig = {
 		-- Placeholders from Pro Sound Effects. Start and Stop pick one moment
 		-- out of a longer recording, in seconds. Boost, in decibels, is for
 		-- recordings too quiet for Volume alone.
+		-- `Dip` is how many seconds the music sinks for, so a scare is heard.
 		Effects = {
 			FlashlightOn = { Id = 9126027903, Start = 0.86, Stop = 1.15, Volume = 0.35, Speed = 1.15 },
 			FlashlightOff = { Id = 9126027917, Start = 0.74, Stop = 1.05, Volume = 0.4, Speed = 1 },
@@ -498,15 +499,15 @@ local HotelConfig = {
 			DoorOpen = { Id = 9114829600, Start = 0.34, Stop = 0.68, Volume = 0.8 },
 			DoorCreak = { Id = 9120839599, Start = 0.75, Stop = 2, Volume = 1.6, Speed = 0.9 },
 			DoorClose = { Id = 9114829600, Start = 0.68, Stop = 1.4, Volume = 1 },
-			DoorCreakHard = { Id = 9120839599, Start = 0.75, Stop = 2, Volume = 3, Speed = 2.3, Boost = 10, Reach = 90 },
-			DoorSlam = { Id = 9114153397, Start = 0.6, Stop = 1.6, Volume = 2.4, Speed = 0.82, Reach = 90 },
+			DoorCreakHard = { Id = 9120839599, Start = 0.75, Stop = 2, Volume = 3, Speed = 2.3, Boost = 10, Reach = 90, Dip = 1 },
+			DoorSlam = { Id = 9114153397, Start = 0.6, Stop = 1.6, Volume = 2.4, Speed = 0.82, Reach = 90, Dip = 1.6 },
 			TowelDrop = { Id = 9113524242, Start = 0.2, Stop = 0.62, Volume = 1.6, Speed = 0.8 },
 			Locked = { Id = 9119197518, Start = 1.02, Stop = 1.4, Volume = 1.2 },
 			Unlock = { Id = 9119197518, Start = 1.44, Stop = 2.2, Volume = 0.5 },
 			Paper = { Id = 9118836942, Start = 0.25, Stop = 0.95, Volume = 5 },
 			Knock = { Id = 9114141555, Start = 0.05, Stop = 0.95, Volume = 4 },
 			-- The same knock, slower and from the other side.
-			KnockBack = { Id = 9114141555, Start = 0.05, Stop = 0.95, Volume = 7, Speed = 0.68 },
+			KnockBack = { Id = 9114141555, Start = 0.05, Stop = 0.95, Volume = 7, Speed = 0.68, Dip = 2 },
 			FuseFit = { Id = 9114544104, Start = 0.08, Stop = 1, Volume = 0.6, Speed = 1.5 },
 			LiftDoors = { Id = 9116638438, Start = 0.5, Stop = 2.4, Volume = 0.45 },
 			LiftMotor = { Id = 9114533605, Start = 0.95, Stop = 6.2, Volume = 0.9 },

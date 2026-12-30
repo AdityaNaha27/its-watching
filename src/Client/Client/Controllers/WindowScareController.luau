@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Client = script.Parent.Parent
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Window
 local HotelSounds = require(Client:WaitForChild("HotelSounds"))
+local MusicDuck = require(Client:WaitForChild("MusicDuck"))
 local Observer = require(Client:WaitForChild("Observer"))
 local ObserverLaugh = require(Client:WaitForChild("ObserverLaugh"))
 local ObserverPoses = require(Client:WaitForChild("ObserverPoses"))
@@ -511,6 +512,8 @@ function WindowScareController.Start()
 		elseif action == "Tap" and glass then
 			tap(current, glass)
 		elseif action == "Flee" then
+			-- His shriek, his steps on the roof and his laugh.
+			MusicDuck.dip("Window", Config.MusicLeft, Config.MusicSeconds)
 			isFleeing = true
 			local this = current
 			task.wait(Config.StareSeconds + Config.FleeSeconds + 0.1)

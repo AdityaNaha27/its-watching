@@ -147,10 +147,12 @@ local ScareConfig = {
 			{ Id = 9116452672, Speed = 0.55, Volume = 2, After = 0 },
 			{ Id = 9116452494, Speed = 0.46, Volume = 2.2, After = 3.6 },
 		},
-		-- Heard this far off, in the direction of the office.
-		Distance = 45,
 		-- How much the building dulls it. In decibels, for high sounds.
 		Muffle = -14,
+		Loudness = 0.5,
+		-- The music sinks to this much of itself, for this long.
+		MusicLeft = 0.25,
+		MusicSeconds = 9,
 	},
 
 	-- His laugh on the roof after the window scare, and nowhere else. The
@@ -224,7 +226,10 @@ local ScareConfig = {
 		StareSeconds = 0.5,
 		FleeSeconds = 0.98,
 		-- The floor's music stays away this much longer, for his steps and laugh.
-		MusicBackAfter = 9,
+		MusicBackAfter = 12,
+		-- On other floors the music sinks to this much of itself instead.
+		MusicLeft = 0.2,
+		MusicSeconds = 12,
 		-- First he crouches, then each hand in turn hauls him up. `At` is in
 		-- seconds from the end of the stare, `Height` in studs.
 		CoilSeconds = 0.17,
@@ -446,7 +451,7 @@ local ScareConfig = {
 		SoundId = 9113241290,
 		-- Skips the quiet opening of the recording.
 		StartAt = 9,
-		Volume = 2.2,
+		Volume = 2.9,
 		-- Full volume within this distance.
 		FullDistance = 12,
 		Speed = 0.94,
@@ -459,6 +464,10 @@ local ScareConfig = {
 		-- decibels, for high sounds.
 		MuffleFar = -26,
 		MuffleNear = -11,
+		-- The part without a place, right beside the door. It is always heard, even
+		-- over the music. And how much is left of the music there.
+		PlainVolume = 1.2,
+		MusicLeft = 0.25,
 	},
 
 	-- The lift ride from floor 12 to floor 13, after room 1207. Times are in

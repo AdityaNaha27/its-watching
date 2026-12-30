@@ -5,9 +5,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
+local MusicDuck = require(script.Parent:WaitForChild("MusicDuck"))
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Sound
 
-type Effect = { Id: number, Start: number, Stop: number, Volume: number, Speed: number?, Boost: number?, Reach: number? }
+type Effect = { Id: number, Start: number, Stop: number, Volume: number, Speed: number?, Boost: number?, Reach: number?, Dip: number? }
 
 local effects: { [string]: Effect } = Config.Effects
 
@@ -89,6 +90,10 @@ function HotelSounds.play(name: string, parent: Instance)
 		end)
 	end
 	sound:Play()
+	-- A scare. The music gives way to it, for whoever is near enough to hear.
+	if effect.Dip and getLoudness(parent, effect.Reach or Config.HearingDistance) > 0.05 then
+		MusicDuck.dip(name, 0.3, effect.Dip)
+	end
 end
 
 return HotelSounds
