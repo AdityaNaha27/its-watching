@@ -68,11 +68,11 @@ local function run()
 	check("a battery can be carried", first ~= nil and carries(a) and not first.appliance.Parent)
 	check("everyone is told", heard(b, "has a battery. It goes to the generator"))
 	-- A second one.
-	local other for _, place in Hidden.getPlaces() do if place.appliance.Parent and not place.cover then other = place end end
+	local other for _, place in Hidden.getPlaces() do if place.appliance.Parent and not place.cover and place.model.Name ~= "UnderBed" then other = place end end
 	local before = Hidden.getFound()
-	if not other then for _, place in Hidden.getPlaces() do if place.appliance.Parent and place.model.Name ~= "Wardrobe" then other = place end end CollectionService:AddTag(other.appliance, "Interactable") if other.cover then for _, d in other.cover:GetDescendants() do if d:IsA("BasePart") then d.CanQuery = false end end end end
+	if not other then for _, place in Hidden.getPlaces() do if place.appliance.Parent and place.model.Name ~= "Wardrobe" and place.model.Name ~= "UnderBed" and place.model.Name ~= "Oven" then other = place end end CollectionService:AddTag(other.appliance, "Interactable") if other.cover then other.cover:PivotTo(other.closed * other.cover:GetAttribute("Opened")) for _, d in other.cover:GetDescendants() do if d:IsA("BasePart") then d.CanQuery, d.CanCollide = false, false end end end end
 	local q = other.appliance:GetPivot().Position
-	for angle = 0, 300, 60 do at(a, q.X + math.cos(math.rad(angle)) * 3, q.Z + math.sin(math.rad(angle)) * 3) task.wait(0.3) use(a, other.appliance) end
+	for _, away in { 2.6, 3.8 } do for angle = 0, 330, 30 do if heard(a, "all you can carry") then break end at(a, q.X + math.cos(math.rad(angle)) * away, q.Z + math.sin(math.rad(angle)) * away) task.wait(0.3) use(a, other.appliance) end end
 	check("one is all anyone can carry", Hidden.getFound() == before and heard(a, "all you can carry"), `{before} {Hidden.getFound()} {other.model:GetFullName()} {q} said {table.concat(said[a] or {}, " / "):sub(-200)}`)
 
 	-- Caught.

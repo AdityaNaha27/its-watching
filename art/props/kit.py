@@ -1,4 +1,5 @@
-import numpy as np, json, struct, io, math
+import numpy as np, json, struct, io, math, os
+TMP=f'/tmp/_r{os.getpid()}.png'
 from PIL import Image
 from skimage.measure import marching_cubes
 from scipy.ndimage import gaussian_filter, distance_transform_edt
@@ -182,7 +183,7 @@ def render(path_glb,shots,out,res=(620,620),bg=.03,extra=None,power=1.):
     for eye,at in shots:
         c=lambda p:Vector((p[0],-p[2],p[1])); e,a=c(eye),c(at); cam.location=e; cam.rotation_euler=(a-e).to_track_quat('-Z','Y').to_euler()
         side=(a-e).cross(Vector((0,0,1))).normalized(); lt.location=e+side*-3+Vector((0,0,3.5)); lt.rotation_euler=(a-lt.location).to_track_quat('-Z','Y').to_euler()
-        sc.render.filepath='/tmp/_r.png'; bpy.ops.render.render(write_still=True); ims.append(Image.open('/tmp/_r.png').convert('RGB').copy())
+        sc.render.filepath=TMP; bpy.ops.render.render(write_still=True); ims.append(Image.open(TMP).convert('RGB').copy())
     c=Image.new('RGB',(res[0]*len(ims),res[1]))
     for i,x in enumerate(ims): c.paste(x,(i*res[0],0))
     c.save(out)
