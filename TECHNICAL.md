@@ -531,11 +531,11 @@ Check Roblox's Community Standards first. No realistic blood, wounds, gore or bo
 
 ## The game's Roblox page
 
-- Art is in `art/page`. Images, in slideshow order: poster 129869943678308, receptionist 127375273261443, cameras 117457724377907, team 123536048571364. Icon 105354356963604. All approved by Roblox.
+- Art is in `art/page`. Images, in slideshow order: corridor 92138842569435, receptionist 127375273261443, cameras 117457724377907, team 123536048571364. Icon 127736554451373. All approved by Roblox. Taken off on 31 December 2026: poster 129869943678308 and icon 105354356963604. The new two were rendered in Blender from the game's own models (`icon-source.tar.gz`).
 - Set through Open Cloud: PATCH `/assets/v1/assets/{placeId}` with `updateMask=previews` or `updateMask=icon`, sent as multipart. `previews` replaces the whole list. This does not publish the game.
 - The description needs the `universe.place:write` permission, and the home page pictures need `universe.thumbnail:write`. Neither is granted.
 - Links and social handles may not go in the description. They belong in the page's Social Links. Instagram is not an accepted type.
-- No horrifying or disfigured characters in these pictures, so never the Observer's face.
+- No horrifying or disfigured characters in these pictures, so never the Observer's whole face. The icon shows only his outline, two points of light and his teeth in the dark (chosen by Aditya).
 
 ## Warnings
 

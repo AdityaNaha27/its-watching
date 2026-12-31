@@ -76,6 +76,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.42 | Content ratings questionnaire | Aditya fills it in |
 | 2.43 | "Reduce flashing" switch, and every flickering scene measured | Asked for by Aditya, built on 30 December 2026. Tested alone and with three players. Remembering it between visits, phone and controller need the live game. Two scenes were over the limit and were calmed for everyone: the comic in the opening, and being caught in room 1207. The comic no longer comes up blank the second time it plays |
 | 2.44 | Floor 13 is easier for one or two players, and batteries are easier to find for everyone | Plan approved by Aditya without the journal clue, built on 31 December 2026, waiting for feedback. EaseTest: 28 checks alone, 30 with two, 0 failed. BeaconTest, HidingTest and Floor13Test with 3 simulated players on the final version, and GeneratorTest, LivesTest, WomanTest, WomanChaseTest and EndingTest before the last changes to the glow: 0 failed. Not yet played by real players alone or in twos. Not published |
+| 2.45 | Scarier, less cartoony icon, and the corridor picture as the first slide in place of the hotel poster | Both chosen by Aditya, approved by Roblox and put on the page on 31 December 2026. The game was not published |
 
 ## Milestone 1 - Foundation and lobby
 
