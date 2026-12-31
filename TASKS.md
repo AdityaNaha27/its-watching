@@ -78,6 +78,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.44 | Floor 13 is easier for one or two players, and batteries are easier to find for everyone | Plan approved by Aditya without the journal clue, built on 31 December 2026, waiting for feedback. EaseTest: 28 checks alone, 30 with two, 0 failed. BeaconTest, HidingTest and Floor13Test with 3 simulated players on the final version, and GeneratorTest, LivesTest, WomanTest, WomanChaseTest and EndingTest before the last changes to the glow: 0 failed. Not yet played by real players alone or in twos. Not published |
 | 2.45 | Scarier, less cartoony icon, and the corridor picture as the first slide in place of the hotel poster | Both chosen by Aditya, approved by Roblox and put on the page on 31 December 2026. The game was not published |
 | 2.46 | Ground floor: the blocky magazine, the housekeeping list that sank into its table, and the blocky hole to crouch through | Found by Aditya while playing, fixed on 31 December 2026. In a solo playtest someone standing is stopped at the hole and someone crouching gets through. Every readable paper in the hotel measured against what lies under it: none sinks in. Not published |
+| 2.47 | The blocky button that calls the lift, now a brass one with a lit red glass | Asked for by Aditya on 31 December 2026. In the lobby and at all five hotel lift doors. LiftTest with 3 players: 13 checks, 0 failed. Not published |
 
 ## Milestone 1 - Foundation and lobby
 
