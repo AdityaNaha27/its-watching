@@ -73,6 +73,8 @@ local ok, err = pcall(function()
 		check(`{spot.Name}: gets out on their feet`, not hiding(a) and not Hiding.isHidden(a) and not root(a).Anchored and Vector3.new(out.X, 0, out.Z).Magnitude < 1 and math.abs(out.Y) < 0.6 and lit(a) and closed(spot), tostring(out))
 	end
 
+	-- The order of the places can change, and the first one must be a wardrobe.
+	table.sort(spots, function(p, q) return (p:GetAttribute("Stance") == "Stand") and q:GetAttribute("Stance") ~= "Stand" end)
 	local first, second = spots[1], spots[2]
 	before(a, first)
 	before(b, first)
