@@ -171,8 +171,10 @@ local HotelConfig = {
 		Count = 4,
 		-- How long a cover takes to move aside.
 		CoverSeconds = 0.9,
-		-- Faint crackling from this close, louder up to it. In studs.
-		HeardWithin = 17,
+		-- Crackling, from the battery itself, so people hear which way it is.
+		-- Loudest from the first distance in, silent from the second. In studs.
+		HeardFull = 4,
+		HeardWithin = 40,
 		CrackleId = 9114237487,
 		CrackleStart = 0.3,
 		CrackleStop = 3.3,
@@ -180,6 +182,17 @@ local HotelConfig = {
 		-- A tiny light blinks on them, this often.
 		BlinkEvery = 2.3,
 		BlinkSeconds = 0.12,
+		-- Nobody has found one for this many seconds: the nearest one shows
+		-- through the walls for a while. Counted once the generator is found.
+		HelpAfter = 180,
+		HelpAfterAlone = 120,
+		HelpSeconds = 9,
+		HelpFades = 1.2,
+		HelpPulse = 2.6,
+		HelpColor = Color3.fromRGB(255, 62, 44),
+		HelpFill = 0.35,
+		-- The soft spot around it, as a part of the screen height, so a small thing far off is seen.
+		HelpSpot = 0.16,
 	},
 
 	-- Wardrobes and crates to hide in.
@@ -300,9 +313,15 @@ local HotelConfig = {
 		PaperColor = Color3.fromRGB(240, 244, 255),
 		ItemColor = Color3.fromRGB(255, 38, 28),
 		-- How close someone has to be, in studs. The second is for a battery
-		-- that lies in the open, so it does not give itself away.
+		-- that lies in the open.
 		Distance = 25,
-		OpenBatteryDistance = 8,
+		OpenBatteryDistance = 15,
+		-- Over a shut hiding place that has a battery in it: from this close, and
+		-- this much of the glow.
+		CoverDistance = 15,
+		CoverGlow = 0.7,
+		CoverLightRange = 8,
+		CoverLightBrightness = 4,
 		-- Of the whole glow, and how far above the object it floats, in studs.
 		Size = 0.6,
 		Height = 0.22,

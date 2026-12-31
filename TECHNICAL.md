@@ -258,6 +258,7 @@ Each client sends `GetState` once it is listening, because a snapshot sent while
 | `WallPhoneTest` | 3 | The telephone and the gate: too early, too far, two at once, whoever answers leaving the game, the order of everything, walking through, the reset |
 | `LivesTest` | 3 | Being caught three times, falling, watching, chat, nobody left, another try, the host or the last one alive leaving |
 | `GeneratorTest` | 3 | Carrying, losing and plugging in batteries, the lights, her speed, all four, another try, and leaving with one |
+| `EaseTest` | 1, then 2 | What is easier for a small team, the battery already in place, and the outline of the nearest battery |
 | `WalkTest` | 4 | Arriving in the lift, walking, footsteps, crouching, falling, and going back |
 
 To run them, copy `tests/*Test.server.luau` and `tests/TestTeam.luau` into `src/Server/Server`, and `tests/SessionTestClient.local.luau` into `src/Client/Client`. In Edit mode call `StudioTestService:ExecuteMultiplayerTestAsync(4, "SessionTest")` with the test's name. Leave ten seconds between tests, or their results get mixed up. Remove all the copies afterwards. `AdmissionTest` and `TravelTest` take three to five minutes.
@@ -411,7 +412,10 @@ To add a lift stop: copy a cab, set its `Stop` name and `Level` number, and add 
 - The attribute `Glows` on `Floor13.BatteryRack` turns on the generator's outline, a `Highlight` made by `GeneratorController`. `Furniture.Generator` is set to Persistent streaming, or far players would not have the model to outline.
 - The flashlight teammates hold is `ReplicatedStorage.Assets.Flashlight`, in the place and not in Git. Model asset 110733243294955 (`art/props/Torch.glb`, made by `torch.py`, 2,300 triangles). Its `Home` attribute turns it to point ahead.
 - A flat decoration must face away from its wall. After placing any, cast a ray from in front of several points of it: each must hit the wall just behind.
-- Test menu: "Go to the generator", "Plug in a battery", and "Woman in White: stay away for two minutes".
+- `ScareConfig.Woman.ForFew` replaces her numbers by team size, and `ScareConfig.Generator.HeadStart` is the battery already in place. `LivesService` counts who still has lives every second and tells `WomanService.setTeamSize`. In `WomanService`, read these numbers with `get`, never straight from the settings.
+- `HiddenAppliances.HelpAfter` and `HelpAfterAlone` in `HotelConfig` are the seconds before the nearest battery shows. The attribute `Shows` on the battery does it. Every model in `Floor13.Hidden` is set to Persistent streaming, or a far one could not be outlined.
+- A `BillboardGui` with `AlwaysOnTop` was not drawn on this floor (31 December 2026), so the spot around the outline is a frame on the screen that follows it.
+- Test menu: "Go to floor 13", "Floor 13: show the nearest battery", "Go to the generator", "Plug in a battery", and "Woman in White: stay away for two minutes".
 
 ## Surfaces
 

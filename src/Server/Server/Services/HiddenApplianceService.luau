@@ -5,6 +5,7 @@
 -- A place may have a Cover, which moves to its Opened offset, and an Appliance.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -14,7 +15,6 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ho
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
-local WallPhoneService = require(script.Parent:WaitForChild("WallPhoneService"))
 local WomanService = require(script.Parent:WaitForChild("WomanService"))
 
 type Held = { place: Place, character: Model, connections: { RBXScriptConnection } }
@@ -29,6 +29,9 @@ local carried: { [Player]: Held } = {}
 local takenListeners: { () -> () } = {}
 -- Goes up at every reset, so a cover still moving knows to stop.
 local run = 0
+-- Whether to help a team that finds nothing, and since when it has not.
+local isHelping = false
+local quietSince = 0
 
 local function getPlace(object: Instance): Place?
 	for _, place in places do
@@ -124,6 +127,7 @@ local function take(player: Player, object: Instance)
 	end
 	InteractionService.playSound("FuseFit", place.appliance.PrimaryPart :: BasePart)
 	object.Parent = nil
+	object:SetAttribute("Shows", nil)
 	found += 1
 	local function lose()
 		putBack(player)
@@ -154,6 +158,62 @@ end
 
 function HiddenApplianceService.isCarrying(player: Player): boolean
 	return carried[player] ~= nil
+end
+
+-- Help for a team that finds nothing ---------------------------------------------
+
+-- The one nearest to anybody on the floor.
+local function getNearest(): Place?
+	local best, nearest = nil :: Place?, math.huge
+	for _, place in places do
+		if place.appliance.Parent then
+			local at = place.appliance:GetPivot().Position
+			for _, player in Players:GetPlayers() do
+				local character = player.Character
+				if character and HotelService.isInside(player) then
+					local away = (character:GetPivot().Position - at).Magnitude
+					if away < nearest then
+						best, nearest = place, away
+					end
+				end
+			end
+		end
+	end
+	return best
+end
+
+-- Shows the nearest one through the walls for a while. Yields.
+local function help()
+	local place = getNearest()
+	if not place then
+		return
+	end
+	InteractionService.announce("Something is crackling. Look for the red glow")
+	place.appliance:SetAttribute("Shows", true)
+	task.wait(Config.HelpSeconds)
+	place.appliance:SetAttribute("Shows", nil)
+end
+
+-- On from when the generator is found until it has all it needs.
+function HiddenApplianceService.setHelping(on: boolean)
+	isHelping = on
+	quietSince = os.clock()
+end
+
+function HiddenApplianceService.getQuietSeconds(): number
+	return os.clock() - quietSince
+end
+
+local function watchForHelp()
+	while true do
+		task.wait(0.5)
+		if not isHelping or next(carried) then
+			quietSince = os.clock()
+		elseif os.clock() - quietSince > (if WomanService.getTeamSize() == 1 then Config.HelpAfterAlone else Config.HelpAfter) then
+			help()
+			quietSince = os.clock()
+		end
+	end
 end
 
 -- For the generator. Returns whether they had one.
@@ -195,6 +255,7 @@ local function reset()
 	for _, place in order do
 		local isUsed = isChosen[place] == true
 		CollectionService:RemoveTag(place.appliance, "Interactable")
+		place.appliance:SetAttribute("Shows", nil)
 		place.appliance.Parent = if isUsed then place.model else nil
 		if place.cover and place.closed then
 			place.cover:PivotTo(place.closed)
@@ -234,15 +295,14 @@ function HiddenApplianceService.Init()
 	InteractionService.register("Appliance", take)
 	WomanService.onCaught(putBack)
 	HotelService.onReset(reset)
-	-- Straight to floor 13, without the lift ride.
-	ScareService.addShortcut("GoToFloor13", "Go to floor 13", function(player)
-		WallPhoneService.openGate()
-		if player.Character then
-			player.Character:PivotTo(CFrame.lookAt(Vector3.new(0, 183, 1016), Vector3.new(0, 183, 1040)))
-		end
+	ScareService.addShortcut("ShowBattery", "Floor 13: show the nearest battery", function()
+		task.spawn(help)
 	end)
 end
 
-HiddenApplianceService.Start = reset
+function HiddenApplianceService.Start()
+	reset()
+	watchForHelp()
+end
 
 return HiddenApplianceService

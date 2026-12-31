@@ -44,7 +44,7 @@ local ok, err = pcall(function()
 	-- Every hiding place on floor 13, one after another.
 	require(script.Parent.Services.WallPhoneService).openGate()
 	local Hidden = require(script.Parent.Services.HiddenApplianceService)
-	local tried, early, late, wrong = 0, "", "", ""
+	local tried, early, late, wrong, faint = 0, "", "", "", ""
 	local last
 	for _, place in Hidden.getPlaces() do
 		if place.appliance.Parent then
@@ -55,6 +55,8 @@ local ok, err = pcall(function()
 			at(c, q.X + 2, q.Y + 2.5, q.Z + 2)
 			if place.cover then
 				if lit(c)[name] then early ..= name .. " " end
+				local cover = place.cover:GetFullName():gsub("^Workspace%.Hotel%.", "")
+				if lit(c)[cover] ~= "red" then faint ..= cover .. " " end
 				use(c, place.cover) task.wait(2.5)
 			end
 			if place.cover and not place.appliance:HasTag("Interactable") then wrong ..= name .. " "
@@ -65,6 +67,9 @@ local ok, err = pcall(function()
 	check("batteries were found to try", tried >= 4, tried)
 	check("no light before the place is open", early == "", early)
 	check("a red one once it is", late == "", late)
+	check("a faint one over the shut place", faint == "", faint)
+	local empty = 0 for _, place in Hidden.getPlaces() do if place.cover and not place.appliance.Parent then local q = place.cover:GetPivot().Position at(c, q.X + 2, q.Y + 2.5, q.Z + 2) task.wait(1) if lit(c)[place.cover:GetFullName():gsub("^Workspace%.Hotel%.", "")] then empty += 1 end end end
+	check("none over an empty place", empty == 0, empty)
 	table.insert(results, "     could not be opened from there: " .. wrong)
 	if last then
 		local name = last.appliance:GetFullName():gsub("^Workspace%.Hotel%.", "")

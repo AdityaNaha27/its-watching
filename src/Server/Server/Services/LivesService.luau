@@ -87,6 +87,20 @@ local function checkNobodyLeft()
 	end
 end
 
+-- She is easier on one or two people, also when they are the last of a team.
+local function countLiving()
+	local living = 0
+	for _, player in getTeam() do
+		if not LivesService.isOut(player) then
+			living += 1
+		end
+	end
+	-- Nobody left: it stays as it was, until they try again.
+	if living > 0 and not isStartingAgain then
+		WomanService.setTeamSize(living)
+	end
+end
+
 -- `wasCaught` is false for someone who reset their body.
 local function lose(player: Player, wasCaught: boolean)
 	if not HotelService.isInside(player) or LivesService.isOut(player) then
@@ -108,6 +122,7 @@ local function lose(player: Player, wasCaught: boolean)
 	end
 	event:FireClient(player, "Out")
 	HotelService.takeBody(player)
+	countLiving()
 	for _, other in getTeam() do
 		if not LivesService.isOut(other) then
 			follow(player, other)
@@ -142,6 +157,7 @@ local function startAgain()
 	isStartingAgain = true
 	event:FireAllClients("Again")
 	WomanService.hide()
+	WomanService.setTeamSize(#getTeam())
 	HiddenApplianceService.startOver()
 	WallPhoneService.openGate()
 	GeneratorService.startOver()
@@ -185,6 +201,7 @@ end
 -- From here on, the journal says how many lives are left.
 function LivesService.begin()
 	hasBegun = true
+	countLiving()
 	for _, player in getTeam() do
 		show(player)
 	end
@@ -264,6 +281,14 @@ function LivesService.Init()
 	end)
 	-- Without being caught first.
 	ScareService.addShortcut("LoseLife", "Floor 13: lose one life", LivesService.loseLife)
+end
+
+-- People come and go in many ways, so this is counted all the time.
+function LivesService.Start()
+	while true do
+		countLiving()
+		task.wait(1)
+	end
 end
 
 return LivesService

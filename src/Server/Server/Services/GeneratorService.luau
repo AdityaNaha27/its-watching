@@ -109,7 +109,12 @@ local function discover(player: Player)
 	isFound = true
 	setGlow(false)
 	updateJob()
-	InteractionService.announce(`{player.DisplayName} found the generator. It needs {Config.Batteries} batteries, hidden in old appliances`)
+	HiddenApplianceService.setHelping(true)
+	local left = Config.Batteries - fitted
+	InteractionService.announce(
+		if fitted > 0 then `{player.DisplayName} found the generator. It has {fitted} battery already and needs {left} more, hidden in old appliances`
+			else `{player.DisplayName} found the generator. It needs {left} batteries, hidden in old appliances`
+	)
 end
 
 -- Close by, with nothing in between.
@@ -134,23 +139,6 @@ local function canSeeIt(character: Model): boolean
 	return Workspace:Raycast(head.Position, away, params) == nil
 end
 
-local function showTheWay()
-	if isFound then
-		return
-	end
-	local this = run
-	setGlow(true)
-	while run == this and not isFound do
-		for _, player in Players:GetPlayers() do
-			if player.Character and HotelService.isInside(player) and canSeeIt(player.Character) then
-				discover(player)
-				break
-			end
-		end
-		task.wait(0.25)
-	end
-end
-
 -- The rack -------------------------------------------------------------------
 
 local function drawRack()
@@ -162,6 +150,40 @@ local function drawRack()
 		lamp.Material = if isIn then Enum.Material.Neon else Enum.Material.Glass
 	end
 	rack:SetAttribute("Fitted", fitted)
+end
+
+-- Someone alone finds one in the rack already. She does not hear that.
+local function giveHeadStart()
+	local already = (Config.HeadStart :: { [number]: number })[WomanService.getTeamSize()] or 0
+	if fitted >= already then
+		return
+	end
+	fitted = already
+	drawRack()
+	WomanService.setAlert(fitted)
+	for _, lamp in lamps do
+		if lamp.stage <= fitted then
+			task.spawn(turnOn, run, lamp)
+		end
+	end
+end
+
+local function showTheWay()
+	if isFound then
+		return
+	end
+	local this = run
+	giveHeadStart()
+	setGlow(true)
+	while run == this and not isFound do
+		for _, player in Players:GetPlayers() do
+			if player.Character and HotelService.isInside(player) and canSeeIt(player.Character) then
+				discover(player)
+				break
+			end
+		end
+		task.wait(0.25)
+	end
 end
 
 local function fit(by: string?)
@@ -177,6 +199,7 @@ local function fit(by: string?)
 	InteractionService.playSound("FuseFit", touch)
 	WomanService.setAlert(fitted)
 	local isLast = fitted == Config.Batteries
+	HiddenApplianceService.setHelping(not isLast)
 	if by then
 		InteractionService.announce(
 			if isLast then `{by} plugged in the last battery. She's coming for everyone. Run to the lift` else `{by} plugged in a battery ({fitted}/{Config.Batteries}). She heard that`
@@ -221,11 +244,14 @@ local function clear()
 		turnOff(lamp)
 	end
 	WomanService.setAlert(0)
+	HiddenApplianceService.setHelping(false)
 end
 
 -- The team tries floor 13 again. They still know where it is.
 function GeneratorService.startOver()
 	clear()
+	giveHeadStart()
+	HiddenApplianceService.setHelping(isFound)
 	FloorThirteenService.setPowered(false)
 	updateJob()
 end
@@ -233,6 +259,10 @@ end
 -- For the automatic tests.
 function GeneratorService.getFitted(): number
 	return fitted
+end
+
+function GeneratorService.showTheWay()
+	showTheWay()
 end
 
 function GeneratorService.fit()
@@ -270,6 +300,14 @@ function GeneratorService.Init()
 	end)
 	ScareService.addShortcut("Glow", "Floor 13: show the way to the generator", function()
 		task.spawn(showTheWay)
+	end)
+	-- Straight to floor 13, without the lift ride.
+	ScareService.addShortcut("GoToFloor13", "Go to floor 13", function(player)
+		WallPhoneService.openGate()
+		giveHeadStart()
+		if player.Character then
+			player.Character:PivotTo(CFrame.lookAt(Vector3.new(0, 183, 1016), Vector3.new(0, 183, 1040)))
+		end
 	end)
 	ScareService.addShortcut("GoToGenerator", "Floor 13: go to the generator", function(player)
 		if player.Character then

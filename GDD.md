@@ -226,6 +226,23 @@ Final design, approved by Aditya from his own drawing on 28 December 2026:
 - The lights come back one part of the floor at a time: around the generator, the north, the west, and last the way to the lift. Weak yellow pools with darkness in between. A third of them go on failing.
 - With four, the lift's light and number come back, and the escape begins.
 
+**Easier for one or two** (plan approved and built 31 December 2026, because solo players and duos could hardly win):
+
+| | 3 to 5 players | Two | Alone |
+|---|---|---|---|
+| Her wandering speed | 9.5 | 8.5 | 7.5 |
+| Her chasing speed | 15 | 14 | 13 |
+| Long pauses | 6 to 10 s | 8 to 13 s | 10 to 16 s |
+| How often she pauses | 30% | 40% | 45% |
+| Freeze before a chase | 1.5 s (0.6 up close) | 1.9 s (0.75) | 2.3 s (0.9) |
+| Rest after a catch | 5 to 8 s | 8 to 12 s | 10 to 15 s |
+| Rests after losing someone | No | Yes | Yes |
+| Faster with each battery | Yes | Half | No |
+
+- Someone alone finds one battery already in the generator and needs three more.
+- When teammates are out of lives she eases to match who is left. The battery is only for a shift, or another try, that starts alone.
+- She never rests during the run to the lift.
+
 **The escape** (Aditya's idea, plan approved and built 30 December 2026. It replaces the wiring puzzle):
 
 - With the fourth battery in, she goes after whoever is nearest, seen or not. Hiding and the first corridor still protect.
@@ -395,7 +412,7 @@ Also on this floor, up to twice a shift, a door slams while someone is in a room
 
 ### Lights over things that matter
 
-Asked for by Aditya on 30 December 2026, because readable notes were taken for decoration. A tiny soft light floats over them and slowly brightens and dims. White is for notes and goes out once that player has read it. Red is for the fuse, keys and batteries, and goes out when they are taken. Loose sheets that are only decoration never have one. Batteries have none until their hiding place is open, and the key to room 1207 has none until the bath is empty, so the searching still matters.
+Asked for by Aditya on 30 December 2026, because readable notes were taken for decoration. A tiny soft light floats over them and slowly brightens and dims. White is for notes and goes out once that player has read it. Red is for the fuse, keys and batteries, and goes out when they are taken. Loose sheets that are only decoration never have one. Batteries have a red one over their shut hiding place, only from close by (changed on 31 December 2026), and the key to room 1207 has none until the bath is empty, so the searching still matters.
 
 ### The first wrong things
 
@@ -451,7 +468,7 @@ A square of corridors runs around an open courtyard with a dead tree. Around it 
 
 **Hiding:** fifteen wardrobes and crates of brown, ancient, cracked wood, nine in the corridors and six in rooms, each for one player. Players step into a wardrobe and peek through its slits. They climb into a crate from the top and peek through the gap under its lid. In both they can turn to either side and look along the corridor. Inside it is almost black, with a heartbeat and breathing. The flashlight goes out. She can never hurt someone who is hiding, even if she saw them climb in. In that case she comes to stand right outside for a while, then leaves. The door creaks both ways, so coming out too early can bring her back.
 
-**Hidden batteries:** they sit inside old appliances that are hidden behind or under something. Sixteen places can be searched and four hold a battery, different every shift. There is one in each of four parts of the floor, so the whole floor must be searched. Close by, a faint crackle and a small blinking light give them away. The whole team is told about each one.
+**Hidden batteries:** they sit inside old appliances that are hidden behind or under something. Sixteen places can be searched and four hold a battery, different every shift. There is one in each of four parts of the floor, so the whole floor must be searched. A crackle comes from the battery itself, from about 40 studs, so it can be followed. Within 15 studs a red glow leaks out of the right hiding place before it is opened, and empty ones have none. If nobody finds one for 3 minutes (2 alone), the nearest one shows red through the walls for 9 seconds, and again as long as nothing is found (approved by Aditya and built on 31 December 2026, because they were too hard to find. He did not want a clue in the journal). The whole team is told about each one.
 
 Use handcrafted environments and modular room variations.
 

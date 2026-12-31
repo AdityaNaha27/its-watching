@@ -1,8 +1,8 @@
 --!strict
 -- A tiny point of light over things worth stopping for, so they are not taken
 -- for decoration: white for papers, red for what the team has to take. Each
--- player has their own. It shows only what can be used right now, so a battery
--- has none until its hiding place is open. Settings are under Beacon in
+-- player has their own. It shows only what can be used right now, and a faint
+-- one leaks out of a shut hiding place that has a battery in it. Settings are under Beacon in
 -- HotelConfig.
 
 local CollectionService = game:GetService("CollectionService")
@@ -17,7 +17,7 @@ local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
 
 local TAG = "Interactable"
-local COLORS: { [string]: Color3 } = { Paper = Config.PaperColor, Item = Config.ItemColor, Appliance = Config.ItemColor }
+local COLORS: { [string]: Color3 } = { Paper = Config.PaperColor, Item = Config.ItemColor, Appliance = Config.ItemColor, Cover = Config.ItemColor }
 -- Soft circles inside each other, which together fade out smoothly.
 local CIRCLES = 22
 
@@ -28,6 +28,8 @@ type Beacon = {
 	group: CanvasGroup,
 	light: PointLight,
 	reach: number,
+	-- How much of the glow it gets.
+	strength: number,
 	-- 0 is out, 1 is lit.
 	amount: number,
 	-- So that no two breathe together.
@@ -72,7 +74,7 @@ local function add(object: Instance)
 	part.Size = Vector3.one * 0.05
 	local light = Instance.new("PointLight")
 	light.Color = color
-	light.Range = Config.LightRange
+	light.Range = if kind == "Cover" then Config.CoverLightRange else Config.LightRange
 	light.Brightness = 0
 	-- Or it would shine through a thin wall.
 	light.Shadows = true
@@ -96,7 +98,8 @@ local function add(object: Instance)
 	addCircle(group, 0.13, 0.35, color)
 	addCircle(group, 0.09, 0, color:Lerp(Color3.new(1, 1, 1), 0.8))
 	part.Parent = folder
-	-- A battery that lies in the open is only shown to someone close by.
+	-- A battery that lies in the open, or is still shut in, is only shown to
+	-- someone close by.
 	local isInOpen = kind == "Appliance" and object.Parent ~= nil and object.Parent:FindFirstChild("Cover") == nil
 	beacons[object] = {
 		object = object,
@@ -104,7 +107,8 @@ local function add(object: Instance)
 		gui = gui,
 		group = group,
 		light = light,
-		reach = if isInOpen then Config.OpenBatteryDistance else Config.Distance,
+		reach = if kind == "Cover" then Config.CoverDistance elseif isInOpen then Config.OpenBatteryDistance else Config.Distance,
+		strength = if kind == "Cover" then Config.CoverGlow else 1,
 		amount = 0,
 		phase = random:NextNumber(0, math.pi * 2),
 	}
@@ -142,6 +146,10 @@ local function update(deltaTime: number)
 	for object, beacon in beacons do
 		local id = object:GetAttribute("Paper")
 		local isWanted = isShown and not (type(id) == "string" and isRead[id])
+		-- Most hiding places are empty.
+		if isWanted and object:GetAttribute("Kind") == "Cover" then
+			isWanted = object.Parent ~= nil and object.Parent:FindFirstChild("Appliance") ~= nil
+		end
 		if isWanted then
 			-- Placed again each time it comes on, in case the object has moved.
 			if beacon.amount == 0 then
@@ -163,9 +171,9 @@ local function update(deltaTime: number)
 		end
 		if isOn then
 			local wave = 0.5 + 0.5 * math.sin(os.clock() / Config.BreathSeconds * math.pi * 2 + beacon.phase)
-			local glow = beacon.amount * (if isSteady then 1 else Config.Dimmest + (1 - Config.Dimmest) * wave)
+			local glow = beacon.amount * beacon.strength * (if isSteady then 1 else Config.Dimmest + (1 - Config.Dimmest) * wave)
 			beacon.group.GroupTransparency = 1 - glow
-			beacon.light.Brightness = Config.LightBrightness * glow
+			beacon.light.Brightness = (if beacon.object:GetAttribute("Kind") == "Cover" then Config.CoverLightBrightness else Config.LightBrightness) * glow
 		end
 	end
 end

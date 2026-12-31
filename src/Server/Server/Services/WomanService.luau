@@ -59,6 +59,8 @@ local isChasing = false
 local safeUntil: { [Player]: number } = {}
 -- How many batteries are in the generator. Each makes her worse.
 local alert = 0
+-- How many people still have lives. She is easier on one or two.
+local teamSize = 5
 -- The test menu can send her away until this time.
 local restUntil = 0
 -- She may not come back by herself, because something else needs her.
@@ -71,6 +73,25 @@ local caughtListeners: { (player: Player) -> () } = {}
 -- Calls the listener when she has caught someone, once their screen is black.
 function WomanService.onCaught(listener: (player: Player) -> ())
 	table.insert(caughtListeners, listener)
+end
+
+-- A setting, as it is for so many players.
+local function get(name: string): any
+	local few = (Config.ForFew :: any)[teamSize]
+	if few and few[name] ~= nil then
+		return few[name]
+	end
+	return (Config :: any)[name]
+end
+
+-- What the batteries in the generator add to something.
+local function getGain(name: string): number
+	return alert * (Config.PerBattery :: any)[name] * (get("BatteryGain") or 1)
+end
+
+local function pick(name: string): number
+	local range: NumberRange = get(name)
+	return random:NextNumber(range.Min, range.Max)
 end
 
 local function getPeople(): { Person }
@@ -129,7 +150,7 @@ function WomanService.makeNoise(from: Vector3, reach: number)
 	if not isHere or isChasing or from.Z < Config.MapFrom.Y then
 		return
 	end
-	reach *= 1 + alert * Config.PerBattery.Senses
+	reach *= 1 + getGain("Senses")
 	local distance = ((from - at) * FLAT).Magnitude
 	local loudness = 1 - distance / reach
 	if loudness <= 0 or (heard and heard.loudness >= loudness) then
@@ -199,7 +220,7 @@ local function getSight(person: Person, characters: { Instance }): number
 		elseif person.isLit then Config.SeesLit
 		elseif isCrouched then Config.SeesCrouched
 		else Config.SeesDark
-	reach *= 1 + alert * Config.PerBattery.Senses
+	reach *= 1 + getGain("Senses")
 	if distance > reach then
 		return 0
 	end
@@ -243,7 +264,7 @@ local function step(target: Vector3, top: number, passed: number): boolean
 	turnToward(away, passed)
 	-- Slower round sharp corners.
 	local ahead = if away.Magnitude > 0.05 then math.clamp(facing:Dot(away.Unit), 0.15, 1) else 1
-	local change = math.max(top, Config.SearchSpeed) / Config.SpeedUpSeconds * passed
+	local change = math.max(top, get("SearchSpeed")) / Config.SpeedUpSeconds * passed
 	speed += math.clamp(top * ahead - speed, -change * 2, change)
 	local distance = speed * passed
 	if distance >= away.Magnitude then
@@ -329,7 +350,7 @@ local function walkTo(this: number, goal: Vector3, isDeaf: boolean?): boolean
 			continue
 		end
 		setMode("Walk")
-		local top = Config.SearchSpeed + alert * Config.PerBattery.Search
+		local top = get("SearchSpeed") + getGain("Search")
 		if index == #ways then
 			-- Gently to a stop at the end.
 			top = math.min(top, math.max(((target - at) * FLAT).Magnitude * 3, 1.5))
@@ -381,9 +402,9 @@ local function wander(this: number)
 		return
 	end
 	local roll = random:NextNumber()
-	if roll < Config.RockChance then
-		stay(this, "Rock", random:NextNumber(Config.RockSeconds.Min, Config.RockSeconds.Max))
-	elseif roll < Config.RockChance + Config.StandChance then
+	if roll < get("RockChance") then
+		stay(this, "Rock", pick("RockSeconds"))
+	elseif roll < get("RockChance") + Config.StandChance then
 		stay(this, "Stand", random:NextNumber(Config.StandSeconds.Min, Config.StandSeconds.Max))
 	end
 end
@@ -529,17 +550,18 @@ local function catch(this: number, person: Person)
 	end
 end
 
--- Runs after someone until she has them, or has lost them.
-local function chase(this: number, player: Player)
+-- Runs after someone until she has them, or has lost them. Returns whether she
+-- caught them.
+local function chase(this: number, player: Player): boolean
 	local known = map :: WalkMap.WalkMap
 	local person = getPerson(player)
 	if not person or person.isSafe then
-		return
+		return false
 	end
 	heard = nil
 	speed = 0
 	local isNear = ((person.at - at) * FLAT).Magnitude < Config.SpotNear
-	local seconds = if isNear then Config.SpotSecondsNear else Config.SpotSeconds - alert * Config.PerBattery.Spot
+	local seconds = if isNear then get("SpotSecondsNear") else get("SpotSeconds") - getGain("Spot")
 	event:SetAttribute("Spotted", player.UserId)
 	event:SetAttribute("SpotSeconds", seconds)
 	setMode("Spot")
@@ -578,7 +600,7 @@ local function chase(this: number, player: Player)
 			isChasing = false
 			if spot and now - seenAt < Config.SawHide then
 				waitOutside(this, spot)
-				return
+				return false
 			end
 			break
 		elseif person.isSafe then
@@ -586,7 +608,7 @@ local function chase(this: number, player: Player)
 			isChasing = false
 			stay(this, "Stand", 0.8, true)
 			goAway(this, Config.StartAt)
-			return
+			return false
 		end
 		if now - checkedAt > Config.SeesEvery then
 			checkedAt = now
@@ -604,9 +626,9 @@ local function chase(this: number, player: Player)
 			isChasing = false
 			catch(this, person)
 			if run == this then
-				stay(this, "Rock", random:NextNumber(Config.CalmSeconds.Min, Config.CalmSeconds.Max), true)
+				stay(this, "Rock", pick("CalmSeconds"), true)
 			end
-			return
+			return true
 		end
 
 		local goal = lastSeen * FLAT + Vector3.yAxis * Config.FloorHeight
@@ -632,7 +654,7 @@ local function chase(this: number, player: Player)
 		if stuckSince and now - (stuckSince :: number) > Config.ChaseStuckSeconds then
 			isChasing = false
 			goAway(this, at)
-			return
+			return false
 		end
 		if not isSeen and now - seenAt > Config.ChaseKnows and ((goal - at) * FLAT).Magnitude < 2 then
 			break
@@ -645,7 +667,7 @@ local function chase(this: number, player: Player)
 		if index > #ways and (target - at).Magnitude < 0.1 then
 			speed = 0
 			turnToward((person.at - at) * FLAT, passed)
-		elseif step(target, Config.ChaseSpeed + alert * Config.PerBattery.Chase, passed) then
+		elseif step(target, get("ChaseSpeed") + getGain("Chase"), passed) then
 			index += 1
 		end
 		tell()
@@ -654,6 +676,7 @@ local function chase(this: number, player: Player)
 	if run == this then
 		lookAround(this, at)
 	end
+	return false
 end
 
 -- The nearest one she can still get to.
@@ -695,10 +718,13 @@ local function live(this: number, isStanding: boolean)
 		if seen then
 			spotted = nil
 			table.clear(sureness)
-			chase(this, seen)
+			local hasCaught = chase(this, seen)
 			-- Nothing she saw or heard while she ran still matters.
 			heard = nil
 			spotted = nil
+			if not hasCaught and get("RestsWhenLost") and not isHunting and run == this then
+				stay(this, "Rock", pick("CalmSeconds"), true)
+			end
 			huntsAt = os.clock() + Config.HuntEvery
 		elseif heard then
 			search(this)
@@ -862,6 +888,20 @@ end
 -- How many batteries are in the generator.
 function WomanService.setAlert(batteries: number)
 	alert = batteries
+end
+
+-- How many people still have lives.
+function WomanService.setTeamSize(size: number)
+	teamSize = size
+end
+
+function WomanService.getTeamSize(): number
+	return teamSize
+end
+
+-- For the automatic tests: a setting as it is right now.
+function WomanService.getSetting(name: string): any
+	return get(name)
 end
 
 -- She is sure of someone, wherever they are.

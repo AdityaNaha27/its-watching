@@ -690,6 +690,8 @@ local ScareConfig = {
 	-- lights back and wakes her a little more. Four power the lift.
 	Generator = {
 		Batteries = 4,
+		-- Already in the rack when the call ends, for a team of this many.
+		HeadStart = { [1] = 1 },
 		-- After the call its outline shows through the walls, until somebody is
 		-- this close and can see it. Then never again that shift.
 		FoundWithin = 18,
@@ -946,6 +948,34 @@ local ScareConfig = {
 		-- searches and while she runs, sees and hears this much further, and
 		-- stands still this much shorter when she sees someone.
 		PerBattery = { Search = 0.6, Chase = 0.2, Senses = 0.06, Spot = 0.08 },
+		-- Easier with one or two players still alive (Aditya, 31 December 2026).
+		-- What is not named here stays as it is for a team. `BatteryGain` is how
+		-- much of PerBattery counts. `RestsWhenLost`: she also rests after a chase
+		-- in which she caught nobody, for as long as CalmSeconds.
+		ForFew = {
+			[1] = {
+				SearchSpeed = 7.5,
+				ChaseSpeed = 13,
+				RockChance = 0.45,
+				RockSeconds = NumberRange.new(10, 16),
+				SpotSeconds = 2.3,
+				SpotSecondsNear = 0.9,
+				CalmSeconds = NumberRange.new(10, 15),
+				BatteryGain = 0,
+				RestsWhenLost = true,
+			},
+			[2] = {
+				SearchSpeed = 8.5,
+				ChaseSpeed = 14,
+				RockChance = 0.4,
+				RockSeconds = NumberRange.new(8, 13),
+				SpotSeconds = 1.9,
+				SpotSecondsNear = 0.75,
+				CalmSeconds = NumberRange.new(8, 12),
+				BatteryGain = 0.5,
+				RestsWhenLost = true,
+			},
+		},
 		-- With all four in she goes after whoever is nearest, even unseen, and
 		-- leaves this many seconds between one chase and the next.
 		HuntEvery = 4,
