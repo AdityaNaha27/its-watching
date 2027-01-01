@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig"))
+local WomanTaking = require(script.Parent.Parent:WaitForChild("WomanTaking"))
 local HidingPlace = require(script.Parent.Parent:WaitForChild("HidingPlace"))
 local HotelSounds = require(script.Parent.Parent:WaitForChild("HotelSounds"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
@@ -150,7 +151,7 @@ local function drawPrompt()
 	local character = localPlayer.Character
 	-- Some things read differently with a battery in hand.
 	local loaded = if target and character and character:GetAttribute("Carrying") then target:GetAttribute("CarryPrompt") else nil
-	local word = if isHiding then "Get out" elseif target then loaded or target:GetAttribute("Prompt") else nil
+	local word = if isHiding then (if WomanTaking.isOutside() then nil else "Get out") elseif target then loaded or target:GetAttribute("Prompt") else nil
 	local input = UserInputService.PreferredInput
 	local isTouch = input == Enum.PreferredInput.Touch
 	local text = ""

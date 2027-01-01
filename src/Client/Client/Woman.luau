@@ -21,6 +21,8 @@ export type Motion = {
 	-- How far she runs instead of walking, and holds out her arms, from 0 to 1.
 	run: number,
 	open: number,
+	-- How far she reaches out to seize someone right in front of her, from 0 to 1.
+	grab: number?,
 	-- Her face in rage, with her hair lifting away, from 0 to 1.
 	scream: number,
 	-- How far her head is turned, and tilted to one side, in degrees.
@@ -92,6 +94,22 @@ for letter, side in { L = 1, R = -1 } do
 	end
 end
 
+-- Both arms thrown forward, one hand at their face with its fingers spread, and
+-- the other lower, to take hold.
+local GRAB: Pose = {}
+for letter, side in { L = 1, R = -1 } do
+	local isFace = letter == "R"
+	GRAB["Clavicle" .. letter] = around(-16 * side)
+	GRAB["UpperArm" .. letter] = around((if isFace then -80 else -70) * side) * sideways((if isFace then 5 else 15) * side) * CFrame.Angles(math.rad(-50), 0, 0)
+	GRAB["LowerArm" .. letter] = around(-10 * side)
+	GRAB["Hand" .. letter] = sideways((if isFace then 34 else 8) * side)
+	for place, finger in { "Index", "Middle", "Ring", "Pinky" } do
+		GRAB[finger .. "1" .. letter] = around((place - 2.5) * 13 * side) * sideways(-12 * side)
+		GRAB[finger .. "2" .. letter] = sideways(-20 * side)
+		GRAB[finger .. "3" .. letter] = sideways(-26 * side)
+	end
+end
+
 -- How far a leg is forward at some point of the walk, from -1 to 1.
 local function swing(steps: number, side: number): number
 	return math.sin(steps * math.pi + (if side > 0 then 0 else math.pi))
@@ -160,6 +178,9 @@ function Woman.build(): Woman
 			if motion.open > 0.001 and OPEN[name] then
 				still = still:Lerp(OPEN[name], motion.open)
 			end
+			if motion.grab and motion.grab > 0.001 and GRAB[name] then
+				still = still:Lerp(GRAB[name], motion.grab)
+			end
 			if motion.scream > 0.001 and (name:sub(1, 4) == "Face" or name:sub(1, 4) == "Hair") then
 				still = still:Lerp(SCREAM[name] or CFrame.identity, motion.scream)
 			end
@@ -167,7 +188,7 @@ function Woman.build(): Woman
 		end
 		local run = motion.run
 		local thighMost, kneeMost = (THIGH + RUN_THIGH * run) * walk, (KNEE + RUN_KNEE * run) * walk
-		local held = (1 - motion.rock) * (1 - motion.open)
+		local held = (1 - motion.rock) * (1 - motion.open) * (1 - (motion.grab or 0))
 		-- Turned as seen from the joint it hangs on.
 		local function add(name: string, turned: CFrame)
 			pose[name] = turned * pose[name]

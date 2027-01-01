@@ -2,7 +2,8 @@
 -- The Woman in White on floor 13. The server decides where she is and what she
 -- is doing, and WomanController draws her. She wanders, rocks her empty arms,
 -- goes to look when she hears something, and runs after whoever she sees. She
--- never sees or catches anyone who is hiding, or who is by the lift.
+-- never sees or catches anyone who is by the lift, or who is hiding, unless they
+-- have hidden in one place too long (StragglerService).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,7 +22,10 @@ local TowelRoomService = require(script.Parent:WaitForChild("TowelRoomService"))
 
 -- Door is waiting for one to open. Spot is the moment she sees someone, Wait is
 -- standing outside a hiding place. Meet and Tilt are only for FirstSightService.
-export type Mode = "Walk" | "Stand" | "Rock" | "Listen" | "Look" | "Door" | "Spot" | "Chase" | "Wait" | "Catch" | "Meet" | "Tilt"
+-- Halt is stopping dead beside someone who hid too long, Crane is her head
+-- turning to them, and Tear is taking the door off.
+export type Mode = "Walk" | "Stand" | "Rock" | "Listen" | "Look" | "Door" | "Spot" | "Chase" | "Wait" | "Catch" | "Meet" | "Tilt" | "Halt" | "Crane" | "Tear"
+export type Straggler = { player: Player, spot: Model, isDue: boolean }
 type Noise = { at: Vector3, loudness: number }
 type Person = { player: Player, character: Model, at: Vector3, stance: string, isLit: boolean, isHidden: boolean, isSafe: boolean }
 
@@ -68,6 +72,9 @@ local isAway = false
 -- The lift has power: she goes after everyone, whether she saw them or not.
 local isHunting = false
 local huntsAt = 0
+-- Whoever has hidden in one place too long, and whether she is taking them now.
+local straggler: Straggler? = nil
+local isTaking = false
 local caughtListeners: { (player: Player) -> () } = {}
 
 -- Calls the listener when she has caught someone, once their screen is black.
@@ -298,13 +305,18 @@ local function getDoorAhead(to: Vector3): Model?
 	return nil
 end
 
+-- It is time to take somebody out.
+local function isWanted(): boolean
+	return straggler ~= nil and straggler.isDue
+end
+
 -- Stands still doing something, unless she hears something. Returns whether she
 -- was left in peace.
 local function stay(this: number, doing: Mode, seconds: number, isDeaf: boolean?): boolean
 	setMode(doing)
 	local ends = os.clock() + seconds
 	while run == this and os.clock() < ends do
-		if spotted or (heard and not isDeaf) then
+		if spotted or (not isDeaf and (heard or isWanted())) then
 			return false
 		end
 		speed = 0
@@ -331,7 +343,8 @@ local function passDoor(this: number, door: Model, seconds: number)
 end
 
 -- Walks there. Returns false if she heard or saw something on the way.
-local function walkTo(this: number, goal: Vector3, isDeaf: boolean?): boolean
+-- If she is only passing she does not slow down at the end.
+local function walkTo(this: number, goal: Vector3, isDeaf: boolean?, isPassing: boolean?): boolean
 	local ways = map and map.findPath(at, goal)
 	if not ways then
 		return true
@@ -339,7 +352,7 @@ local function walkTo(this: number, goal: Vector3, isDeaf: boolean?): boolean
 	local index = 1
 	while run == this and index <= #ways do
 		local passed = RunService.Heartbeat:Wait()
-		if spotted or (heard and not isDeaf) then
+		if spotted or (not isDeaf and (heard or isWanted())) then
 			return false
 		end
 		local target = ways[index]
@@ -351,7 +364,7 @@ local function walkTo(this: number, goal: Vector3, isDeaf: boolean?): boolean
 		end
 		setMode("Walk")
 		local top = get("SearchSpeed") + getGain("Search")
-		if index == #ways then
+		if index == #ways and not isPassing then
 			-- Gently to a stop at the end.
 			top = math.min(top, math.max(((target - at) * FLAT).Magnitude * 3, 1.5))
 		end
@@ -377,11 +390,16 @@ end
 local function pickPlace(awayFrom: Vector3?, least: number?): Vector3
 	local people = getPeople()
 	local near = if #people > 0 then people[random:NextInteger(1, #people)].at else at
+	local within = Config.DriftWithin
+	-- Someone has hidden for long. She comes closer, as if by chance.
+	if straggler and not awayFrom then
+		near, within = straggler.spot:GetPivot().Position, Config.Straggler.WanderWithin
+	end
 	local best, highest = places[1], -math.huge
 	for _ = 1, 24 do
 		local place = places[random:NextInteger(1, #places)]
 		local toPerson = ((place - near) * FLAT).Magnitude
-		local score = random:NextNumber(0, 30) - math.max(toPerson - Config.DriftWithin, 0) - math.max(25 - ((place - at) * FLAT).Magnitude, 0) * 2
+		local score = random:NextNumber(0, 30) - math.max(toPerson - within, 0) - math.max(25 - ((place - at) * FLAT).Magnitude, 0) * 2
 		if awayFrom and least then
 			score -= math.max(least - ((place - awayFrom) * FLAT).Magnitude, 0) * 3
 		end
@@ -550,6 +568,146 @@ local function catch(this: number, person: Person)
 	end
 end
 
+-- Where she walks past a hiding place: from one point to another, and which way
+-- that is. In a narrow place she walks closer by, or starts nearer.
+local function getPass(spot: Model): (Vector3?, Vector3?)
+	local known = map :: WalkMap.WalkMap
+	local Numbers = Config.Straggler
+	local outside = spot:GetAttribute("Outside") :: CFrame
+	local ahead = (outside.LookVector * FLAT).Unit
+	local across = Vector3.new(-ahead.Z, 0, ahead.X)
+	local front = outside.Position * FLAT + Vector3.yAxis * Config.FloorHeight
+	for _, before in { Numbers.PassFrom, 6, 4, 2 } do
+		for _, out in { Numbers.PassOut, 0.5, -0.3 } do
+			local best, stop, nearest = nil :: Vector3?, nil :: Vector3?, math.huge
+			for side = -1, 1, 2 do
+				local from = front + ahead * out - across * side * before
+				local to = front + ahead * out + across * side * Numbers.PassBeyond
+				local distance = ((from - at) * FLAT).Magnitude
+				if distance < nearest and known.isClear(from, to) then
+					best, stop, nearest = from, to, distance
+				end
+			end
+			if best then
+				return best, stop
+			end
+		end
+	end
+	return nil, nil
+end
+
+-- Walks past whoever has hidden too long, stops dead, turns her head to them,
+-- tears the door off and pulls them out. They can still get away until she stops.
+local function takeOut(this: number, who: Straggler)
+	local player, spot = who.player, who.spot
+	local Numbers = Config.Straggler
+	local function isThere(): boolean
+		return run == this and not spotted and HidingService.getSpot(player) == spot
+	end
+	heard = nil
+	local from, stop = getPass(spot)
+	local outside = spot:GetAttribute("Outside") :: CFrame
+	local front = outside.Position * FLAT + Vector3.yAxis * Config.FloorHeight
+	if not from or not stop then
+		-- No room to walk past. She comes straight to it.
+		from = (map :: WalkMap.WalkMap).getNearest(front, 8)
+		stop = from
+	end
+	if not from or not stop then
+		-- She cannot get there at all, so she must not try for ever.
+		straggler = nil
+		stay(this, "Stand", 1, true)
+		return
+	end
+	if not walkTo(this, from, true, true) or not isThere() then
+		return
+	end
+	setMode("Walk")
+	while isThere() and not step(stop, get("SearchSpeed") + getGain("Search"), RunService.Heartbeat:Wait()) do
+		tell()
+	end
+	-- From here on there is no way out.
+	if not isThere() or not HidingService.trap(player, spot) then
+		return
+	end
+	isTaking = true
+	speed = 0
+	event:SetAttribute("Straggler", player.UserId)
+	event:SetAttribute("StragglerSpot", spot.Name)
+	setMode("Halt")
+	local function wait(seconds: number): boolean
+		local ends = os.clock() + seconds
+		while os.clock() < ends and run == this and HidingService.getSpot(player) == spot do
+			tell()
+			RunService.Heartbeat:Wait()
+		end
+		return run == this and HidingService.getSpot(player) == spot
+	end
+	local isHers = wait(Numbers.StillSeconds)
+	if isHers then
+		setMode("Crane")
+		if spot:GetAttribute("Stance") == "Crouch" then
+			-- From inside a crate only her feet can be seen, so all of her turns.
+			local along = facing
+			local toward = -(outside.LookVector * FLAT).Unit
+			for index, jerk in Numbers.Jerks do
+				local next = Numbers.Jerks[index + 1]
+				isHers = isHers and wait(0.05)
+				facing = along:Lerp(toward, jerk.To).Unit
+				isHers = isHers and wait((if next then next.At else Numbers.TurnSeconds + Numbers.PauseSeconds) - jerk.At - 0.05)
+			end
+		else
+			isHers = wait(Numbers.TurnSeconds + Numbers.PauseSeconds)
+		end
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if isHers and character and root and root:IsA("BasePart") then
+		local ahead = (outside.LookVector * FLAT).Unit
+		local beside = (stop - front) * FLAT
+		beside = if beside.Magnitude > 0.5 then (beside - ahead * beside:Dot(ahead)).Unit else Vector3.new(-ahead.Z, 0, ahead.X)
+		at = front + ahead * 0.2
+		facing = -ahead
+		safeUntil[player] = os.clock() + 60
+		-- Their view goes with her now, and not with the hiding place.
+		character:SetAttribute("Caught", true)
+		root.Anchored = true
+		setMode("Tear")
+		tell(true)
+		event:FireAllClients("Tear", player, spot)
+		-- The door lands on the side she did not come from.
+		task.spawn(HidingService.tearOpen, player, beside * 5.5 + ahead * 0.6, CFrame.lookAt(front + Vector3.yAxis * 3.1, front + ahead + Vector3.yAxis * 3.1))
+		-- She steps back as she pulls, so that they are right out of it.
+		local near, back = at, at + ahead * Numbers.PullBack
+		if not (map :: WalkMap.WalkMap).isClear(near, back) then
+			back = at + ahead * Numbers.PullBack / 2
+		end
+		local begun = os.clock()
+		while run == this and os.clock() - begun < Numbers.TearSeconds do
+			local part = math.clamp(((os.clock() - begun) / Numbers.TearSeconds - 0.35) / 0.55, 0, 1)
+			at = near:Lerp(back, part * part * (3 - 2 * part))
+			tell()
+			RunService.Heartbeat:Wait()
+		end
+		local person = getPerson(player)
+		if person and run == this then
+			catch(this, person)
+			if run == this then
+				stay(this, "Rock", pick("CalmSeconds"), true)
+			end
+		elseif character.Parent then
+			character:SetAttribute("Caught", nil)
+			root.Anchored = false
+		end
+	else
+		HidingService.untrap(player)
+	end
+	if run == this then
+		isTaking = false
+		heard = nil
+	end
+end
+
 -- Runs after someone until she has them, or has lost them. Returns whether she
 -- caught them.
 local function chase(this: number, player: Player): boolean
@@ -694,7 +852,7 @@ end
 local function live(this: number, isStanding: boolean)
 	local listenedAt, lookedAt = 0, 0
 	local senses = RunService.Heartbeat:Connect(function()
-		if isChasing or mode == "Spot" or mode == "Catch" then
+		if isChasing or isTaking or mode == "Spot" or mode == "Catch" then
 			return
 		end
 		local now = os.clock()
@@ -726,6 +884,8 @@ local function live(this: number, isStanding: boolean)
 				stay(this, "Rock", pick("CalmSeconds"), true)
 			end
 			huntsAt = os.clock() + Config.HuntEvery
+		elseif straggler and straggler.isDue then
+			takeOut(this, straggler)
 		elseif heard then
 			search(this)
 		else
@@ -743,7 +903,7 @@ local function vanish()
 	isHere = false
 	heard = nil
 	spotted = nil
-	isChasing = false
+	isChasing, isTaking = false, false
 	speed = 0
 	table.clear(sureness)
 	table.clear(visited)
@@ -883,6 +1043,17 @@ end
 function WomanService.setHunting(on: boolean)
 	isHunting = on
 	huntsAt = 0
+end
+
+-- For the automatic tests: where she would walk past a hiding place.
+function WomanService.getPass(spot: Model): (Vector3?, Vector3?)
+	getMap()
+	return getPass(spot)
+end
+
+-- Whoever has hidden in one place too long, or nil.
+function WomanService.setStraggler(who: Straggler?)
+	straggler = who
 end
 
 -- How many batteries are in the generator.

@@ -1021,6 +1021,43 @@ local ScareConfig = {
 		StepVolume = 0.25,
 		StepSpeed = 1.1,
 		StepFar = 45,
+
+		-- Someone who stays in one hiding place too long (Aditya's idea,
+		-- 1 January 2027). In seconds and studs.
+		Straggler = {
+			-- When she comes to wander near them, and when she takes them out the
+			-- next time she walks past.
+			Team = { DriftAfter = 90, TakeAfter = 120 },
+			Alone = { DriftAfter = 120, TakeAfter = 150 },
+			-- They have to be out of it for this long before it counts from nothing.
+			ForgetAfter = 20,
+			WanderWithin = 26,
+			-- She walks past them from this far before to this far beyond, and this
+			-- far out from where they would climb out.
+			PassFrom = 9,
+			PassBeyond = 2.4,
+			PassOut = 1.4,
+			-- She stops dead. Then her head comes round in three jerks, at these
+			-- times, and the last one is a snap. Then nothing for a moment.
+			StillSeconds = 2,
+			Jerks = {
+				{ At = 0, Seconds = 0.62, To = 0.34 },
+				{ At = 1.05, Seconds = 0.72, To = 0.72 },
+				{ At = 2.3, Seconds = 0.14, To = 1 },
+			},
+			TurnSeconds = 2.5,
+			PauseSeconds = 0.55,
+			-- The door goes at once, and this long after it she screams.
+			TearSeconds = 0.7,
+			-- How far she steps back with them.
+			PullBack = 1.7,
+			-- Both are our own (art/woman-in-white/torn_out.py).
+			JointsId = 98522744492166,
+			JointsVolume = 1.1,
+			TornId = 102304503460941,
+			TornVolume = 2.2,
+			TornFar = 110,
+		},
 	},
 
 	-- 16. Every sound stops, then one breath behind you.
