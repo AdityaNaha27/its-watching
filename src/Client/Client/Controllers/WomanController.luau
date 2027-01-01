@@ -52,8 +52,10 @@ type Catch = { player: Player, her: CFrame, begun: number, view: CFrame, hasScre
 local catching: Catch? = nil
 local isHeld = false
 -- This player is being pulled out of a hiding place.
-type Tear = { begun: number, view: CFrame }
+type Tear = { begun: number, view: CFrame, spot: Model }
 local tearing: Tear? = nil
+-- The place she is opening, for everyone who can see it.
+local opening: Model? = nil
 -- When she began what she is doing now.
 local mode = ""
 local since = 0
@@ -84,9 +86,27 @@ local function remove()
 	end
 end
 
+-- This player's own body would be in the way of what they see.
+local unseen: { [BasePart]: number } = {}
+local function hideBody()
+	local character = Players.LocalPlayer.Character
+	for _, part in if character then character:GetDescendants() else {} do
+		if part:IsA("BasePart") then
+			if not unseen[part] then
+				unseen[part] = part.LocalTransparencyModifier
+			end
+			part.LocalTransparencyModifier = 1
+		end
+	end
+end
+
 -- Gives this player their view back, looking away from the lift.
 local function letGo()
 	catching, tearing = nil, nil
+	for part, before in unseen do
+		part.LocalTransparencyModifier = before
+	end
+	table.clear(unseen)
 	if not isHeld then
 		return
 	end
@@ -123,6 +143,9 @@ local function drawCatch(body: Woman.Woman, now: Catch)
 		return
 	end
 	isHeld = true
+	if next(unseen) then
+		hideBody()
+	end
 	local face = body.getHead() * Vector3.new(0, 0.12, -0.45)
 	local closer = math.clamp(seconds / Config.ScreamSeconds, 0, 1)
 	local distance = Config.FaceFrom + (Config.FaceTo - Config.FaceFrom) * closer ^ 0.45
@@ -231,8 +254,11 @@ local function update(passed: number, params: RaycastParams)
 	walk = ease(walk, math.clamp(pace / (Config.SearchSpeed * 0.8), 0, 1), 7, passed)
 	run = ease(run, if mode == "Chase" then 1 else 0, 5, passed)
 	open = ease(open, if mode == "Spot" or mode == "Chase" or mode == "Catch" then 1 else 0, if mode == "Spot" then 2.6 else 5, passed)
-	grab = ease(grab, if mode == "Tear" then 1 else 0, if mode == "Tear" then 22 else 6, passed)
-	rage = if mode == "Catch" or mode == "Tear" then math.min(rage + passed / 0.09, 1) else ease(rage, 0, 5, passed)
+	local pose = if mode == "Tear" and opening then WomanTaking.getTearing(opening, doing) else nil
+	grab = if pose then pose.grab else ease(grab, 0, 6, passed)
+	open = if pose then pose.open else open
+	tilt = if pose then pose.tilt else tilt
+	rage = if pose then pose.scream elseif mode == "Catch" then math.min(rage + passed / 0.09, 1) else ease(rage, 0, 5, passed)
 	body.setFace(rage > 0.3)
 	strides += moved / (Woman.StepLength + (Woman.RunLength - Woman.StepLength) * run)
 
@@ -290,7 +316,7 @@ local function update(passed: number, params: RaycastParams)
 
 	body.moveTo(at)
 	if mode == "Meet" or (at.Position - Workspace.CurrentCamera.CFrame.Position).Magnitude < DRAWN_WITHIN then
-		duck = ease(duck, if isLowAhead(params) then 1 else 0, 8, passed)
+		duck = if pose then pose.duck else ease(duck, if isLowAhead(params) then 1 else 0, 8, passed)
 		body.setMotion({
 			steps = strides,
 			walk = walk,
@@ -299,6 +325,8 @@ local function update(passed: number, params: RaycastParams)
 			run = run,
 			open = open,
 			grab = grab,
+			grip = if pose then pose.grip else 0,
+			gripLow = if pose then pose.gripLow else 0,
 			scream = rage * (0.94 + 0.06 * math.sin(os.clock() * 60)),
 			turn = turn,
 			tilt = tilt,
@@ -311,9 +339,10 @@ local function update(passed: number, params: RaycastParams)
 		drawCatch(body, caught)
 	elseif torn then
 		isHeld = true
+		hideBody()
 		local camera = Workspace.CurrentCamera
 		camera.CameraType = Enum.CameraType.Scriptable
-		camera.CFrame = WomanTaking.getView(torn.view, body.getHead() * Vector3.new(0, 0.12, -0.45), os.clock() - torn.begun)
+		camera.CFrame = WomanTaking.getView(torn.spot, torn.view, at.Position, body.getHead() * Vector3.new(0, 0.12, -0.45), os.clock() - torn.begun)
 	end
 end
 
@@ -332,9 +361,10 @@ function WomanController.Start()
 	end)
 	event.OnClientEvent:Connect(function(action: string, player: Player, where: any)
 		if action == "Tear" and HotelController.isInside() then
-			WomanTaking.burst(where)
+			opening = where
+			WomanTaking.play(where)
 			if player == Players.LocalPlayer then
-				tearing = { begun = os.clock(), view = Workspace.CurrentCamera.CFrame }
+				tearing = { begun = os.clock(), view = Workspace.CurrentCamera.CFrame, spot = where }
 			end
 			return
 		elseif action ~= "Catch" or not HotelController.isInside() then

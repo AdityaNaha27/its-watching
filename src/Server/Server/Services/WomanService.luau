@@ -666,7 +666,10 @@ local function takeOut(this: number, who: Straggler)
 		local ahead = (outside.LookVector * FLAT).Unit
 		local beside = (stop - front) * FLAT
 		beside = if beside.Magnitude > 0.5 then (beside - ahead * beside:Dot(ahead)).Unit else Vector3.new(-ahead.Z, 0, ahead.X)
-		at = front + ahead * 0.2
+		-- Her hands land on the door.
+		local isLow = spot:GetAttribute("Stance") == "Crouch"
+		local gripOut = if isLow then Numbers.GripOutLow else Numbers.GripOut
+		at = front + ahead * gripOut
 		facing = -ahead
 		safeUntil[player] = os.clock() + 60
 		-- Their view goes with her now, and not with the hiding place.
@@ -676,16 +679,29 @@ local function takeOut(this: number, who: Straggler)
 		tell(true)
 		event:FireAllClients("Tear", player, spot)
 		-- The door lands on the side she did not come from.
-		task.spawn(HidingService.tearOpen, player, beside * 5.5 + ahead * 0.6, CFrame.lookAt(front + Vector3.yAxis * 3.1, front + ahead + Vector3.yAxis * 3.1))
-		-- She steps back as she pulls, so that they are right out of it.
-		local near, back = at, at + ahead * Numbers.PullBack
-		if not (map :: WalkMap.WalkMap).isClear(near, back) then
-			back = at + ahead * Numbers.PullBack / 2
+		local Times = Numbers.Tear
+		task.spawn(HidingService.tearOpen, player, beside * 5.5 + ahead * 0.6, Times.Rip)
+		-- Back with the door, in for them, and back again as she pulls.
+		local furthest = Numbers.PullBack
+		while furthest > 0.5 and not (map :: WalkMap.WalkMap).isClear(front, front + ahead * furthest) do
+			furthest -= 0.3
+		end
+		local inside = character:GetPivot()
+		local pulled = CFrame.lookAt(front + Vector3.yAxis * 3.1, front + ahead + Vector3.yAxis * 3.1)
+		local function glide(from: number, to: number, begins: number, ends: number, now: number): number
+			local part = math.clamp((now - begins) / (ends - begins), 0, 1)
+			return from + (to - from) * part * part * (3 - 2 * part)
 		end
 		local begun = os.clock()
-		while run == this and os.clock() - begun < Numbers.TearSeconds do
-			local part = math.clamp(((os.clock() - begun) / Numbers.TearSeconds - 0.35) / 0.55, 0, 1)
-			at = near:Lerp(back, part * part * (3 - 2 * part))
+		while run == this and os.clock() - begun < Times.Scream do
+			local now = os.clock() - begun
+			local out = glide(gripOut, math.min(Numbers.RipOut, furthest), Times.Rip, Times.Rip + 0.2, now)
+			out = glide(out, if isLow then Numbers.ReachOutLow else Numbers.ReachOut, Times.Reach, Times.Reach + 0.13, now)
+			out = glide(out, furthest, Times.Drag, Times.Scream, now)
+			at = front + ahead * out
+			if now > Times.Drag and character.Parent then
+				character:PivotTo(inside:Lerp(pulled, glide(0, 1, Times.Drag, Times.Scream, now)))
+			end
 			tell()
 			RunService.Heartbeat:Wait()
 		end

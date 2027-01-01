@@ -178,9 +178,10 @@ local function getLanding(spot: Spot, beside: Vector3): CFrame
 	return landing * box:ToObjectSpace(spot.door:GetPivot())
 end
 
--- Tears the door off and leaves it `beside` the place, which nobody can use any
--- more. Whoever is inside comes out at `to`. Something else must hold them.
-function HidingService.tearOpen(player: Player, beside: Vector3, to: CFrame)
+-- Pulls at the door for `strain` seconds, and then tears it off and leaves it
+-- `beside` the place, which nobody can use any more. Something else must hold
+-- whoever is inside, and take them out.
+function HidingService.tearOpen(player: Player, beside: Vector3, strain: number)
 	local spot = spotOf[player]
 	local character = spot and spot.character
 	if not spot or not character then
@@ -196,15 +197,21 @@ function HidingService.tearOpen(player: Player, beside: Vector3, to: CFrame)
 	if root then
 		root.Anchored = true
 	end
-	local from, closed, landing = character:GetPivot(), spot.door:GetPivot(), getLanding(spot, beside)
+	local closed, landing = spot.door:GetPivot(), getLanding(spot, beside)
+	local outward = (spot.model:GetAttribute("Outside") :: CFrame).LookVector
 	local begun = os.clock()
+	while spot.run == this and os.clock() - begun < strain do
+		-- It gives a little more each time.
+		local part = (os.clock() - begun) / strain
+		local pulled = 0.05 + 0.16 * part * math.abs(math.sin(part * 11))
+		spot.door:PivotTo((closed + outward * pulled) * CFrame.Angles(0, 0, math.rad(1.6) * part * math.sin(part * 23)))
+		RunService.Heartbeat:Wait()
+	end
+	begun = os.clock()
 	while spot.run == this do
 		local part = math.min((os.clock() - begun) / FLY_SECONDS, 1)
-		-- Up and over as it flies, and turning all the way.
-		spot.door:PivotTo(closed:Lerp(landing, part) + Vector3.yAxis * 2.4 * math.sin(math.pi * part))
-		if character.Parent then
-			character:PivotTo(from:Lerp(to, math.min(part * 1.3, 1)))
-		end
+		-- Out first, then aside, turning all the way.
+		spot.door:PivotTo(closed:Lerp(landing, part) + (Vector3.yAxis * 1.6 + outward * 1.3) * math.sin(math.pi * part))
 		if part == 1 then
 			break
 		end
@@ -212,7 +219,7 @@ function HidingService.tearOpen(player: Player, beside: Vector3, to: CFrame)
 	end
 	if wasLit then
 		-- When they wake up.
-		task.delay(3, function()
+		task.delay(4, function()
 			if character.Parent then
 				character:SetAttribute("Flashlight", true)
 			end

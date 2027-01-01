@@ -72,3 +72,28 @@ def torn():
     y=np.tanh(1.5*y); return verb(y,1.3,.3)
 if __name__=='__main__':
     j=save('WomanJoints.wav',joints(),.8); b=save('TornOpen.wav',torn(),.95)
+
+# DoorGrip: two hands land on a door and it groans as they pull, 0.42 s, before
+# TornOpen. Seized: a hand comes fast and takes hold, 0.1 s in.
+def grip():
+    n=int(.75*SR); y=np.zeros(n); r=np.random.default_rng(31)
+    def put(at,s,g):
+        i=int(at*SR); s=s/abs(s).max()*g; m=min(len(s),n-i); y[i:i+m]+=s[:m]
+    W=[(118,4,1.3),(205,6,1),(370,8,.8),(620,10,.5),(1040,10,.3),(1900,9,.15)]
+    for a,g,t in [(0,1,1),(.055,.8,1.12)]:
+        h=np.zeros(int(.4*SR)); k=int(.005*SR); h[:k]=r.standard_normal(k)*np.hanning(k); put(a,ring(h,[(f*t,q,z) for f,q,z in W]),g)
+    x=np.zeros(n); t=.1
+    while t<.42:
+        i=int(t*SR); L=int(r.uniform(.001,.003)*SR); x[i:i+L]+=r.uniform(.4,1)*((t-.05)/.37)*r.standard_normal(L)*np.hanning(L); t+=max(r.normal(1,.3),.3)/(38+70*t)
+    put(0,ring(x,W),.75)
+    y[int(.43*SR):]*=np.exp(-np.arange(n-int(.43*SR))/SR*30)
+    return verb(y,.5,.15)
+def seized():
+    n=int(.8*SR); r=np.random.default_rng(41); t=np.arange(n)/SR
+    sw=r.standard_normal(n)*np.where(t<.1,(t/.1)**2.2,np.exp(-(t-.1)*40)); y=.5*band(sw,300,2600)/abs(band(sw,300,2600)).max()
+    i=int(.1*SR); k=n-i; tt=np.arange(k)/SR
+    th=np.sin(2*np.pi*(74*tt+2.2*(1-np.exp(-tt*40))))*np.exp(-tt*16); sl=band(r.standard_normal(k)*np.exp(-tt*55),180,3200); cl=band(r.standard_normal(k)*np.exp(-((tt-.09)/.07)**2),500,3500)
+    y[i:]+=.95*th+.6*sl/abs(sl).max()+.16*cl/abs(cl).max()
+    return verb(np.tanh(1.3*y),.4,.12)
+if __name__=='__main__':
+    save('DoorGrip.wav',grip(),.85); save('Seized.wav',seized(),.9)

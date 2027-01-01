@@ -1047,16 +1047,28 @@ local ScareConfig = {
 			},
 			TurnSeconds = 2.5,
 			PauseSeconds = 0.55,
-			-- The door goes at once, and this long after it she screams.
-			TearSeconds = 0.7,
-			-- How far she steps back with them.
-			PullBack = 1.7,
+			-- Seconds from when her hands land on the door: it is torn off, she
+			-- stands there in the open, her hand comes, she drags them out, and she
+			-- screams. Each has to be seen for what it is (Aditya, 1 January 2027).
+			Tear = { Rip = 0.42, Reach = 1.02, Drag = 1.24, Scream = 1.6 },
+			-- Where she stands for it, out from where they would climb out.
+			GripOut = 0.95,
+			RipOut = 1.5,
+			ReachOut = -0.2,
+			-- She has to bend over a crate.
+			GripOutLow = 1.3,
+			ReachOutLow = -1,
+			PullBack = 1.9,
 			-- Both are our own (art/woman-in-white/torn_out.py).
 			JointsId = 98522744492166,
 			JointsVolume = 1.1,
 			TornId = 102304503460941,
 			TornVolume = 2.2,
 			TornFar = 110,
+			GripId = 139177419875029,
+			GripVolume = 1.3,
+			SeizedId = 109784653792949,
+			SeizedVolume = 1.5,
 		},
 	},
 

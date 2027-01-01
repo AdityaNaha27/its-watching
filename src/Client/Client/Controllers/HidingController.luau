@@ -22,6 +22,8 @@ local HidingController = {}
 local random = Random.new()
 -- How faint scratched words are to eyes that are used to the dark.
 local WORDS_FAINT = 0.3
+-- How well they see once she has her hands on the door.
+local TORN_BRIGHTNESS = 1.5
 local hatless: { [BasePart]: Model } = {}
 
 local function createSound(name: string, id: number, isLooped: boolean): Sound
@@ -147,8 +149,11 @@ function HidingController.Start()
 			heart:Stop()
 			local face = WomanTaking.head
 			if face then
-				eyes.CFrame = CFrame.lookAt(eyes.Position, face)
-				sight.Brightness = math.min(sight.Brightness, Config.SightBrightness)
+				-- From their own eyes, so that the boards, her fingers and the
+				-- way out can be seen too.
+				local from = Workspace.CurrentCamera.CFrame
+				eyes.CFrame = CFrame.lookAt(from * Vector3.new(0, 0.25, 0.1), face)
+				sight.Brightness = TORN_BRIGHTNESS
 			end
 			return
 		end

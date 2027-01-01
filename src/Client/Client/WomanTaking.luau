@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Woman
 local Numbers = Config.Straggler
+local Times = Numbers.Tear
 
 local WomanTaking = {}
 
@@ -22,7 +23,7 @@ local SPLINTERS = 26
 local random = Random.new()
 local event: Instance
 
-local joints: Sound, torn: Sound
+local joints: Sound, torn: Sound, grip: Sound, seized: Sound
 
 -- Whether the one she is after is this player.
 function WomanTaking.isMine(): boolean
@@ -119,18 +120,85 @@ function WomanTaking.burst(spot: Model)
 	dust:Emit(22)
 end
 
--- Where whoever was inside looks from, until she screams: thrown back by the
--- blow, and then dragged out toward her face.
-function WomanTaking.getView(view: CFrame, face: Vector3, seconds: number): CFrame
-	local part = math.clamp(seconds / Numbers.TearSeconds, 0, 1)
-	local away = face - view.Position
-	local back = -0.28 * math.sin(math.clamp(part / 0.3, 0, 1) * math.pi)
-	local drag = math.clamp((part - 0.35) / 0.65, 0, 1)
-	local at = view.Position + away.Unit * (back + math.max(away.Magnitude - Config.FaceFrom, 0) * drag ^ 2)
-	local shake = 0.16 * (1 - part) + 0.05
-	local shaken = Vector3.new(math.noise(seconds * 23, 2), math.noise(seconds * 23, 8), math.noise(seconds * 23, 14)) * shake * 2
-	local wanted = CFrame.lookAt(at + shaken, face)
-	return CFrame.new(wanted.Position) * view.Rotation:Lerp(wanted.Rotation, math.clamp(part / 0.25, 0, 1)) * CFrame.Angles(0, 0, 0.16 * math.sin(seconds * 21) * (1 - part))
+-- From 0 to 1 between two moments, gently at both ends.
+local function glide(begins: number, ends: number, now: number): number
+	local part = math.clamp((now - begins) / (ends - begins), 0, 1)
+	return part * part * (3 - 2 * part)
+end
+
+-- What her body does as she opens it. Her face stays still until her hand comes.
+export type Tearing = { grip: number, gripLow: number, open: number, grab: number, duck: number, scream: number, tilt: number }
+function WomanTaking.getTearing(spot: Model, now: number): Tearing
+	local isCrate = spot:GetAttribute("Stance") == "Crouch"
+	local holds = glide(0, 0.09, now) * (1 - glide(Times.Rip, Times.Rip + 0.14, now))
+	local reaches = glide(Times.Reach, Times.Reach + 0.1, now)
+	return {
+		grip = if isCrate then 0 else holds,
+		gripLow = if isCrate then holds else 0,
+		-- Flung apart with the door, and hanging open.
+		open = (glide(Times.Rip, Times.Rip + 0.14, now) - 0.6 * glide(Times.Rip + 0.16, Times.Reach, now)) * (1 - reaches),
+		grab = reaches,
+		duck = (if isCrate then 1.7 else 0.1) * holds + (if isCrate then 1.5 else 0.5) * reaches * (1 - glide(Times.Drag, Times.Scream, now)),
+		scream = glide(Times.Reach, Times.Reach + 0.16, now),
+		-- Looking them over, for a moment.
+		tilt = 17 * glide(Times.Rip + 0.2, Times.Reach, now) * (1 - reaches),
+	}
+end
+
+-- Where whoever was inside looks from, from when her hands land until she
+-- screams. They shrink back and face the door, see it go, and see her standing
+-- there. Then they are dragged out to her face. `her` is where her feet are.
+function WomanTaking.getView(spot: Model, view: CFrame, her: Vector3, face: Vector3, now: number): CFrame
+	local isCrate = spot:GetAttribute("Stance") == "Crouch"
+	local eye = spot:GetAttribute("Eye") :: CFrame
+	local home = eye * (if isCrate then CFrame.new(0, -0.15, 0.8) else CFrame.new(0, 0.1, 0.5))
+	local hands = her + Vector3.yAxis * (if isCrate then 3.2 else 5)
+	local chest = her + Vector3.yAxis * (if isCrate then 5.9 else 6.2)
+
+	local out = math.clamp((now - Times.Drag) / (Times.Scream - Times.Drag), 0, 1) ^ 1.7
+	local away = ((home.Position - face) * Vector3.new(1, 0, 1)).Unit
+	local at = view.Position:Lerp(home.Position, glide(0, 0.16, now))
+	-- Her hand comes right at their face.
+	at -= eye.RightVector * 0.3 * glide(Times.Reach - 0.1, Times.Reach + 0.1, now)
+	at = at:Lerp(face + away * Config.FaceFrom - Vector3.yAxis * 0.3, out)
+	local target = hands:Lerp(chest, glide(Times.Rip, Times.Rip + 0.28, now)):Lerp(face, glide(Times.Drag - 0.1, Times.Scream - 0.1, now))
+	-- A knock when her hands land, a big one when it goes, and one when she has them.
+	local function knock(when: number, size: number, seconds: number): number
+		return if now < when then 0 else size * math.max(1 - (now - when) / seconds, 0) ^ 2
+	end
+	local size = knock(0, 0.1, 0.2) + knock(Times.Rip, 0.2, 0.35) + knock(Times.Reach + 0.1, 0.16, 0.4)
+	local shaken = Vector3.new(math.noise(now * 21, 2), math.noise(now * 21, 8), math.noise(now * 21, 14)) * size * 2
+	local wanted = CFrame.lookAt(at + shaken, target + shaken * 0.5)
+	local roll = 0.1 * math.sin(math.pi * out) + size * 0.35 * math.sin(now * 24)
+	return CFrame.new(wanted.Position) * view.Rotation:Lerp(wanted.Rotation, glide(0, 0.16, now)) * CFrame.Angles(0, 0, roll)
+end
+
+-- Her hands land on it, it goes, and she takes hold of them, each with its sound.
+function WomanTaking.play(spot: Model)
+	local outside = spot:GetAttribute("Outside") :: CFrame
+	local where = Instance.new("Attachment")
+	where.Parent = Workspace.Terrain
+	where.WorldPosition = outside.Position
+	Debris:AddItem(where, 6)
+	local function start(sound: Sound)
+		place(sound, where, 60)
+		sound.TimePosition = 0
+		sound:Play()
+	end
+	start(grip)
+	task.delay(Times.Rip, function()
+		if event:GetAttribute("Mode") == "Tear" then
+			WomanTaking.burst(spot)
+		end
+	end)
+	task.delay(Times.Reach, function()
+		if event:GetAttribute("Mode") == "Tear" then
+			start(seized)
+		end
+	end)
+	task.delay(5, function()
+		grip.Parent, seized.Parent = SoundService, SoundService
+	end)
 end
 
 function WomanTaking.prepare(from: Instance)
@@ -144,6 +212,7 @@ function WomanTaking.prepare(from: Instance)
 		return sound
 	end
 	joints, torn = make("WomanJoints", Numbers.JointsId, Numbers.JointsVolume), make("TornOpen", Numbers.TornId, Numbers.TornVolume)
+	grip, seized = make("DoorGrip", Numbers.GripId, Numbers.GripVolume), make("Seized", Numbers.SeizedId, Numbers.SeizedVolume)
 end
 
 return WomanTaking

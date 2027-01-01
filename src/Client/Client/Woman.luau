@@ -23,6 +23,10 @@ export type Motion = {
 	open: number,
 	-- How far she reaches out to seize someone right in front of her, from 0 to 1.
 	grab: number?,
+	-- How far both hands hold on to something in front of her, like a door, and the
+	-- same for something low, like a lid.
+	grip: number?,
+	gripLow: number?,
 	-- Her face in rage, with her hair lifting away, from 0 to 1.
 	scream: number,
 	-- How far her head is turned, and tilted to one side, in degrees.
@@ -100,8 +104,8 @@ local GRAB: Pose = {}
 for letter, side in { L = 1, R = -1 } do
 	local isFace = letter == "R"
 	GRAB["Clavicle" .. letter] = around(-16 * side)
-	GRAB["UpperArm" .. letter] = around((if isFace then -80 else -70) * side) * sideways((if isFace then 5 else 15) * side) * CFrame.Angles(math.rad(-50), 0, 0)
-	GRAB["LowerArm" .. letter] = around(-10 * side)
+	GRAB["UpperArm" .. letter] = around((if isFace then -90 else -70) * side) * sideways((if isFace then 5 else 15) * side) * CFrame.Angles(math.rad(-50), 0, 0)
+	GRAB["LowerArm" .. letter] = around((if isFace then 5 else -10) * side)
 	GRAB["Hand" .. letter] = sideways((if isFace then 34 else 8) * side)
 	for place, finger in { "Index", "Middle", "Ring", "Pinky" } do
 		GRAB[finger .. "1" .. letter] = around((place - 2.5) * 13 * side) * sideways(-12 * side)
@@ -109,6 +113,26 @@ for letter, side in { L = 1, R = -1 } do
 		GRAB[finger .. "3" .. letter] = sideways(-26 * side)
 	end
 end
+
+-- Both hands on a door in front of her, fingers through the gaps, or low down on
+-- the edge of a lid.
+local function makeGrip(turned: number, raised: number, bent: number, wrist: number): Pose
+	local pose: Pose = {}
+	for letter, side in { L = 1, R = -1 } do
+		pose["Clavicle" .. letter] = around(-14 * side)
+		pose["UpperArm" .. letter] = around(turned * side) * sideways(raised * side) * CFrame.Angles(math.rad(-50), 0, 0)
+		pose["LowerArm" .. letter] = around(bent * side)
+		pose["Hand" .. letter] = sideways(wrist * side)
+		for place, finger in { "Index", "Middle", "Ring", "Pinky" } do
+			pose[finger .. "1" .. letter] = around((place - 2.5) * 9 * side)
+			pose[finger .. "2" .. letter] = sideways(-14 * side)
+			pose[finger .. "3" .. letter] = sideways(-38 * side)
+		end
+	end
+	return pose
+end
+local GRIP = makeGrip(-80, 15, 5, 14)
+local GRIP_LOW = makeGrip(-80, 5, 5, 0)
 
 -- How far a leg is forward at some point of the walk, from -1 to 1.
 local function swing(steps: number, side: number): number
@@ -181,6 +205,12 @@ function Woman.build(): Woman
 			if motion.grab and motion.grab > 0.001 and GRAB[name] then
 				still = still:Lerp(GRAB[name], motion.grab)
 			end
+			if motion.grip and motion.grip > 0.001 and GRIP[name] then
+				still = still:Lerp(GRIP[name], motion.grip)
+			end
+			if motion.gripLow and motion.gripLow > 0.001 and GRIP_LOW[name] then
+				still = still:Lerp(GRIP_LOW[name], motion.gripLow)
+			end
 			if motion.scream > 0.001 and (name:sub(1, 4) == "Face" or name:sub(1, 4) == "Hair") then
 				still = still:Lerp(SCREAM[name] or CFrame.identity, motion.scream)
 			end
@@ -188,7 +218,7 @@ function Woman.build(): Woman
 		end
 		local run = motion.run
 		local thighMost, kneeMost = (THIGH + RUN_THIGH * run) * walk, (KNEE + RUN_KNEE * run) * walk
-		local held = (1 - motion.rock) * (1 - motion.open) * (1 - (motion.grab or 0))
+		local held = (1 - motion.rock) * (1 - motion.open) * (1 - math.max(motion.grab or 0, motion.grip or 0, motion.gripLow or 0))
 		-- Turned as seen from the joint it hangs on.
 		local function add(name: string, turned: CFrame)
 			pose[name] = turned * pose[name]

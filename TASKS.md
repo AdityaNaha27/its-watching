@@ -79,7 +79,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.45 | Scarier, less cartoony icon, and the corridor picture as the first slide in place of the hotel poster | Both chosen by Aditya, approved by Roblox and put on the page on 31 December 2026. The game was not published |
 | 2.46 | Ground floor: the blocky magazine, the housekeeping list that sank into its table, and the blocky hole to crouch through | Found by Aditya while playing, fixed on 31 December 2026. In a solo playtest someone standing is stopped at the hole and someone crouching gets through. Every readable paper in the hotel measured against what lies under it: none sinks in. Not published |
 | 2.47 | The blocky button that calls the lift, now a brass one with a lit red glass | Asked for by Aditya on 31 December 2026. In the lobby and at all five hotel lift doors. LiftTest with 3 players: 13 checks, 0 failed. Not published |
-| 2.48 | The Woman in White takes whoever stays in one hiding place too long, and the words scratched in five wardrobes | Aditya's idea, plan approved and built 1 January 2027. StragglerTest: 36 checks with 3 players and 32 with 1, 0 failed. HidingTest, WomanChaseTest and LivesTest still pass. Not published. Waiting for Aditya to judge the sounds and the scare |
+| 2.48 | The Woman in White takes whoever stays in one hiding place too long, and the words scratched in five wardrobes | Aditya's idea, plan approved and built 1 January 2027. StragglerTest: 36 checks with 3 players and 32 with 1, 0 failed. HidingTest, WomanChaseTest and LivesTest still pass. Not published. Aditya likes the build-up and the sounds. The grab made clearer the same day at his request |
 
 ## Milestone 1 - Foundation and lobby
 
