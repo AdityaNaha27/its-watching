@@ -127,27 +127,30 @@ local function glide(begins: number, ends: number, now: number): number
 end
 
 -- What her body does as she opens it. Her face stays still until her hand comes.
-export type Tearing = { grip: number, gripLow: number, open: number, grab: number, duck: number, scream: number, tilt: number }
+export type Tearing = { grip: number, gripLow: number, open: number, grab: number, lift: number, duck: number, scream: number, tilt: number }
 function WomanTaking.getTearing(spot: Model, now: number): Tearing
 	local isCrate = spot:GetAttribute("Stance") == "Crouch"
 	local holds = glide(0, 0.09, now) * (1 - glide(Times.Rip, Times.Rip + 0.14, now))
 	local reaches = glide(Times.Reach, Times.Reach + 0.1, now)
+	local lifts = glide(Times.Drag, Times.Lifted, now)
 	return {
 		grip = if isCrate then 0 else holds,
 		gripLow = if isCrate then holds else 0,
 		-- Flung apart with the door, and hanging open.
 		open = (glide(Times.Rip, Times.Rip + 0.14, now) - 0.6 * glide(Times.Rip + 0.16, Times.Reach, now)) * (1 - reaches),
 		grab = reaches,
-		duck = (if isCrate then 1.7 else 0.1) * holds + (if isCrate then 1.5 else 0.5) * reaches * (1 - glide(Times.Drag, Times.Scream, now)),
-		scream = glide(Times.Reach, Times.Reach + 0.16, now),
-		-- Looking them over, for a moment.
-		tilt = 17 * glide(Times.Rip + 0.2, Times.Reach, now) * (1 - reaches),
+		lift = lifts,
+		duck = (if isCrate then 1.7 else 0.1) * holds + (if isCrate then 1.5 else 0.5) * reaches * (1 - glide(Times.Drag, Times.Out, now)),
+		-- Her face goes still again while she lifts them.
+		scream = glide(Times.Reach, Times.Reach + 0.16, now) * (1 - glide(Times.Drag + 0.1, Times.Out + 0.1, now)),
+		-- Looking them over, for a moment, and once more with their face at hers.
+		tilt = 17 * glide(Times.Rip + 0.2, Times.Reach, now) * (1 - reaches) + 15 * glide(Times.Lifted - 0.25, Times.Scream - 0.1, now),
 	}
 end
 
 -- Where whoever was inside looks from, from when her hands land until she
 -- screams. They shrink back and face the door, see it go, and see her standing
--- there. Then they are dragged out to her face. `her` is where her feet are.
+-- there. Then they are dragged out and lifted to her face, which is still. `her` is where her feet are.
 function WomanTaking.getView(spot: Model, view: CFrame, her: Vector3, face: Vector3, now: number): CFrame
 	local isCrate = spot:GetAttribute("Stance") == "Crouch"
 	local eye = spot:GetAttribute("Eye") :: CFrame
@@ -155,13 +158,13 @@ function WomanTaking.getView(spot: Model, view: CFrame, her: Vector3, face: Vect
 	local hands = her + Vector3.yAxis * (if isCrate then 3.2 else 5)
 	local chest = her + Vector3.yAxis * (if isCrate then 5.9 else 6.2)
 
-	local out = math.clamp((now - Times.Drag) / (Times.Scream - Times.Drag), 0, 1) ^ 1.7
+	local out = math.clamp((now - Times.Drag) / (Times.Lifted - Times.Drag), 0, 1) ^ 1.7
 	local away = ((home.Position - face) * Vector3.new(1, 0, 1)).Unit
 	local at = view.Position:Lerp(home.Position, glide(0, 0.16, now))
 	-- Her hand comes right at their face.
 	at -= eye.RightVector * 0.3 * glide(Times.Reach - 0.1, Times.Reach + 0.1, now)
 	at = at:Lerp(face + away * Config.FaceFrom - Vector3.yAxis * 0.3, out)
-	local target = hands:Lerp(chest, glide(Times.Rip, Times.Rip + 0.28, now)):Lerp(face, glide(Times.Drag - 0.1, Times.Scream - 0.1, now))
+	local target = hands:Lerp(chest, glide(Times.Rip, Times.Rip + 0.28, now)):Lerp(face, glide(Times.Drag - 0.1, Times.Lifted - 0.1, now))
 	-- A knock when her hands land, a big one when it goes, and one when she has them.
 	local function knock(when: number, size: number, seconds: number): number
 		return if now < when then 0 else size * math.max(1 - (now - when) / seconds, 0) ^ 2

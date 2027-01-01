@@ -542,6 +542,7 @@ local function catch(this: number, person: Person)
 		task.wait(0.45)
 		if root.Parent then
 			character:SetAttribute("Caught", nil)
+			character:SetAttribute("Held", nil)
 			root.Anchored = false
 			if run == this then
 				local spot = Config.WakeAt + Vector3.new((player.UserId % 3 - 1) * 1.6, 0, 0)
@@ -687,7 +688,12 @@ local function takeOut(this: number, who: Straggler)
 			furthest -= 0.3
 		end
 		local inside = character:GetPivot()
-		local pulled = CFrame.lookAt(front + Vector3.yAxis * 3.1, front + ahead + Vector3.yAxis * 3.1)
+		-- At arm's length, by the neck, even with a wall close behind her.
+		local head = character:FindFirstChild("Head")
+		local neck = if head and head:IsA("BasePart") then head.Position.Y - head.Size.Y / 2 - root.Position.Y else 0.95
+		local held = front + ahead * math.min(furthest - Numbers.ArmsLength, 0) + Vector3.yAxis * (Numbers.NeckAt.Out - neck)
+		local pulled = CFrame.lookAt(held, held + ahead)
+		local up = Numbers.NeckAt.Lifted - Numbers.NeckAt.Out
 		local function glide(from: number, to: number, begins: number, ends: number, now: number): number
 			local part = math.clamp((now - begins) / (ends - begins), 0, 1)
 			return from + (to - from) * part * part * (3 - 2 * part)
@@ -697,10 +703,16 @@ local function takeOut(this: number, who: Straggler)
 			local now = os.clock() - begun
 			local out = glide(gripOut, math.min(Numbers.RipOut, furthest), Times.Rip, Times.Rip + 0.2, now)
 			out = glide(out, if isLow then Numbers.ReachOutLow else Numbers.ReachOut, Times.Reach, Times.Reach + 0.13, now)
-			out = glide(out, furthest, Times.Drag, Times.Scream, now)
+			out = glide(out, furthest, Times.Drag, Times.Out, now)
 			at = front + ahead * out
 			if now > Times.Drag and character.Parent then
-				character:PivotTo(inside:Lerp(pulled, glide(0, 1, Times.Drag, Times.Scream, now)))
+				local part = glide(0, 1, Times.Drag, Times.Out, now)
+				local lifted = glide(0, up, Times.Out - 0.1, Times.Lifted, now)
+				character:PivotTo(inside:Lerp(pulled, part) + Vector3.yAxis * lifted)
+				if not character:GetAttribute("Held") then
+					-- HidingBodyController has them hang from her hand.
+					character:SetAttribute("Held", true)
+				end
 			end
 			tell()
 			RunService.Heartbeat:Wait()
@@ -713,6 +725,7 @@ local function takeOut(this: number, who: Straggler)
 			end
 		elseif character.Parent then
 			character:SetAttribute("Caught", nil)
+			character:SetAttribute("Held", nil)
 			root.Anchored = false
 		end
 	else

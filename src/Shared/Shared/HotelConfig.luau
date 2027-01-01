@@ -221,6 +221,11 @@ local HotelConfig = {
 		HeartVolume = 0.2,
 		BreathVolume = 1.4,
 		BreathEvery = 3.4,
+		-- How teammates see whoever is inside: arms folded, and ducked at most
+		-- this far so that hair and hats stay under the lid. Anything wider than
+		-- the place by this much is not shown. Held by the neck, they weaken over
+		-- ChokeSeconds.
+		Body = { FoldSpeed = 14, Headroom = 0.24, MostDrop = 2.2, Overhang = 0.04, ChokeSeconds = 3.6 },
 	},
 
 	-- The air on floor 13. Thick with dust: without a flashlight there is

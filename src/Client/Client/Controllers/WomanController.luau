@@ -41,7 +41,7 @@ local steps: Sound? = nil
 local at = CFrame.identity
 local strides, lastStep = 0, 0
 local walk, rock, duck, turn, tilt = 0, 0, 0, 0, 0
-local run, open, rage, grab = 0, 0, 0, 0
+local run, open, rage, grab, lift = 0, 0, 0, 0, 0
 -- What this player hears when she sees them, and when she sees somebody else.
 local nearBreath: WomanBreath.Breath? = nil
 local farBreath: WomanBreath.Breath? = nil
@@ -136,7 +136,7 @@ local function drawCatch(body: Woman.Woman, now: Catch)
 		local far = if isMe then 0 else getFar(now.her.Position)
 		local scream = nextScream or WomanScream.prepare()
 		nextScream = nil
-		scream.play((1 - far) ^ 2, far)
+		scream.play((1 - far) ^ 1.5, far)
 		scream.destroy()
 	end
 	if not isMe then
@@ -174,7 +174,7 @@ local function create(where: CFrame): Woman.Woman
 	local body = Woman.build()
 	at = where
 	walk, rock, duck, turn, tilt = 0, 0, 0, 0, 0
-	run, open, rage, grab = 0, 0, 0, 0
+	run, open, rage, grab, lift = 0, 0, 0, 0, 0
 	body.moveTo(at)
 	body.model.Parent = Workspace
 	local mouth = Instance.new("Attachment")
@@ -253,10 +253,12 @@ local function update(passed: number, params: RaycastParams)
 	local pace = moved / math.max(passed, 1e-3)
 	walk = ease(walk, math.clamp(pace / (Config.SearchSpeed * 0.8), 0, 1), 7, passed)
 	run = ease(run, if mode == "Chase" then 1 else 0, 5, passed)
-	open = ease(open, if mode == "Spot" or mode == "Chase" or mode == "Catch" then 1 else 0, if mode == "Spot" then 2.6 else 5, passed)
+	open = ease(open, if mode == "Spot" or mode == "Chase" or (mode == "Catch" and lift < 0.01) then 1 else 0, if mode == "Spot" then 2.6 else 5, passed)
 	local pose = if mode == "Tear" and opening then WomanTaking.getTearing(opening, doing) else nil
 	grab = if pose then pose.grab else ease(grab, 0, 6, passed)
 	open = if pose then pose.open else open
+	-- She screams with them still in her hands.
+	lift = if pose then pose.lift elseif mode == "Catch" then lift else ease(lift, 0, 6, passed)
 	tilt = if pose then pose.tilt else tilt
 	rage = if pose then pose.scream elseif mode == "Catch" then math.min(rage + passed / 0.09, 1) else ease(rage, 0, 5, passed)
 	body.setFace(rage > 0.3)
@@ -327,6 +329,7 @@ local function update(passed: number, params: RaycastParams)
 			grab = grab,
 			grip = if pose then pose.grip else 0,
 			gripLow = if pose then pose.gripLow else 0,
+			lift = lift,
 			scream = rage * (0.94 + 0.06 * math.sin(os.clock() * 60)),
 			turn = turn,
 			tilt = tilt,

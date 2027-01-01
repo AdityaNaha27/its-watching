@@ -27,6 +27,8 @@ export type Motion = {
 	-- same for something low, like a lid.
 	grip: number?,
 	gripLow: number?,
+	-- How far she holds someone up in front of her face, from 0 to 1.
+	lift: number?,
 	-- Her face in rage, with her hair lifting away, from 0 to 1.
 	scream: number,
 	-- How far her head is turned, and tilted to one side, in degrees.
@@ -98,20 +100,18 @@ for letter, side in { L = 1, R = -1 } do
 	end
 end
 
--- Both arms thrown forward, one hand at their face with its fingers spread, and
--- the other lower, to take hold.
-local GRAB: Pose = {}
-for letter, side in { L = 1, R = -1 } do
-	local isFace = letter == "R"
-	GRAB["Clavicle" .. letter] = around(-16 * side)
-	GRAB["UpperArm" .. letter] = around((if isFace then -90 else -70) * side) * sideways((if isFace then 5 else 15) * side) * CFrame.Angles(math.rad(-50), 0, 0)
-	GRAB["LowerArm" .. letter] = around((if isFace then 5 else -10) * side)
-	GRAB["Hand" .. letter] = sideways((if isFace then 34 else 8) * side)
-	for place, finger in { "Index", "Middle", "Ring", "Pinky" } do
-		GRAB[finger .. "1" .. letter] = around((place - 2.5) * 13 * side) * sideways(-12 * side)
-		GRAB[finger .. "2" .. letter] = sideways(-20 * side)
-		GRAB[finger .. "3" .. letter] = sideways(-26 * side)
-	end
+-- One arm thrown forward, its hand at their face with the fingers spread. The
+-- other one stays where it is.
+local GRAB: Pose = {
+	ClavicleR = around(16),
+	UpperArmR = around(90) * sideways(-5) * CFrame.Angles(math.rad(-50), 0, 0),
+	LowerArmR = around(-5),
+	HandR = sideways(-34),
+}
+for place, finger in { "Index", "Middle", "Ring", "Pinky" } do
+	GRAB[finger .. "1R"] = around((place - 2.5) * -13) * sideways(12)
+	GRAB[finger .. "2R"] = sideways(20)
+	GRAB[finger .. "3R"] = sideways(26)
 end
 
 -- Both hands on a door in front of her, fingers through the gaps, or low down on
@@ -133,6 +133,35 @@ local function makeGrip(turned: number, raised: number, bent: number, wrist: num
 end
 local GRIP = makeGrip(-80, 15, 5, 14)
 local GRIP_LOW = makeGrip(-80, 5, 5, 0)
+-- Somebody held up by the neck at the end of one arm, palm at their throat and
+-- the thumb on the other side of it, while the other arm just hangs there
+-- (Aditya, 1 January 2027). In degrees, for her right arm.
+local LIFT: Pose = {}
+for name, turned in
+	{
+		ClavicleR = { 0, 14, 0 },
+		UpperArmR = { -51, 62, 43 },
+		LowerArmR = { 9, 43, 52 },
+		HandR = { 56, -27, 71 },
+		Thumb1R = { -1, 18, -28 },
+		Thumb2R = { -5, 2, -12 },
+		Thumb3R = { 42, -80, 108 },
+		Index1R = { 2, 10, -2 },
+		Index2R = { 3, -1, -16 },
+		Index3R = { 4, -2, -21 },
+		Middle1R = { 0, 0, -2 },
+		Middle2R = { 1, 0, -16 },
+		Middle3R = { 1, 0, -22 },
+		Ring1R = { -2, -10, -2 },
+		Ring2R = { -2, 1, -16 },
+		Ring3R = { -3, 1, -22 },
+		Pinky1R = { -4, -20, -3 },
+		Pinky2R = { -5, 2, -15 },
+		Pinky3R = { -6, 2, -21 },
+	}
+do
+	LIFT[name] = CFrame.Angles(math.rad(turned[1]), math.rad(turned[2]), math.rad(turned[3]))
+end
 
 -- How far a leg is forward at some point of the walk, from -1 to 1.
 local function swing(steps: number, side: number): number
@@ -211,6 +240,9 @@ function Woman.build(): Woman
 			if motion.gripLow and motion.gripLow > 0.001 and GRIP_LOW[name] then
 				still = still:Lerp(GRIP_LOW[name], motion.gripLow)
 			end
+			if motion.lift and motion.lift > 0.001 and LIFT[name] then
+				still = still:Lerp(LIFT[name], motion.lift)
+			end
 			if motion.scream > 0.001 and (name:sub(1, 4) == "Face" or name:sub(1, 4) == "Hair") then
 				still = still:Lerp(SCREAM[name] or CFrame.identity, motion.scream)
 			end
@@ -218,7 +250,7 @@ function Woman.build(): Woman
 		end
 		local run = motion.run
 		local thighMost, kneeMost = (THIGH + RUN_THIGH * run) * walk, (KNEE + RUN_KNEE * run) * walk
-		local held = (1 - motion.rock) * (1 - motion.open) * (1 - math.max(motion.grab or 0, motion.grip or 0, motion.gripLow or 0))
+		local held = (1 - motion.rock) * (1 - motion.open) * (1 - math.max(motion.grab or 0, motion.grip or 0, motion.gripLow or 0, motion.lift or 0))
 		-- Turned as seen from the joint it hangs on.
 		local function add(name: string, turned: CFrame)
 			pose[name] = turned * pose[name]

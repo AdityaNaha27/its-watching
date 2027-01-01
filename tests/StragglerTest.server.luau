@@ -105,6 +105,26 @@ local ok, err = pcall(function()
 	check("she can walk past every hiding place", #cannot == 0, table.concat(cannot, ", "))
 	check("and it looks like walking past", #short == 0, table.concat(short, ", "))
 
+	if size > 1 then
+		-- What a teammate sees of somebody in there.
+		for _, name in { "HidingSpot6", "HidingSpot1" } do
+			away()
+			hide(a, name)
+			task.wait(2.5)
+			local out = all[name]:GetAttribute("Outside")
+			b.Character:PivotTo(CFrame.lookAt(out.Position + Vector3.zAxis * 8, out.Position))
+			task.wait(1)
+			seen[b] = nil
+			remote:FireClient(b, "packed", a, all[name])
+			waitFor(function() return seen[b] end, 5)
+			local now = seen[b] or {}
+			check(`nobody sticks out of {name}`, now.wide and now.wide < -0.15 and now.high < 0, `{now.name} {now.wide}, top {now.high} {now.more}`)
+			remote:FireClient(a, "use", all[name])
+			waitFor(function() return Hiding.getSpot(a) == nil end, 5)
+			task.wait(1)
+		end
+	end
+
 	local limit = if size == 1 then 12 else 9
 	away()
 	Woman.appearAt(near("HidingSpot7", 30), Vector3.new(0, 0, 1))
@@ -129,9 +149,11 @@ local ok, err = pcall(function()
 	check("but not her feet", ((state().at - stood) * FLAT).Magnitude < 0.05)
 	check("tears it open", waitFor(function() return mode() == "Tear" end, 5))
 	check("they are out of it, and held", waitFor(function() return not Hiding.isHidden(a) and a.Character.HumanoidRootPart.Anchored end, 1))
-	check("screams", waitFor(function() return mode() == "Catch" end, 2))
+	check("screams", waitFor(function() return mode() == "Catch" end, 4))
+	check("holds them up, eyes level with hers", math.abs(a.Character.Head.Position.Y - 187.3) < 0.5 and a.Character:GetAttribute("Held") == true, a.Character.Head.Position.Y)
 	check("wakes up by the lift", waitFor(function() return pos(a).Z < 960 and not a.Character.HumanoidRootPart.Anchored and not a.Character:GetAttribute("Caught") end, 5), pos(a))
 	check("one life gone", waitFor(function() return caught[a] == 1 and Lives.getLives(a) == 2 end, 3), `{caught[a]} {Lives.getLives(a)}`)
+	check("and lets go", a.Character:GetAttribute("Held") == nil)
 	check("nobody else", size == 1 or (not caught[b] and not caught[c]))
 	check("the door lies on the floor", math.abs(select(1, spot.Door:GetBoundingBox()).Position.Y - 180.2) < 0.5 and spot:GetAttribute("Broken") == true, select(1, spot.Door:GetBoundingBox()).Position)
 	a.Character:PivotTo(spot:GetAttribute("Outside")) task.wait(0.5)
@@ -170,7 +192,7 @@ local ok, err = pcall(function()
 		Woman.appearAt(Vector3.new(0, 180, 1050), Vector3.new(0, 0, 1))
 		hide(b, "HidingSpot1") task.wait(2) hide(c, "HidingSpot5")
 		check("the longest first", waitFor(function() return caught[b] or caught[c] end, 50) and caught[b] == 1 and not caught[c], `{caught[b]} {caught[c]}`)
-		check("then the other", waitFor(function() return caught[c] == 1 end, 60), mode())
+		check("then the other", waitFor(function() return caught[c] == 1 end, 80), mode())
 		task.wait(3)
 		-- Chasing someone comes first.
 		away()

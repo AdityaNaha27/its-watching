@@ -201,6 +201,29 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		local body = workspace:FindFirstChild("WomanInWhite")
 		local head = body and body:FindFirstChild("Head", true)
 		remote:FireServer("window", if body then { at = body:GetPivot().Position, head = head.WorldPosition.Y, glow = body:FindFirstChildWhichIsA("PointLight", true) ~= nil } else {})
+	elseif kind == "packed" then
+		-- How far somebody sticks out of the place they hide in, as seen from here.
+		local who, spot = ...
+		local fill = spot.PrimaryPart
+		local camera = workspace.CurrentCamera
+		camera.CFrame = CFrame.lookAt(camera.CFrame.Position, fill.Position)
+		task.wait(1)
+		game:GetService("RunService").PostSimulation:Wait()
+		local out = { wide = -99, high = -99, name = "" }
+		for _, part in who.Character:GetDescendants() do
+			local isWorn = part:IsA("BasePart") and part.Parent:IsA("Accessory")
+			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" and part.LocalTransparencyModifier < 1 and not part:FindFirstChildWhichIsA("WrapLayer") then
+				local at, half = fill.CFrame:ToObjectSpace(part.CFrame).Position, fill.Size / 2
+				local over = math.max(math.abs(at.X) - half.X, math.abs(at.Z) - half.Z)
+				if over > out.wide then out.wide, out.name = over, part.Name end
+				if isWorn or part.Name == "Head" then out.high = math.max(out.high, part.Position.Y + part.Size.Y / 2 - fill.Position.Y - half.Y) end
+			end
+		end
+		local inside = spot:GetAttribute("Inside")
+		local list = { `root {inside:ToObjectSpace(who.Character:GetPivot()).Position}`, `fill {fill.Size}` }
+		for _, n in { "Head", "UpperTorso", "RightUpperArm", "RightHand", "LeftHand" } do table.insert(list, `{n} {inside:ToObjectSpace(who.Character[n].CFrame).Position} {who.Character[n].Size}`) end
+		out.more = table.concat(list, "; ")
+		remote:FireServer("window", out)
 	elseif kind == "turnPipe" then require(script.Parent.Controllers.PipePuzzleController).getState().press((...))
 	elseif kind == "leavePipes" then ReplicatedStorage.PipeEvent:FireServer("Leave")
 	elseif kind == "cheatPipe" then ReplicatedStorage.PipeEvent:FireServer("Turn", (...))

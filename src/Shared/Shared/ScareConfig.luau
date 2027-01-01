@@ -1011,8 +1011,8 @@ local ScareConfig = {
 		ScreamLow = -4,
 		ScreamHigh = 2,
 		-- Up to this distance the others hear it in full, and it is faint here.
-		ScreamFull = 10,
-		ScreamFar = 90,
+		ScreamFull = 35,
+		ScreamFar = 230,
 		-- How far her face is from theirs, at first and at the end, in studs.
 		FaceFrom = 1.9,
 		FaceTo = 0.5,
@@ -1048,9 +1048,14 @@ local ScareConfig = {
 			TurnSeconds = 2.5,
 			PauseSeconds = 0.55,
 			-- Seconds from when her hands land on the door: it is torn off, she
-			-- stands there in the open, her hand comes, she drags them out, and she
-			-- screams. Each has to be seen for what it is (Aditya, 1 January 2027).
-			Tear = { Rip = 0.42, Reach = 1.02, Drag = 1.24, Scream = 1.6 },
+			-- stands there in the open, her hand comes, she drags them out, lifts them
+			-- off the floor to her eyes, looks at them in silence, and screams. Each
+			-- has to be seen for what it is, also by whoever stands beside it
+			-- (Aditya, 1 January 2027).
+			Tear = { Rip = 0.42, Reach = 1.02, Drag = 1.24, Out = 1.6, Lifted = 2.35, Scream = 2.9 },
+			-- How high above the floor her hand has them by the neck: as she drags
+			-- them out, and then with their eyes level with hers.
+			NeckAt = { Out = 5, Lifted = 6.7 },
 			-- Where she stands for it, out from where they would climb out.
 			GripOut = 0.95,
 			RipOut = 1.5,
@@ -1058,7 +1063,9 @@ local ScareConfig = {
 			-- She has to bend over a crate.
 			GripOutLow = 1.3,
 			ReachOutLow = -1,
-			PullBack = 1.9,
+			PullBack = 2.3,
+			-- How far from her she holds them, at the end of one arm.
+			ArmsLength = 3.1,
 			-- Both are our own (art/woman-in-white/torn_out.py).
 			JointsId = 98522744492166,
 			JointsVolume = 1.1,
