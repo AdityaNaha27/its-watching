@@ -39,6 +39,7 @@ local TAG = "HidingSpot"
 local PROMPT = "Hide inside"
 local TAKEN = "Someone is hiding here"
 local TRAPPED = "It won't open"
+local DESTROYED = "This hiding spot has been destroyed"
 -- How long a torn off door flies.
 local FLY_SECONDS = 0.4
 
@@ -213,6 +214,9 @@ function HidingService.tearOpen(player: Player, beside: Vector3, strain: number)
 		-- Out first, then aside, turning all the way.
 		spot.door:PivotTo(closed:Lerp(landing, part) + (Vector3.yAxis * 1.6 + outward * 1.3) * math.sin(math.pi * part))
 		if part == 1 then
+			-- It still offers itself, or a phone would have no button to press, and
+			-- then says what happened to it.
+			spot.model:SetAttribute("Prompt", PROMPT)
 			break
 		end
 		RunService.Heartbeat:Wait()
@@ -310,6 +314,10 @@ local function onUse(player: Player, object: Instance)
 	if not spot then
 		return
 	end
+	if spot.isBroken then
+		InteractionService.say(player, DESTROYED)
+		return
+	end
 	if spot.player then
 		InteractionService.say(player, TAKEN)
 		return
@@ -317,7 +325,7 @@ local function onUse(player: Player, object: Instance)
 	local character = player.Character
 	local root = character and getRoot(character)
 	-- Anchored means that something already holds them.
-	if spot.isMoving or spot.isBroken or not character or not root or root.Anchored then
+	if spot.isMoving or not character or not root or root.Anchored then
 		return
 	end
 	enter(player, spot, character, root)

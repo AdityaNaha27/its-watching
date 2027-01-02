@@ -159,6 +159,31 @@ local ok, err = pcall(function()
 	a.Character:PivotTo(spot:GetAttribute("Outside")) task.wait(0.5)
 	remote:FireClient(a, "use", spot) task.wait(0.8)
 	check("nobody can hide there any more", not Hiding.isHidden(a))
+	local function read(p, object) seen[p] = nil remote:FireClient(p, "message", object) waitFor(function() return seen[p] end, 3) return seen[p] or {} end
+	-- Brought here from far away, so the place has to load for them first.
+	local late = 0
+	local function try(p, object)
+		p.Character:PivotTo(object:GetAttribute("Outside"))
+		task.wait(0.5)
+		local begun = os.clock()
+		while os.clock() - begun < 8 do
+			seen[p] = nil
+			remote:FireClient(p, "has", object)
+			waitFor(function() return seen[p] end, 3)
+			if seen[p] and seen[p].has then break end
+			late += 1
+			task.wait(0.1)
+		end
+		task.wait(0.2)
+		remote:FireClient(p, "use", object) task.wait(0.8)
+		return read(p, object).text
+	end
+	local words = read(a, spot)
+	-- A line that comes while the last one is fading must still be seen.
+	local I = require(script.Parent.Services.InteractionService)
+	task.wait(5) I.say(a, "first") task.wait(3.8) I.say(a, "second") task.wait(1.2)
+	check("no line fades with the one before", read(a, spot).text == "second")
+	check("and it says why", words.text == "This hiding spot has been destroyed" and words.prompt == "Hide inside", `{words.text} {words.prompt}`)
 	away()
 
 	-- Leaving in time.
@@ -184,15 +209,26 @@ local ok, err = pcall(function()
 	check("caught again", waitFor(function() return caught[a] == 2 end, 5), caught[a])
 	check("two doors gone", all.HidingSpot6:GetAttribute("Broken") == true)
 	task.wait(3)
+	-- Not while she is about, or she takes whoever stands there.
+	Woman.hide()
+	if b then
+		local text = try(b, spot)
+		check("to a teammate too", text == "This hiding spot has been destroyed" and not Hiding.isHidden(b), `{text} late {late}`)
+		put(b, 0, 960)
+	end
+	local crate = try(a, all.HidingSpot6)
+	check("the crate says so too", crate == "This hiding spot has been destroyed" and not Hiding.isHidden(a), `{crate} late {late}`)
+	table.insert(results, `loaded late {late} times`)
 	away()
 
 	if size == 3 then
 		-- Two of them. The one who came first goes first.
 		task.wait(1)
 		Woman.appearAt(Vector3.new(0, 180, 1050), Vector3.new(0, 0, 1))
-		hide(b, "HidingSpot1") task.wait(2) hide(c, "HidingSpot5")
+		local isInB = hide(b, "HidingSpot1") task.wait(2) local isInC = hide(c, "HidingSpot5")
+		check("both get in", isInB and isInC, `{isInB} {isInC}`)
 		check("the longest first", waitFor(function() return caught[b] or caught[c] end, 50) and caught[b] == 1 and not caught[c], `{caught[b]} {caught[c]}`)
-		check("then the other", waitFor(function() return caught[c] == 1 end, 80), mode())
+		check("then the other", waitFor(function() return caught[c] == 1 end, 80), `{mode()} at {state().at} here {state().isHere} stayed {Straggler.getStayed(c)} in {Hiding.getSpot(c)} c {pos(c)} placed {c.Character:GetAttribute("Placed")} lives {Lives.getLives(c)}`)
 		task.wait(3)
 		-- Chasing someone comes first.
 		away()

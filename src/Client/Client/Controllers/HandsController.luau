@@ -65,7 +65,8 @@ end
 
 local function findTarget(): Instance?
 	local character = localPlayer.Character
-	if not character or not canAct() then
+	-- In her hands there is nothing to use, and no words over her face.
+	if not character or not canAct() or character:GetAttribute("Caught") then
 		return nil
 	end
 	-- From in there, the only thing within reach is the door.
@@ -107,14 +108,22 @@ local function toggleFlashlight()
 	flashlightEvent:FireServer(character:GetAttribute("Flashlight") ~= true)
 end
 
+local messageFade: Tween? = nil
 local function say(text: string)
 	messageCount += 1
+	-- Or the last line, still fading, would take this one with it.
+	if messageFade then
+		messageFade:Cancel()
+		messageFade = nil
+	end
 	local this = messageCount
 	message.Text = text
 	message.TextTransparency = 0
 	task.delay(Config.Interaction.MessageSeconds, function()
 		if messageCount == this then
-			TweenService:Create(message, TweenInfo.new(0.8), { TextTransparency = 1 }):Play()
+			local fade = TweenService:Create(message, TweenInfo.new(0.8), { TextTransparency = 1 })
+			messageFade = fade
+			fade:Play()
 		end
 	end)
 end

@@ -201,6 +201,17 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		local body = workspace:FindFirstChild("WomanInWhite")
 		local head = body and body:FindFirstChild("Head", true)
 		remote:FireServer("window", if body then { at = body:GetPivot().Position, head = head.WorldPosition.Y, glow = body:FindFirstChildWhichIsA("PointLight", true) ~= nil } else {})
+	elseif kind == "has" then
+		-- Whether it has streamed in here yet.
+		local object = (...)
+		remote:FireServer("window", { has = object ~= nil and object:IsDescendantOf(workspace) and object:FindFirstChildWhichIsA("BasePart", true) ~= nil })
+	elseif kind == "message" then
+		-- The last short line on screen, and whether `object` has a word to press.
+		local found = ""
+		for _, item in game:GetService("Players").LocalPlayer.PlayerGui.Hands:GetDescendants() do
+			if item:IsA("TextLabel") and item.Name == "Message" and item.TextTransparency < 0.5 then found = item.Text end
+		end
+		remote:FireServer("window", { text = found, prompt = (...):GetAttribute("Prompt") })
 	elseif kind == "packed" then
 		-- How far somebody sticks out of the place they hide in, as seen from here.
 		local who, spot = ...
