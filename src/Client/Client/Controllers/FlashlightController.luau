@@ -32,6 +32,7 @@ type Torch = {
 	lens: Part,
 	lights: { { light: SpotLight, brightness: number, isOwnOnly: boolean } },
 	isOn: boolean,
+	wasTaken: boolean,
 	-- 0 for out, 1 for as bright as it gets.
 	glow: number,
 	-- How bright it may be, with what it points at so close or so far.
@@ -47,6 +48,19 @@ type Torch = {
 }
 
 local FlashlightController = {}
+
+-- During a scare it does what the scare wants, and teammates' are not seen.
+local taken: boolean? = nil
+
+-- `on` is whether this player's own is lit, or nil to give it back.
+function FlashlightController.take(on: boolean?)
+	taken = on
+end
+
+-- What a scare has made of it, or nil.
+function FlashlightController.getTaken(): boolean?
+	return taken
+end
 
 local random = Random.new()
 
@@ -127,6 +141,7 @@ local function add(player: Player, character: Model)
 		lens = lens,
 		lights = lights,
 		isOn = false,
+		wasTaken = false,
 		glow = 0,
 		level = 1,
 		slipsAt = 0,
@@ -138,10 +153,12 @@ local function add(player: Player, character: Model)
 	}
 end
 
-local function setOn(torch: Torch, on: boolean)
+local function setOn(torch: Torch, on: boolean, isSilent: boolean)
 	torch.isOn = on
 	torch.slipsAt = os.clock() + random:NextNumber(Config.SlipEvery.Min, Config.SlipEvery.Max)
-	HotelSounds.play(if on then "FlashlightOn" else "FlashlightOff", torch.body)
+	if not isSilent then
+		HotelSounds.play(if on then "FlashlightOn" else "FlashlightOff", torch.body)
+	end
 end
 
 local function place(torch: Torch, at: CFrame, isOwn: boolean)
@@ -207,9 +224,13 @@ local function update(deltaTime: number)
 			continue
 		end
 		local on = character:GetAttribute("Flashlight") == true
-		if on ~= torch.isOn then
-			setOn(torch, on)
+		if taken ~= nil then
+			on = taken and player == Eyes.get()
 		end
+		if on ~= torch.isOn then
+			setOn(torch, on, taken ~= nil or torch.wasTaken)
+		end
+		torch.wasTaken = taken ~= nil
 		-- Never seen by whoever looks along it.
 		local isOwn = player == Eyes.get()
 		local shown = if on and not isOwn then 0 else 1

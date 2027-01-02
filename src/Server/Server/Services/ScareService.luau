@@ -793,6 +793,13 @@ function ScareService.reserve(name: string, label: string, seconds: number, quie
 	return true
 end
 
+-- The one that reserved it is over sooner than that.
+function ScareService.release(name: string)
+	if activeName == name then
+		activeName = nil
+	end
+end
+
 -- The team has had the jumpscare on the office cameras, so they know him.
 function ScareService.hasMetHim(): boolean
 	return (uses[BEHIND] or 0) > 0 and activeName ~= BEHIND

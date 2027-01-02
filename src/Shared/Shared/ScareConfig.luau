@@ -763,6 +763,57 @@ local ScareConfig = {
 		FaceAt = 0.72,
 		FieldOfView = 62,
 		Brightness = 1,
+		-- However long it takes for some, it is over for everyone by then.
+		LongestSeconds = 17,
+
+		-- Where there is a long clear way (Aditya's choice, 2 January 2027): the
+		-- lights die towards them, he stands at the far end, and in the dark he
+		-- comes running. In seconds and studs. Anywhere else it is as above.
+		Corridor = {
+			-- How far he has to have, and how far he can be.
+			Shortest = 17,
+			Longest = 46,
+			-- On floor 13 the dust hides everything further away.
+			LongestInDust = 27,
+			-- From one light to the next, slower at first.
+			FirstGap = 0.5,
+			LastGap = 0.24,
+			-- Lights this close die last, all at once.
+			LastWithin = 9,
+			-- Their own flashlight fails first, or nobody would see the rest. Where
+			-- there are no lights it takes longer about it.
+			TorchFails = 2,
+			TorchFailsAlone = 4,
+			TorchSeconds = 0.45,
+			-- If they look the other way, he waits so long for them to turn.
+			TurnSeconds = 4.5,
+			SeenDegrees = 52,
+			-- A light above him catches, he is under it, and it dies.
+			StandsAt = 25,
+			StandsAtInDust = 15.5,
+			-- He never starts his run closer than this, if there is room.
+			RunsFrom = 21,
+			StandSeconds = 1.25,
+			StandLight = 3,
+			StandFlickers = { { From = 0.05, To = 0.11 }, { From = 0.24, To = 0.3 }, { From = 0.42, To = 1.25 } },
+			DarkSeconds = 1,
+			-- His steps are heard before he is seen.
+			StepsAfter = 0.45,
+			-- He has come this part of the way when the flashlight catches him.
+			CaughtAt = 0.86,
+			RunSeconds = 0.9,
+			SlowestSpeed = 19,
+			FastestSpeed = 40,
+			StrideLength = 6.4,
+			-- From here on he jumps.
+			JumpFrom = 7.5,
+			-- He bends this far down to them on the way, in degrees.
+			Lean = 34,
+			-- And so many studs lower. His feet are out of sight by then.
+			Sink = 1.1,
+			LampVolume = 0.7,
+			StepVolume = 1.5,
+		},
 	},
 
 	-- Being caught by the Woman in White costs a life. Someone with none left

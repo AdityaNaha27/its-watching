@@ -29,13 +29,14 @@ local WomanService = require(script.Parent:WaitForChild("WomanService"))
 local SentScareService = {}
 
 local PRODUCT = "Jumpscare"
+local NAME = "SentScare"
 local STORE_NAME = "SentScarePreferences"
 -- On each player, true for those who do not want them.
 local OFF = "NoSentScares"
 -- Pressing the switch over and over is saved once.
 local SETTLE_SECONDS = 3
--- From the dark until the hotel is back.
-local LENGTH = Config.LungeAt + Config.ScreamSeconds + Config.BlackSeconds + Config.FadeSeconds
+-- It takes longer for some than for others.
+local LENGTH = Config.LongestSeconds
 
 -- When it may happen, by what else is going on.
 local CALM_ROOM = { Closed = true, Report = true }
@@ -49,6 +50,8 @@ local run = 0
 local isOnItsWay = false
 local readyAt = 0
 local saving: { [Player]: boolean } = {}
+-- Who has not seen it to the end yet.
+local watching: { [Player]: boolean } = {}
 
 -- Everyone it would reach.
 local function getTargets(buyer: Player): { Player }
@@ -100,10 +103,20 @@ local function mayAsk(player: Player): boolean
 		and #getTargets(player) > 0
 end
 
+-- Everyone can see again, so everything else goes on.
+local function checkOver()
+	if next(watching) == nil then
+		WomanService.thaw(Config.WomanStillAfter)
+		ScareService.release(NAME)
+	end
+end
+
 local function start(from: string, targets: { Player })
+	table.clear(watching)
 	WomanService.freeze(LENGTH + Config.WomanStillAfter)
-	ScareService.reserve("SentScare", "Jumpscare everyone", LENGTH, Config.QuietAfter)
+	ScareService.reserve(NAME, "Jumpscare everyone", LENGTH, Config.QuietAfter)
 	for _, player in targets do
+		watching[player] = true
 		event:FireClient(player, from)
 	end
 end
@@ -219,6 +232,11 @@ function SentScareService.Init()
 	event.OnServerEvent:Connect(function(player: Player, action: unknown, value: unknown)
 		if action == "Off" and type(value) == "boolean" then
 			setOff(player, value)
+		elseif action == "Done" then
+			if watching[player] then
+				watching[player] = nil
+				checkOver()
+			end
 		else
 			onRequest(player, action, value)
 		end
@@ -234,6 +252,7 @@ function SentScareService.Init()
 		run += 1
 		isOnItsWay = false
 		readyAt = 0
+		table.clear(watching)
 		event:FireAllClients(nil)
 		show()
 	end)
@@ -248,6 +267,10 @@ end
 function SentScareService.Start()
 	Players.PlayerAdded:Connect(load)
 	Players.PlayerRemoving:Connect(function(player)
+		if watching[player] then
+			watching[player] = nil
+			checkOver()
+		end
 		if saving[player] then
 			saving[player] = nil
 			save(player)

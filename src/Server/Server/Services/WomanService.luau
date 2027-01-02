@@ -1070,6 +1070,11 @@ function WomanService.freeze(seconds: number)
 	table.clear(sureness)
 end
 
+-- It was over sooner. She goes on after so many seconds.
+function WomanService.thaw(seconds: number)
+	frozenUntil = math.min(frozenUntil, os.clock() + seconds)
+end
+
 -- For the automatic tests, and for what will follow.
 function WomanService.getState(): { isHere: boolean, at: Vector3, facing: Vector3, speed: number, mode: Mode }
 	return { isHere = isHere, at = at, facing = facing, speed = speed, mode = mode }
