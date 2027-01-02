@@ -85,6 +85,7 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.51 | "Jumpscare everyone" for 30 Robux | Plan approved and built 2 January 2027. SentScareTest: 35 checks with 3 players, 0 failed. Not published. Still needed: Aditya looks at it, then the product on the Creator Hub and its number in `ShopConfig` |
 | 2.52 | The Observer really in the corridor for "Jumpscare everyone" | Chosen by Aditya and built 2 January 2027. Filmed on floors 7 and 13, also looking the wrong way. Not published. Aditya is happy with it |
 | 2.53 | The Observer looks into a wardrobe or a crate for "Jumpscare everyone" | Asked for and built 2 January 2027. SentScareTest: 38 checks with 3 players, 0 failed. HidingTest still passes. Filmed in both. Not published. Next: the room and behind you |
+| 2.54 | Reception's ceiling and chandelier no longer plain blocks | Asked for and built 2 January 2027: panelled wood, moulded column tops, plaster rose, brass chandelier with glass drops. Seen in a solo playtest, 60 frames a second on the laptop with and without them. Saved as version 550. Not published. Still needed: a look on a real phone |
 
 ## Milestone 1 - Foundation and lobby
 
