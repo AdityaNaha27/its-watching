@@ -814,6 +814,27 @@ local ScareConfig = {
 			LampVolume = 0.7,
 			StepVolume = 1.5,
 		},
+
+		-- In a wardrobe or a crate he comes to look in, and then opens it.
+		Hiding = {
+			-- Nothing to see and no heart to hear. Two steps, and then nothing.
+			DarkSeconds = 2,
+			StepsAt = { 0.45, 1.05 },
+			StepVolume = 1.3,
+			-- He is there as soon as they can see again, and moves further in.
+			LightSeconds = 0.5,
+			MoveSeconds = 1.45,
+			StareSeconds = 2.2,
+			LightColor = Color3.fromRGB(164, 182, 192),
+			Brightness = 5,
+			-- Where their eyes and his face are, as steps from the eyes at the gaps:
+			-- to the right, up, and ahead.
+			Wardrobe = { Eyes = Vector3.new(0.45, 0, 0.53), From = Vector3.new(0.98, 0, 1.24), To = Vector3.new(0.56, 0.02, 1.21) },
+			Crate = { Eyes = Vector3.new(0, 0, 0.3), From = Vector3.new(0.1, -0.62, 1.3), To = Vector3.new(0, 0, 1.24) },
+			BreathVolume = 1,
+			-- The Woman in White may be standing there already.
+			ClearOfHer = 7,
+		},
 	},
 
 	-- Being caught by the Woman in White costs a life. Someone with none left

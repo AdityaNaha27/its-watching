@@ -24,6 +24,8 @@ local random = Random.new()
 local WORDS_FAINT = 0.3
 -- How well they see once she has her hands on the door.
 local TORN_BRIGHTNESS = 1.5
+-- A scare has put out the little that they see, and holds their breath.
+local isTaken = false
 local hatless: { [BasePart]: Model } = {}
 
 local function createSound(name: string, id: number, isLooped: boolean): Sound
@@ -34,6 +36,10 @@ local function createSound(name: string, id: number, isLooped: boolean): Sound
 	sound.Volume = 0
 	sound.Parent = SoundService
 	return sound
+end
+
+function HidingController.take(taken: boolean)
+	isTaken = taken
 end
 
 -- Where inside a hiding place the most of her head can be seen from, close up to
@@ -246,7 +252,11 @@ function HidingController.Start()
 			sight.Brightness = math.max(sight.Brightness, Config.SightBrightness * (1 + 1.2 * math.clamp((dread - 0.5) / 1.5, 0, 1)))
 		end
 		heart.Volume = Config.HeartVolume * math.clamp(passed / 1.5, 0, 1) * math.clamp(1 - dread / 0.25, 0, 1)
-		if isOutside then
+		if isTaken then
+			sight.Brightness = 0
+			heart.Volume = 0
+		end
+		if isOutside or isTaken then
 			nextBreathAt = os.clock() + 1
 		elseif os.clock() > nextBreathAt then
 			local breath = breaths[random:NextInteger(1, #breaths)]

@@ -105,12 +105,22 @@ local function run()
 	local left = event:GetAttribute("ReadyAt") - workspace:GetServerTimeNow()
 	check("about a minute and a half between them", left > 40 and left < 100, left)
 	task.wait(left + 0.5)
+	-- This time he comes to a wardrobe.
+	local spot = workspace.Hotel.Floor13.HidingSpots.HidingSpot10
+	a.Character:PivotTo(CFrame.new(50.2, 183, 1052)) task.wait(2)
+	remote:FireClient(a, "use", spot)
+	check("someone hides", waitFor(function() return a.Character:GetAttribute("Hiding") == "HidingSpot10" end, 5)) task.wait(3)
+	local closed = spot.Door:GetPivot()
 	said[b] = {}
 	send(b, "Send")
 	check("sent from the menu, already paid", waitFor(function() return heard(b, "It is on its way") end, 3) and #offers == before)
 	check("only who wants it", comes(a, 18) and not look(c).on and not look(b).on)
+	check("he opens the door, for them alone", waitFor(function() return (look(a).door.Position - closed.Position).Magnitude > 0.01 or look(a).door.LookVector:Dot(closed.LookVector) < 0.9 end, 8) and spot.Door:GetPivot() == closed and look(b).door.LookVector:Dot(closed.LookVector) > 0.999)
 	check("says one name", waitFor(function() return heard(b, `You scared {a.DisplayName}`) end, 3))
-	task.wait(14)
+	task.wait(9)
+	local now = look(a)
+	check("the door is shut again and they are still in there", now.door.LookVector:Dot(closed.LookVector) > 0.999 and not now.on and now.away < 3 and a.Character:GetAttribute("Hiding") == "HidingSpot10", now.away)
+	task.wait(4)
 
 	-- In the middle of a chase it waits.
 	send(c, "Off", false)

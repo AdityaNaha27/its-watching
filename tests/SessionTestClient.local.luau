@@ -263,7 +263,8 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		local lit, seen = 0, 0
 		for _, light in workspace.Hotel.Floor13:QueryDescendants("Light") do if light.Enabled then lit += 1 end end
 		for _, other in game:GetService("Players"):GetPlayers() do local torso = other ~= me and other.Character and other.Character:FindFirstChild("UpperTorso") if torso and torso.LocalTransparencyModifier == 0 then seen += 1 end end
-		remote:FireServer("window", { lit = lit, seen = seen, on = now.isOn, text = now.text, away = head and (workspace.CurrentCamera.CFrame.Position - head.Position).Magnitude, stage = workspace:FindFirstChild("SentScare") ~= nil, menu = menu.Enabled, send = menu.Window.SendButton.Visible, note = menu.Window.SendButton.Note.Text, switch = menu.Window.ScaresButton.Visible, view = workspace.CurrentCamera.CameraType.Name })
+		local wardrobe = workspace.Hotel.Floor13.HidingSpots.HidingSpot10.Door
+		remote:FireServer("window", { door = wardrobe:GetPivot(), lit = lit, seen = seen, on = now.isOn, text = now.text, away = head and (workspace.CurrentCamera.CFrame.Position - head.Position).Magnitude, stage = workspace:FindFirstChild("SentScare") ~= nil, menu = menu.Enabled, send = menu.Window.SendButton.Visible, note = menu.Window.SendButton.Note.Text, switch = menu.Window.ScaresButton.Visible, view = workspace.CurrentCamera.CameraType.Name })
 	elseif kind == "menuKey" then local key = ReplicatedStorage.HotelMenu.Menu key:Fire(true) task.wait(0.1) key:Fire(false)
 	elseif kind == "sendSent" then ReplicatedStorage.SentScareEvent:FireServer(...)
 	elseif kind == "sendLives" then ReplicatedStorage.LivesEvent:FireServer(...)

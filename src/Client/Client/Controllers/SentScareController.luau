@@ -5,10 +5,13 @@
 -- them, he stands at the far end, and in the dark he comes running. They can look
 -- and walk about until he jumps.
 --
+-- In a hiding place he comes to the gap and looks in, and then the door flies open.
+-- It only does so on this screen.
+--
 -- Anywhere else everything goes dark and silent, a flashlight stutters on, and he
 -- is right there. For that he stands in a black box far above the hotel, and
--- their view is borrowed. The first kind turns into the second if something gets
--- in his way.
+-- their view is borrowed. The others turn into this if something gets in
+-- his way.
 --
 -- It ends with his face, his scream, and who sent him. Nothing happens to them in
 -- the hotel. SentScareService says when. Settings are under SentScare in
@@ -28,6 +31,7 @@ local Torch = require(Shared:WaitForChild("HotelConfig")).Flashlight
 local Blackout = require(Client:WaitForChild("Blackout"))
 local Flashing = require(Client:WaitForChild("Flashing"))
 local HotelSounds = require(Client:WaitForChild("HotelSounds"))
+local HidingPlace = require(Client:WaitForChild("HidingPlace"))
 local Interface = require(Client:WaitForChild("Interface"))
 local MusicDuck = require(Client:WaitForChild("MusicDuck"))
 local Observer = require(Client:WaitForChild("Observer"))
@@ -36,12 +40,15 @@ local ObserverScream = require(Client:WaitForChild("ObserverScream"))
 local SentScareSpace = require(Client:WaitForChild("SentScareSpace"))
 local Theme = require(Client:WaitForChild("Theme"))
 local FlashlightController = require(script.Parent:WaitForChild("FlashlightController"))
+local HidingController = require(script.Parent:WaitForChild("HidingController"))
 local HotelAmbienceController = require(script.Parent:WaitForChild("HotelAmbienceController"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 
 local SentScareController = {}
 
 local Corridor = Config.Corridor
+local Peek = Config.Hiding
+local Breath = require(Shared:WaitForChild("ScareConfig")).Silence
 local STEP_ID = require(Shared:WaitForChild("ScareConfig")).Window.StepId
 local CLUNK_ID = 9114544104
 local FLAT = Vector3.new(1, 0, 1)
@@ -61,10 +68,13 @@ local scream: ObserverScream.Scream? = nil
 local lights: { { light: SpotLight, brightness: number } } = {}
 local lamp: BasePart? = nil
 local hidden: { ScreenGui } = {}
+local isInScene = false
 -- Where they were really looking, while the view is borrowed.
 local ownView: CFrame? = nil
 local ownFieldOfView = 70
 local ownFocus = CFrame.identity
+-- The door or lid he has opened, and how it was.
+local door: { model: Model, closed: CFrame, turn: Vector3 }? = nil
 -- People who are not seen while he runs.
 local unseen: { BasePart } = {}
 -- Goes up with every scare and when one is cut short.
@@ -176,8 +186,21 @@ local function showScreens()
 	table.clear(hidden)
 end
 
+-- No words over him, such as what they could use.
+local function setInScene(on: boolean)
+	local player = Players.LocalPlayer
+	if on and not player:GetAttribute("InScene") then
+		isInScene = true
+		player:SetAttribute("InScene", true)
+	elseif not on and isInScene then
+		isInScene = false
+		player:SetAttribute("InScene", nil)
+	end
+end
+
 local function hideScreens()
 	showScreens()
+	setInScene(true)
 	for _, gui in Players.LocalPlayer:WaitForChild("PlayerGui"):GetChildren() do
 		if gui:IsA("ScreenGui") and gui ~= screen and gui.Enabled and gui.DisplayOrder >= 0 and gui.DisplayOrder < screen.DisplayOrder then
 			gui.Enabled = false
@@ -194,8 +217,14 @@ local function putBack()
 	removeStage()
 	Blackout.restore()
 	FlashlightController.take(nil)
+	HidingController.take(false)
+	if door then
+		door.model:PivotTo(door.closed)
+		door = nil
+	end
 	showPeople()
 	showScreens()
+	setInScene(false)
 	cover.Active = false
 end
 
@@ -258,7 +287,8 @@ local function draw(observer: Observer.Observer, seconds: number, eyesAt: CFrame
 	camera.CFrame = view
 	camera.FieldOfView = Config.FieldOfView
 	if lamp then
-		lamp.CFrame = view * CFrame.new(0.5, -0.55, 0.4)
+		-- In a crate it would be behind the boards any lower.
+		lamp.CFrame = view * CFrame.new(0.5, if door then 0.3 else -0.55, 0.4)
 		lamp.CFrame = CFrame.lookAt(lamp.Position, face)
 	end
 	-- Up close it would bleach him.
@@ -271,9 +301,13 @@ local function draw(observer: Observer.Observer, seconds: number, eyesAt: CFrame
 	end
 end
 
--- From the jump, or from the dark before it, to the end. `here` is the view when
--- he jumped in the hotel itself, and the way he came from.
-local function finish(this: number, from: string, startsAt: number, here: { toward: Vector3, first: Vector2 }?)
+-- How he jumps at them in the hotel itself: the way he comes from, and how far
+-- away and how high his face was. `from` is the view at that moment and `eyes`
+-- where it starts back to, if it is not where they are.
+type Here = { toward: Vector3, first: Vector2, from: CFrame?, eyes: Vector3? }
+
+-- From the jump, or from the dark before it, to the end.
+local function finish(this: number, from: string, startsAt: number, here: Here?)
 	hideScreens()
 	line.Text = Config.Line:format(from)
 	line.TextTransparency = 1
@@ -292,7 +326,7 @@ local function finish(this: number, from: string, startsAt: number, here: { towa
 
 	local begun = os.clock() - startsAt
 	local hasClicked, hasScreamed, isBlack = startsAt >= Config.LightAt, false, false
-	local firstView = Workspace.CurrentCamera.CFrame
+	local firstView = here and here.from or Workspace.CurrentCamera.CFrame
 	-- Everything else goes on looking from where they really are. Another view is
 	-- only put there to be drawn, and on the stage to hear nothing of the hotel.
 	RunService:BindToRenderStep("SentScareReturn", FIRST, giveBackView)
@@ -307,8 +341,12 @@ local function finish(this: number, from: string, startsAt: number, here: { towa
 		if him and not isBlack then
 			if here then
 				-- Their head is turned to him, wherever they were looking.
-				local eyes = firstView.Position
+				local eyes = here.eyes or firstView.Position
 				local part = math.clamp((seconds - startsAt) / 0.14, 0, 1)
+				if door then
+					local turned = door.turn * math.rad(1 - (1 - math.clamp((seconds - startsAt) / 0.12, 0, 1)) ^ 2)
+					door.model:PivotTo(door.closed * CFrame.Angles(turned.X, turned.Y, turned.Z))
+				end
 				draw(him, seconds, firstView:Lerp(CFrame.lookAlong(eyes, here.toward), 1 - (1 - part) ^ 2), here.first)
 			else
 				draw(him, seconds)
@@ -623,12 +661,143 @@ local function comeRunning(this: number, from: string, way: SentScareSpace.Way)
 	end
 end
 
+-- Whether he can come to where they are hiding.
+local function findSpot(): Model?
+	local spot = HidingPlace.get()
+	local character = Players.LocalPlayer.Character
+	if not spot or not character or character:GetAttribute("Caught") or not spot:FindFirstChild("Door") then
+		return nil
+	end
+	local womanEvent = ReplicatedStorage:FindFirstChild("WomanEvent")
+	local her = womanEvent and womanEvent:GetAttribute("At")
+	if typeof(her) == "CFrame" and (her.Position - spot:GetPivot().Position).Magnitude < Peek.ClearOfHer then
+		return nil
+	end
+	return spot
+end
+
+-- They cannot see or hear anything. Then he is at the gap, looking in.
+local function lookIn(this: number, from: string, spot: Model)
+	local eye = spot:GetAttribute("Eye") :: CFrame
+	local isCrate = spot:GetAttribute("Stance") == "Crouch"
+	local places = if isCrate then Peek.Crate else Peek.Wardrobe
+	local function at(step: Vector3): CFrame
+		return eye * CFrame.new(step.X, step.Y, -step.Z)
+	end
+	HotelAmbienceController.hush(7, 0.1)
+	MusicDuck.dip("SentScare", 0, 9)
+	HidingController.take(true)
+	setInScene(true)
+	scream = ObserverScream.prepare(Config.ScreamLead + Config.ScreamSeconds)
+	build(true)
+	local observer = him :: Observer.Observer
+	local body = stage :: Folder
+	body.Parent = nil
+	for _, item in Blackout.find(eye.Position, 70, 12) do
+		Blackout.put(item)
+	end
+	hidePeople()
+	local function isIn(): boolean
+		return this == current and HidingPlace.get() == spot
+	end
+	-- They got out before he came, so he comes out of the dark instead.
+	local function giveUp()
+		if this == current then
+			RunService:UnbindFromRenderStep("SentScareReturn")
+			RunService:UnbindFromRenderStep("SentScare")
+			giveBackView()
+			finish(this, from, Config.LightAt - 0.35)
+		end
+	end
+
+	local begun = os.clock()
+	local steps = 0
+	while os.clock() - begun < Peek.DarkSeconds do
+		if steps < #Peek.StepsAt and os.clock() - begun >= Peek.StepsAt[steps + 1] then
+			steps += 1
+			playPlain(STEP_ID, 0.05, 0.4, Peek.StepVolume, 0.6)
+		end
+		task.wait()
+		if not isIn() then
+			giveUp()
+			return
+		end
+	end
+
+	local light = Instance.new("SpotLight")
+	light.Color = Peek.LightColor
+	light.Angle = 120
+	light.Range = 12
+	light.Shadows = true
+	light.Brightness = 0
+	local held = makePart("Sight", Vector3.one * 0.1, at(places.Eyes) * CFrame.new(0, 0.2, 0.1), body)
+	held.Transparency = 1
+	light.Parent = held
+	body.Parent = Workspace
+	local breath = Instance.new("Sound")
+	breath.SoundId = `rbxassetid://{Breath.BreathId}`
+	breath.Volume = Breath.BreathVolume * Peek.BreathVolume
+	breath.PlaybackSpeed = Breath.BreathSpeed
+	breath.Parent = SoundService
+	breath:Play()
+
+	local view = eye
+	local firstView = Workspace.CurrentCamera.CFrame
+	begun = os.clock()
+	RunService:BindToRenderStep("SentScareReturn", FIRST, giveBackView)
+	RunService:BindToRenderStep("SentScare", LAST, function()
+		local seconds = os.clock() - begun
+		local camera = Workspace.CurrentCamera
+		ownView, ownFieldOfView, ownFocus = camera.CFrame, camera.FieldOfView, camera.Focus
+		local moved = smooth(0, Peek.MoveSeconds, seconds)
+		observer.setPose(ObserverPoses.scream(ObserverPoses.standing(seconds, 0.2 + 0.35 * moved, 0.55), 0.15))
+		observer.moveTo(STAGE)
+		local face = observer.getHead() * Vector3.new(0, 0.05, -0.3)
+		local wanted = at(places.From:Lerp(places.To, moved)) * CFrame.new(0, 0.008 * math.sin(seconds * 2.3), 0)
+		observer.moveTo(wanted * CFrame.lookAlong(face, Vector3.zAxis):Inverse() * STAGE)
+		light.Brightness = Peek.Brightness * smooth(0, Peek.LightSeconds, seconds)
+		-- Their eyes are drawn to the gap while it is still dark.
+		local goal = CFrame.lookAt(at(places.Eyes).Position, at(places.To).Position - Vector3.yAxis * 0.05)
+		view = firstView:Lerp(goal, smooth(0, 0.2, seconds))
+		camera.CFrame = view
+	end)
+	while os.clock() - begun < Peek.StareSeconds do
+		task.wait()
+		if not isIn() then
+			breath:Destroy()
+			giveUp()
+			return
+		end
+	end
+	breath:Destroy()
+	RunService:UnbindFromRenderStep("SentScareReturn")
+	RunService:UnbindFromRenderStep("SentScare")
+	held:Destroy()
+
+	local model = spot:FindFirstChild("Door") :: Model
+	door = { model = model, closed = model:GetPivot(), turn = spot:GetAttribute("Swing") :: Vector3 }
+	HotelSounds.play("DoorSlam", SoundService)
+	local jumpsFrom = at(places.To).Position
+	giveBackView()
+	finish(this, from, Config.LungeAt, {
+		toward = (eye.LookVector * FLAT).Unit,
+		first = Vector2.new((jumpsFrom - eye.Position).Magnitude, 0),
+		from = view,
+		eyes = eye.Position,
+	})
+end
+
 local function play(from: string)
 	clear()
 	if not HotelController.isInside() then
 		return
 	end
 	local this = current
+	local spot = findSpot()
+	if spot then
+		lookIn(this, from, spot)
+		return
+	end
 	local way = findWay()
 	if way then
 		comeRunning(this, from, way)

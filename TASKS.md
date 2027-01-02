@@ -83,7 +83,8 @@ Status words: **Implemented** (written), **Reviewed** (read through), **Tested**
 | 2.49 | A torn open hiding place says "This hiding spot has been destroyed" to whoever tries it | Asked for and built 2 January 2027. StragglerTest: 45 checks with 3 players and 37 with 1, 0 failed. HidingTest still passes. Also fixed: a short line that came while the last one was fading vanished with it. Not published |
 | 2.50 | Three more lives for 10 Robux | Plan approved and built 2 January 2027. PurchaseTest: 31 checks with 3 players, 0 failed. LivesTest still passes. Not published. Aditya made the product (3758773528) the same day, and Roblox's buying window opens with it. Still needed: a test purchase in Studio by him, and one real purchase |
 | 2.51 | "Jumpscare everyone" for 30 Robux | Plan approved and built 2 January 2027. SentScareTest: 35 checks with 3 players, 0 failed. Not published. Still needed: Aditya looks at it, then the product on the Creator Hub and its number in `ShopConfig` |
-| 2.52 | The Observer really in the corridor for "Jumpscare everyone" | Chosen by Aditya and built 2 January 2027. Filmed on floors 7 and 13, also looking the wrong way. Not published. Next: the room, behind you, and hiding place versions, one at a time |
+| 2.52 | The Observer really in the corridor for "Jumpscare everyone" | Chosen by Aditya and built 2 January 2027. Filmed on floors 7 and 13, also looking the wrong way. Not published. Aditya is happy with it |
+| 2.53 | The Observer looks into a wardrobe or a crate for "Jumpscare everyone" | Asked for and built 2 January 2027. SentScareTest: 38 checks with 3 players, 0 failed. HidingTest still passes. Filmed in both. Not published. Next: the room and behind you |
 
 ## Milestone 1 - Foundation and lobby
 
