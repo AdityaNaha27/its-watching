@@ -730,6 +730,41 @@ local ScareConfig = {
 		Shake = 0.02,
 	},
 
+	-- "Jumpscare everyone", bought with Robux. The third approved jumpscare
+	-- (Aditya, 2 January 2027). Everyone in the team sees it but the buyer.
+	SentScare = {
+		-- So nobody knows that somebody has just pressed something.
+		WaitSeconds = NumberRange.new(5, 15),
+		-- If no quiet moment comes in this long, it is kept for another time.
+		LongestWait = 120,
+		-- From one to the next, for the whole team.
+		Between = 90,
+		-- The Woman in White does not move until everybody can see again.
+		WomanStillAfter = 2.5,
+		-- No other scare so soon after it.
+		QuietAfter = 20,
+
+		-- In seconds: dark and silent, then a flashlight that stutters on, and he
+		-- is there. He looks at them, and then his face is all there is.
+		LightAt = 1.15,
+		LungeAt = 2.05,
+		LungeSeconds = 0.15,
+		ScreamSeconds = 1.2,
+		ScreamLead = 0.1,
+		-- Black again, and who did it. Then the hotel comes back.
+		BlackSeconds = 1.5,
+		FadeSeconds = 0.8,
+		LineHolds = 1.6,
+		Line = "%s scared you",
+		-- When the flashlight is on in between, in seconds after LightAt.
+		Flickers = { { From = 0, To = 0.05 }, { From = 0.15, To = 0.2 }, { From = 0.3, To = 99 } },
+		-- Studs from his face, before and after.
+		StandsAt = 2.3,
+		FaceAt = 0.72,
+		FieldOfView = 62,
+		Brightness = 1,
+	},
+
 	-- Being caught by the Woman in White costs a life. Someone with none left
 	-- watches the others until they escape or nobody is left.
 	Lives = {

@@ -218,6 +218,14 @@ Final design, approved by Aditya from his own drawing on 28 December 2026:
 - Again means 3 new lives, the batteries back in new places, and waking in front of the lift with the gate open. The opening, her first appearance and the call are not repeated.
 - Lives belong to the player, so leaving and coming back does not refill them.
 
+**Jumpscare everyone** (plan approved and built 2 January 2027):
+
+- 30 Robux, from the menu in the hotel, once the team has met the Observer on the office monitors. Not when playing alone. Before paying, the button says how many people it will reach.
+- 5 to 15 seconds later everything goes dark and silent for every teammate. A flashlight stutters on and the Observer stands right in front of them, head tipped over. Then his face fills the screen with his scream. Black, "BigBruhScartoonMan scared you", and the hotel is back. The Observer, because he is the main monster (Aditya).
+- Whoever pays is not scared (Aditya). They read how many people they got.
+- It never comes during a chase, a scene or another scare. The Woman in White stands still until everybody can see again (Aditya). If no quiet moment comes within two minutes, it is kept for later. At least 90 seconds lie between two.
+- Nobody is moved or loses anything. Anyone can turn these off for themselves in the same menu, and that is remembered.
+
 **The generator** (approved and built 29 December 2026):
 
 - After the call its glowing outline shows through every wall, for the whole team, because finding it in the dark was too harsh (Aditya, 30 December 2026). As soon as somebody sees it up close the glow goes out for the rest of the shift, also if they try again, and everyone is told to look for batteries.
@@ -417,7 +425,7 @@ Asked for by Aditya on 30 December 2026, because readable notes were taken for d
 
 ### The first wrong things
 
-Quiet, with one exception: the jumpscare on the office monitors, described below. No other scare may be a jumpscare without Aditya's approval. A shift uses five to seven of these, picked at random, with long gaps. In one shift the baby may cry up to three times, each player may hear the breath once, and everything else, including the feet under a door, happens once at most. Something new always comes before a repeat. None takes control away from the player.
+Quiet, with one exception: the jumpscare on the office monitors, described below. (Teammates can also send one, see "Jumpscare everyone".) No other scare may be a jumpscare without Aditya's approval. A shift uses five to seven of these, picked at random, with long gaps. In one shift the baby may cry up to three times, each player may hear the breath once, and everything else, including the feet under a door, happens once at most. Something new always comes before a repeat. None takes control away from the player.
 
 - **Office monitors** (only the watcher sees): a figure on floor 7 with its back to the camera; one more person than is really up there.
 - **Floor 7:** a closed room knocks back; room 704 stands open when they return; light and two feet under a door, which step away; a baby crying behind a door, which stops dead when someone reaches it.

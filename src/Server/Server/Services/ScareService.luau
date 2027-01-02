@@ -773,7 +773,31 @@ function ScareService.isBusy(): boolean
 	return isPaused or activeName ~= nil
 end
 
--- For the automatic tests.
+-- Keeps every other scare away for so long. Returns false if one is going on.
+function ScareService.reserve(name: string, label: string, seconds: number, quietAfter: number): boolean
+	if activeName then
+		return false
+	end
+	if not scares[name] then
+		-- Only known by name, and never picked.
+		scares[name] = { label = label, hint = "", try = function() return false end }
+	end
+	begin(name)
+	ScareService.keepQuiet(seconds + quietAfter)
+	local this = run
+	task.delay(seconds, function()
+		if run == this and activeName == name then
+			activeName = nil
+		end
+	end)
+	return true
+end
+
+-- The team has had the jumpscare on the office cameras, so they know him.
+function ScareService.hasMetHim(): boolean
+	return (uses[BEHIND] or 0) > 0 and activeName ~= BEHIND
+end
+
 function ScareService.getActive(): string?
 	return activeName
 end

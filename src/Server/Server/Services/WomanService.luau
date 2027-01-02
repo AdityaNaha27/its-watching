@@ -75,6 +75,8 @@ local huntsAt = 0
 -- Whoever has hidden in one place too long, and whether she is taking them now.
 local straggler: Straggler? = nil
 local isTaking = false
+-- She stands still until then, and sees and hears nothing.
+local frozenUntil = 0
 local caughtListeners: { (player: Player) -> () } = {}
 
 -- Calls the listener when she has caught someone, once their screen is black.
@@ -138,6 +140,18 @@ local function setMode(new: Mode)
 	end
 end
 
+-- Spends one frame standing still, if she has to. Returns whether she did.
+local function holdStill(): boolean
+	if os.clock() >= frozenUntil then
+		return false
+	end
+	speed = 0
+	setMode("Stand")
+	tell()
+	RunService.Heartbeat:Wait()
+	return true
+end
+
 local function turnToward(direction: Vector3, passed: number)
 	if direction.Magnitude < 0.01 then
 		return
@@ -154,7 +168,7 @@ end
 
 -- Something made a noise that carries this many studs. The loudest wins.
 function WomanService.makeNoise(from: Vector3, reach: number)
-	if not isHere or isChasing or from.Z < Config.MapFrom.Y then
+	if not isHere or isChasing or os.clock() < frozenUntil or from.Z < Config.MapFrom.Y then
 		return
 	end
 	reach *= 1 + getGain("Senses")
@@ -351,6 +365,9 @@ local function walkTo(this: number, goal: Vector3, isDeaf: boolean?, isPassing: 
 	end
 	local index = 1
 	while run == this and index <= #ways do
+		if holdStill() then
+			continue
+		end
 		local passed = RunService.Heartbeat:Wait()
 		if spotted or (not isDeaf and (heard or isWanted())) then
 			return false
@@ -623,8 +640,14 @@ local function takeOut(this: number, who: Straggler)
 	if not walkTo(this, from, true, true) or not isThere() then
 		return
 	end
-	setMode("Walk")
-	while isThere() and not step(stop, get("SearchSpeed") + getGain("Search"), RunService.Heartbeat:Wait()) do
+	while isThere() do
+		if holdStill() then
+			continue
+		end
+		setMode("Walk")
+		if step(stop, get("SearchSpeed") + getGain("Search"), RunService.Heartbeat:Wait()) then
+			break
+		end
 		tell()
 	end
 	-- From here on there is no way out.
@@ -881,10 +904,10 @@ end
 local function live(this: number, isStanding: boolean)
 	local listenedAt, lookedAt = 0, 0
 	local senses = RunService.Heartbeat:Connect(function()
-		if isChasing or isTaking or mode == "Spot" or mode == "Catch" then
+		local now = os.clock()
+		if isChasing or isTaking or mode == "Spot" or mode == "Catch" or now < frozenUntil then
 			return
 		end
-		local now = os.clock()
 		if now - listenedAt > Config.HearsEvery then
 			listenedAt = now
 			listen()
@@ -898,6 +921,9 @@ local function live(this: number, isStanding: boolean)
 		stay(this, "Stand", 4)
 	end
 	while run == this do
+		if holdStill() then
+			continue
+		end
 		if isHunting and not spotted and os.clock() > huntsAt then
 			spotted = findPrey()
 		end
@@ -1030,6 +1056,18 @@ local function watch()
 			end
 		end
 	end
+end
+
+-- She has somebody, or is after them.
+function WomanService.isBusy(): boolean
+	return isChasing or isTaking or spotted ~= nil or mode == "Spot" or mode == "Catch"
+end
+
+-- She stops where she is, and notices nobody until it is over.
+function WomanService.freeze(seconds: number)
+	frozenUntil = math.max(frozenUntil, os.clock() + seconds)
+	heard = nil
+	table.clear(sureness)
 end
 
 -- For the automatic tests, and for what will follow.

@@ -255,6 +255,14 @@ remote.OnClientEvent:Connect(function(kind, ...)
 			end
 			return nil
 		end)(), watching = Watch.isWatching(), target = target and target.Name, away = head and (workspace.CurrentCamera.CFrame.Position - head.Position).Magnitude, who = gui.Watch.Bar.Who.Text, view = workspace.CurrentCamera.CameraType.Name, mode = game:GetService("Players").LocalPlayer.CameraMode.Name })
+	elseif kind == "sent" then
+		local me = game:GetService("Players").LocalPlayer
+		local now = require(script.Parent.Controllers.SentScareController).getState()
+		local head = me.Character and me.Character:FindFirstChild("Head")
+		local menu = me.PlayerGui.HotelMenu
+		remote:FireServer("window", { on = now.isOn, text = now.text, away = head and (workspace.CurrentCamera.CFrame.Position - head.Position).Magnitude, stage = workspace:FindFirstChild("SentScare") ~= nil, menu = menu.Enabled, send = menu.Window.SendButton.Visible, note = menu.Window.SendButton.Note.Text, switch = menu.Window.ScaresButton.Visible, view = workspace.CurrentCamera.CameraType.Name })
+	elseif kind == "menuKey" then local key = ReplicatedStorage.HotelMenu.Menu key:Fire(true) task.wait(0.1) key:Fire(false)
+	elseif kind == "sendSent" then ReplicatedStorage.SentScareEvent:FireServer(...)
 	elseif kind == "sendLives" then ReplicatedStorage.LivesEvent:FireServer(...)
 	elseif kind == "torch" then ReplicatedStorage.FlashlightEvent:FireServer((...))
 	elseif kind == "face" then workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, (...))

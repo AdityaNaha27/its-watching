@@ -1,14 +1,17 @@
 --!strict
--- The small menu in the hotel: turn the head movement or the flashing off, and
--- end the shift.
+-- The small menu in the hotel: turn the head movement or the flashing off, end
+-- the shift, and send the team a jumpscare or refuse to get any.
 -- Also shows the controls for a few seconds on arrival.
 
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 local UserInputService = game:GetService("UserInputService")
 
 local Arrival = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HotelConfig")).Arrival
+local ShopConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopConfig"))
 local SessionTypes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SessionTypes"))
 local Flashing = require(script.Parent.Parent:WaitForChild("Flashing"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
@@ -20,6 +23,9 @@ local MovementController = require(script.Parent:WaitForChild("MovementControlle
 local WINDOW = "HotelMenu"
 local HINT_SECONDS = 9
 local CONFIRM_SECONDS = 4
+local BUTTON = Vector2.new(364, 62)
+-- On each player who does not want jumpscares from teammates.
+local NO_SCARES = "NoSentScares"
 
 local HotelMenuController = {}
 
@@ -28,6 +34,8 @@ local openButton: Interface.PaperButton
 local window: Frame
 local bobButton: Interface.PaperButton
 local flashButton: Interface.PaperButton
+local scaresButton: Interface.PaperButton
+local sendButton: Interface.PaperButton
 local endButton: Interface.PaperButton
 local closeButton: Interface.PaperButton
 local hint: TextLabel
@@ -35,12 +43,87 @@ local isOpen = false
 local isHost = false
 local confirmUntil = 0
 local hasSeenHint = false
+local scareEvent: RemoteEvent
+local price: number = ShopConfig.Jumpscare.Price
+local hasPrice = false
+
+-- How many teammates a jumpscare would reach.
+local function countTargets(): number
+	local count = 0
+	local snapshot = LobbyController.getSnapshot()
+	for _, member in if snapshot then snapshot.members else {} do
+		local player = Players:GetPlayerByUserId(member.userId)
+		if player and player ~= Players.LocalPlayer and not player:GetAttribute(NO_SCARES) and not player:GetAttribute("Out") then
+			count += 1
+		end
+	end
+	return count
+end
+
+local function isAlone(): boolean
+	local snapshot = LobbyController.getSnapshot()
+	return not snapshot or #snapshot.members < 2
+end
+
+local function drawSend()
+	local isForSale = scareEvent:GetAttribute("Open") == true and not isAlone()
+	sendButton.setVisible(isForSale)
+	if not isForSale then
+		return
+	end
+	local count = countTargets()
+	local wait = math.ceil(((scareEvent:GetAttribute("ReadyAt") :: number?) or 0) - Workspace:GetServerTimeNow())
+	local hasSaved = ((Players.LocalPlayer:GetAttribute("SavedJumpscare") :: number?) or 0) > 0
+	local isReady = count > 0 and wait <= 0 and not scareEvent:GetAttribute("OnItsWay")
+	sendButton.setEnabled(isReady)
+	sendButton.setText("Jumpscare everyone")
+	sendButton.setNote(
+		if count == 0
+			then "Nobody here wants one"
+			elseif wait > 0 then `Again in {wait} seconds`
+			elseif not isReady then "Not right now"
+			else `{if hasSaved then "Already paid for" else `{price} Robux`}, scares {if count == 1 then "1 person" else `{count} people`}`
+	)
+end
+
+-- In two columns, so that it fits on a phone.
+local function layout()
+	local shown = {}
+	for _, item in { bobButton, flashButton, scaresButton, sendButton, endButton, closeButton } do
+		if item.button.Visible then
+			table.insert(shown, item)
+		end
+	end
+	local columns = if #shown > 4 then 2 else 1
+	for index, item in shown do
+		local column, row = (index - 1) % columns, (index - 1) // columns
+		item.button.Position = UDim2.fromOffset(28 + column * (BUTTON.X + 20), 74 + row * 74)
+	end
+	window.Size = UDim2.fromOffset(56 + columns * BUTTON.X + (columns - 1) * 20, 90 + math.ceil(#shown / columns) * 74)
+end
+
+-- The real price, which can differ from one place to another.
+local function findPrice()
+	if hasPrice or ShopConfig.Jumpscare.Id == 0 then
+		return
+	end
+	local worked, info = pcall(function()
+		return MarketplaceService:GetProductInfoAsync(ShopConfig.Jumpscare.Id, Enum.InfoType.Product)
+	end)
+	if worked and type(info) == "table" and type(info.PriceInRobux) == "number" then
+		price, hasPrice = info.PriceInRobux, true
+	end
+end
 
 local function draw()
 	bobButton.setText(if MovementController.isHeadMovementOn() then "Head movement: ON" else "Head movement: OFF")
 	flashButton.setText(Flashing.describe())
+	scaresButton.setText(if Players.LocalPlayer:GetAttribute(NO_SCARES) then "Scares from team: OFF" else "Scares from team: ON")
+	scaresButton.setVisible(scareEvent:GetAttribute("Open") == true and not isAlone())
+	drawSend()
 	endButton.setVisible(isHost)
 	endButton.setText(if os.clock() < confirmUntil then "Sure? Ends it for all" else "End the shift")
+	layout()
 end
 
 local function setOpen(open: boolean)
@@ -55,7 +138,14 @@ local function setOpen(open: boolean)
 	MovementController.setControls(not open)
 	Interface.setActiveWindow(if open then WINDOW else nil)
 	if open then
-		Interface.focusForGamepad({ bobButton, flashButton, endButton, closeButton }, WINDOW)
+		Interface.focusForGamepad({ bobButton, flashButton, scaresButton, sendButton, endButton, closeButton }, WINDOW)
+		task.spawn(findPrice)
+		task.spawn(function()
+			while isOpen do
+				draw()
+				task.wait(0.5)
+			end
+		end)
 	end
 end
 
@@ -139,18 +229,23 @@ local function create()
 	title.Size = UDim2.new(1, -56, 0, 36)
 	title.Text = "Night shift"
 
-	local size = UDim2.fromOffset(364, 62)
+	local size = UDim2.fromOffset(BUTTON.X, BUTTON.Y)
 	bobButton = Interface.createButton("BobButton", size, 24, window, function()
 		MovementController.setHeadMovement(not MovementController.isHeadMovementOn())
 		draw()
 	end)
-	bobButton.button.Position = UDim2.fromOffset(28, 74)
 	-- Lets the mouse go while the window is open, even in first person.
 	bobButton.button.Modal = true
 	flashButton = Interface.createButton("FlashButton", size, 24, window, function()
 		Flashing.set(not Flashing.isReduced())
 	end)
-	flashButton.button.Position = UDim2.fromOffset(28, 148)
+	scaresButton = Interface.createButton("ScaresButton", size, 24, window, function()
+		scareEvent:FireServer("Off", not Players.LocalPlayer:GetAttribute(NO_SCARES))
+	end)
+	sendButton = Interface.createButton("SendButton", size, 24, window, function()
+		setOpen(false)
+		scareEvent:FireServer("Send")
+	end)
 	endButton = Interface.createButton("EndButton", size, 24, window, function()
 		if os.clock() < confirmUntil then
 			setOpen(false)
@@ -161,11 +256,9 @@ local function create()
 		draw()
 		task.delay(CONFIRM_SECONDS + 0.1, draw)
 	end)
-	endButton.button.Position = UDim2.fromOffset(28, 222)
 	closeButton = Interface.createButton("CloseButton", size, 24, window, function()
 		setOpen(false)
 	end)
-	closeButton.button.Position = UDim2.fromOffset(28, 296)
 	closeButton.setText("Back to work")
 end
 
@@ -196,7 +289,9 @@ function HotelMenuController.close()
 end
 
 function HotelMenuController.Start()
+	scareEvent = ReplicatedStorage:WaitForChild("SentScareEvent") :: RemoteEvent
 	create()
+	Players.LocalPlayer:GetAttributeChangedSignal(NO_SCARES):Connect(draw)
 	bindKeys()
 	Flashing.onChanged(draw)
 	refreshOpenButton()
