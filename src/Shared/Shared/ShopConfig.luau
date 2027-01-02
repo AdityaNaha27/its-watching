@@ -5,5 +5,5 @@
 
 return {
 	-- Three more lives on floor 13, for someone who has none left.
-	Lives = { Id = 0, Price = 10, PerTry = 2 },
+	Lives = { Id = 3758773528, Price = 10, PerTry = 2 },
 }
