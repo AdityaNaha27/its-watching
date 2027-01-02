@@ -3,6 +3,7 @@
 -- Someone with none left has no body and watches the others. When nobody is
 -- left, the host picks: floor 13 again, or the lobby. Lives belong to a user id,
 -- so leaving and coming back does not refill them. LivesController shows it all.
+-- Someone with none left can buy three more, a few times in one try.
 -- Settings are under Lives in ScareConfig.
 
 local Players = game:GetService("Players")
@@ -10,12 +11,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ScareConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig"))
 local Config = ScareConfig.Lives
+local Sale = (require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ShopConfig")) :: any).Lives
 local FloorThirteenService = require(script.Parent:WaitForChild("FloorThirteenService"))
 local GeneratorService = require(script.Parent:WaitForChild("GeneratorService"))
 local HiddenApplianceService = require(script.Parent:WaitForChild("HiddenApplianceService"))
 local HidingService = require(script.Parent:WaitForChild("HidingService"))
 local HotelService = require(script.Parent:WaitForChild("HotelService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+local PurchaseService = require(script.Parent:WaitForChild("PurchaseService"))
 local ScareService = require(script.Parent:WaitForChild("ScareService"))
 local SessionService = require(script.Parent:WaitForChild("SessionService"))
 local WallPhoneService = require(script.Parent:WaitForChild("WallPhoneService"))
@@ -36,6 +39,9 @@ local isStartingAgain = false
 -- Goes up whenever everything is put back.
 local run = 0
 local lastWatch: { [Player]: number } = {}
+-- How often each has bought lives in this try, by user id.
+local bought: { [number]: number } = {}
+local isBuying: { [Player]: boolean } = {}
 
 local function getTeam(): { Player }
 	local team = {}
@@ -55,9 +61,20 @@ function LivesService.isOut(player: Player): boolean
 	return LivesService.getLives(player) <= 0
 end
 
+-- Only someone with nothing left, and not for ever.
+local function mayBuy(player: Player): boolean
+	return hasBegun
+		and not isStartingAgain
+		and HotelService.isInside(player)
+		and LivesService.isOut(player)
+		and (bought[player.UserId] or 0) < Sale.PerTry
+		and PurchaseService.isForSale("Lives")
+end
+
 local function show(player: Player)
 	player:SetAttribute("Lives", if hasBegun then LivesService.getLives(player) else nil)
 	player:SetAttribute("Out", if LivesService.isOut(player) then true else nil)
+	player:SetAttribute("MayBuyLives", if mayBuy(player) then Sale.PerTry - (bought[player.UserId] or 0) else nil)
 end
 
 -- What surrounds a teammate has to reach whoever watches them.
@@ -154,8 +171,54 @@ function LivesService.revive(player: Player)
 	end
 end
 
+-- Puts lives that were paid for to use. Yields.
+local function useBought(player: Player)
+	if isBuying[player] or not mayBuy(player) then
+		return
+	end
+	isBuying[player] = true
+	if PurchaseService.take(player, "Lives") then
+		-- Their screen goes black first.
+		event:FireClient(player, "Again")
+		task.wait(Config.FadeSeconds * 0.6)
+		-- Everything may be different by now.
+		if player.Parent and mayBuy(player) then
+			bought[player.UserId] = (bought[player.UserId] or 0) + 1
+			local wasNobodyLeft = isNobodyLeft
+			LivesService.revive(player)
+			countLiving()
+			for _, other in getTeam() do
+				if other ~= player then
+					InteractionService.say(other, `{player.DisplayName} has come back`)
+					if wasNobodyLeft and LivesService.isOut(other) then
+						-- There is someone to watch again.
+						event:FireClient(other, "Back")
+						follow(other, player)
+					end
+				end
+			end
+		else
+			PurchaseService.giveBack(player, "Lives")
+		end
+	end
+	isBuying[player] = nil
+end
+
+-- Somebody has just paid. If it is no use to them now, it is kept.
+local function onPaid(player: Player)
+	if mayBuy(player) then
+		useBought(player)
+	elseif HotelService.isInside(player) then
+		InteractionService.say(player, "Your 3 extra lives are saved for when you need them")
+	end
+end
+
 local function startAgain()
 	isStartingAgain = true
+	table.clear(bought)
+	for _, player in getTeam() do
+		show(player)
+	end
 	event:FireAllClients("Again")
 	WomanService.hide()
 	WomanService.setTeamSize(#getTeam())
@@ -192,6 +255,14 @@ local function onRequest(player: Player, action: unknown, target: unknown)
 		if typeof(target) == "Instance" and target:IsA("Player") and HotelService.isInside(target) and not LivesService.isOut(target) then
 			follow(player, target)
 		end
+	elseif action == "More" then
+		if not mayBuy(player) then
+			return
+		elseif PurchaseService.getSaved(player, "Lives") > 0 then
+			useBought(player)
+		else
+			PurchaseService.offer(player, "Lives")
+		end
 	elseif action == "Again" and isNobodyLeft and SessionService.isHost(player) then
 		-- Once only.
 		isNobodyLeft = false
@@ -219,6 +290,7 @@ function LivesService.escape()
 		end
 	end
 	table.clear(lives)
+	table.clear(bought)
 	hasBegun = false
 	for _, player in getTeam() do
 		show(player)
@@ -250,6 +322,7 @@ function LivesService.Init()
 		return not LivesService.isOut(player)
 	end)
 	WomanService.onCaught(LivesService.loseLife)
+	PurchaseService.onArrived("Lives", onPaid)
 	-- Resetting is no way out of her arms, or out of a chase.
 	HotelService.onDied(function(player, character)
 		if hasBegun and character:GetPivot().Position.Y > FLOOR_ABOVE and not character:GetAttribute("Caught") then
@@ -260,6 +333,7 @@ function LivesService.Init()
 	HotelService.onReset(function()
 		run += 1
 		table.clear(lives)
+		table.clear(bought)
 		hasBegun, isNobodyLeft, isStartingAgain = false, false, false
 		event:SetAttribute("NobodyLeft", false)
 		for _, player in Players:GetPlayers() do
@@ -280,6 +354,7 @@ function LivesService.Init()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastWatch[player] = nil
+		isBuying[player] = nil
 	end)
 	-- Without being caught first.
 	ScareService.addShortcut("LoseLife", "Floor 13: lose one life", LivesService.loseLife)

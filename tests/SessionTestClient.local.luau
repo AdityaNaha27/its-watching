@@ -249,7 +249,12 @@ remote.OnClientEvent:Connect(function(kind, ...)
 		local shown = gui.Lives.Holder
 		local target = Watch.getTarget()
 		local head = target and target.Character and target.Character:FindFirstChild("Head")
-		remote:FireServer("window", { dark = gui.Lives.Cover.BackgroundTransparency < 0.1, title = if shown.Title.TextTransparency < 0.5 then shown.Title.Text else "", note = if shown.Note.TextTransparency < 0.5 then shown.Note.Text else "", buttons = shown.Buttons.Visible, watching = Watch.isWatching(), target = target and target.Name, away = head and (workspace.CurrentCamera.CFrame.Position - head.Position).Magnitude, who = gui.Watch.Bar.Who.Text, view = workspace.CurrentCamera.CameraType.Name, mode = game:GetService("Players").LocalPlayer.CameraMode.Name })
+		remote:FireServer("window", { dark = gui.Lives.Cover.BackgroundTransparency < 0.1, title = if shown.Title.TextTransparency < 0.5 then shown.Title.Text else "", note = if shown.Note.TextTransparency < 0.5 then shown.Note.Text else "", buttons = shown.Buttons.Visible, offer = (function()
+			for _, button in { gui.Lives.Enabled and shown.Offer.Visible and shown.Offer.MoreLives, gui.Watch.Enabled and gui.Watch.Bar.MoreLives } do
+				if button and button.Visible then return `{button.Label.Text}/{button.Note.Text}` end
+			end
+			return nil
+		end)(), watching = Watch.isWatching(), target = target and target.Name, away = head and (workspace.CurrentCamera.CFrame.Position - head.Position).Magnitude, who = gui.Watch.Bar.Who.Text, view = workspace.CurrentCamera.CameraType.Name, mode = game:GetService("Players").LocalPlayer.CameraMode.Name })
 	elseif kind == "sendLives" then ReplicatedStorage.LivesEvent:FireServer(...)
 	elseif kind == "torch" then ReplicatedStorage.FlashlightEvent:FireServer((...))
 	elseif kind == "face" then workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, (...))

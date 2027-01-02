@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local Eyes = require(script.Parent.Parent:WaitForChild("Eyes"))
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
+local LivesOffer = require(script.Parent.Parent:WaitForChild("LivesOffer"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
 local TouchControls = require(script.Parent.Parent:WaitForChild("TouchControls"))
 local LobbyController = require(script.Parent:WaitForChild("LobbyController"))
@@ -208,7 +209,7 @@ function WatchController.hasSomeoneToWatch(): boolean
 	return #getLiving() > 0
 end
 
-local function bind(name: string, keys: { Enum.KeyCode }, by: number)
+local function bind(name: string, keys: { Enum.KeyCode }, onPressed: () -> ())
 	local action = Instance.new("InputAction")
 	action.Name = name
 	action.Type = Enum.InputActionType.Bool
@@ -220,7 +221,7 @@ local function bind(name: string, keys: { Enum.KeyCode }, by: number)
 	action.Parent = context
 	action.Pressed:Connect(function()
 		if not Interface.hasActiveWindow() then
-			step(by)
+			onPressed()
 		end
 	end)
 end
@@ -277,13 +278,24 @@ function WatchController.Start()
 	nextButton.button.Position = UDim2.new(1, 0, 0, 8)
 	-- A controller uses its shoulder buttons.
 	previousButton.button.Selectable, nextButton.button.Selectable = false, false
+	local offer = LivesOffer.createButton(bar, function()
+		return if Interface.isUsingGamepad() then "Y" else nil
+	end)
+	offer.button.AnchorPoint = Vector2.new(0.5, 1)
+	offer.button.Position = UDim2.new(0.5, 0, 0, -12)
+	offer.button.Selectable = false
 
 	context = Instance.new("InputContext")
 	context.Name = "Watch"
 	context.Priority = 1900
 	context.Enabled = false
-	bind("Previous", { Enum.KeyCode.Q, Enum.KeyCode.Left, Enum.KeyCode.ButtonL1 }, -1)
-	bind("Next", { Enum.KeyCode.E, Enum.KeyCode.Right, Enum.KeyCode.ButtonR1 }, 1)
+	bind("Previous", { Enum.KeyCode.Q, Enum.KeyCode.Left, Enum.KeyCode.ButtonL1 }, function()
+		step(-1)
+	end)
+	bind("Next", { Enum.KeyCode.E, Enum.KeyCode.Right, Enum.KeyCode.ButtonR1 }, function()
+		step(1)
+	end)
+	bind("MoreLives", { Enum.KeyCode.ButtonY }, LivesOffer.press)
 	context.Parent = ReplicatedStorage
 end
 

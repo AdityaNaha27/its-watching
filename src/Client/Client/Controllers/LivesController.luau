@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScareConfig")).Lives
 local Interface = require(script.Parent.Parent:WaitForChild("Interface"))
+local LivesOffer = require(script.Parent.Parent:WaitForChild("LivesOffer"))
 local Theme = require(script.Parent.Parent:WaitForChild("Theme"))
 local HotelController = require(script.Parent:WaitForChild("HotelController"))
 local HotelMenuController = require(script.Parent:WaitForChild("HotelMenuController"))
@@ -30,10 +31,14 @@ local note: TextLabel
 local buttons: Frame
 local againButton: Interface.PaperButton
 local lobbyButton: Interface.PaperButton
+local offerHolder: Frame
+local offerButton: Interface.PaperButton
 -- Goes up whenever the screen shows something else.
 local count = 0
 local isChoosing = false
 local hasPicked = false
+-- From the moment nobody is left until someone is back.
+local isOver = false
 local lastPhase = ""
 
 local sounds: { [string]: Sound } = {}
@@ -57,9 +62,10 @@ local function setCover(isDark: boolean, seconds: number)
 end
 
 local function clearChoice()
+	isOver = false
 	if isChoosing then
 		isChoosing = false
-		buttons.Visible = false
+		buttons.Visible, offerHolder.Visible = false, false
 		Interface.setActiveWindow(nil)
 	end
 	note.TextTransparency = 1
@@ -89,13 +95,17 @@ local function drawChoice()
 	local isHost = host ~= nil and host.userId == Players.LocalPlayer.UserId
 	buttons.Visible = isHost and not hasPicked
 	note.Text = if isHost then "" else `{if host then host.displayName else "The host"} is choosing what happens next`
+	offerHolder.Visible = not hasPicked
 	if buttons.Visible then
-		Interface.focusForGamepad({ againButton, lobbyButton }, WINDOW)
+		Interface.focusForGamepad({ againButton, lobbyButton, offerButton }, WINDOW)
+	elseif offerHolder.Visible then
+		Interface.focusForGamepad({ offerButton }, WINDOW)
 	end
 end
 
 local function showNobodyLeft()
 	count += 1
+	isOver = true
 	local this = count
 	JournalController.close()
 	HotelMenuController.close()
@@ -140,6 +150,18 @@ local function showOut()
 		return
 	end
 	fade(title, { TextTransparency = 1 }, 0.8)
+	WatchController.start()
+	setCover(false, 1.4)
+end
+
+-- Someone else came back, so there is somebody to watch again.
+local function goOnWatching()
+	if not isOver then
+		return
+	end
+	count += 1
+	clearChoice()
+	fade(title, { TextTransparency = 1 }, 0.5)
 	WatchController.start()
 	setCover(false, 1.4)
 end
@@ -218,11 +240,24 @@ local function create()
 	lobbyButton.setText("Back to the lobby")
 	lobbyButton.button.AnchorPoint = Vector2.new(1, 0)
 	lobbyButton.button.Position = UDim2.new(1, -30, 0, 0)
+	-- Everybody can do this one, not only the host.
+	offerHolder = Instance.new("Frame")
+	offerHolder.Name = "Offer"
+	offerHolder.BackgroundTransparency = 1
+	offerHolder.Position = UDim2.fromOffset(0, 326)
+	offerHolder.Size = UDim2.new(1, 0, 0, 80)
+	offerHolder.Visible = false
+	offerHolder.Parent = holder
+	offerButton = LivesOffer.createButton(offerHolder)
+	offerButton.button.AnchorPoint = Vector2.new(0.5, 0)
+	offerButton.button.Position = UDim2.fromScale(0.5, 0)
+	LivesOffer.onChanged(drawChoice)
 end
 
 function LivesController.Start()
 	event = ReplicatedStorage:WaitForChild("LivesEvent") :: RemoteEvent
 	create()
+	LivesOffer.start()
 	for name, settings in Config.Sounds do
 		local sound = Instance.new("Sound")
 		sound.Name = `Lives{name}`
@@ -240,6 +275,8 @@ function LivesController.Start()
 			showOut()
 		elseif action == "Again" then
 			goAgain()
+		elseif action == "Back" then
+			goOnWatching()
 		end
 	end)
 	event:GetAttributeChangedSignal("NobodyLeft"):Connect(function()

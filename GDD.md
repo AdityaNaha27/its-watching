@@ -208,7 +208,7 @@ Final design, approved by Aditya from his own drawing on 28 December 2026:
 - Caught: her screaming face for about a second, then black. The player loses one of 3 lives and wakes at the lift. She cannot come near the lift or the first corridor.
 - Nobody left: the host picks trying floor 13 again (3 new lives, batteries back) or the lobby. Players who fully died escape if the team escapes.
 - One battery is carried at a time. Being caught, falling or leaving puts it back where it was found, and the team reads where. Each battery in the generator makes it louder, brings back some lights, and makes her a little faster and more alert. Four power the lift.
-- Someone out of lives can buy 3 more for 10 Robux, at most twice in one try. They wake at the lift and everything done so far counts.
+- Someone out of lives can buy 3 more for 10 Robux, at most twice in one try. They wake at the lift and everything done so far counts. The button is there while they watch and on "Nobody left", for everyone and not only the host. If one of them comes back, the others watch again. Lives bought too late, or a third time, are kept and can be used another time (built 2 January 2027). Nobody gets lives for free, also not for liking the game (Aditya, 2 January 2027).
 
 **Lives** (plan approved and built 29 December 2026):
 
